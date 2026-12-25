@@ -60,18 +60,19 @@ function createServer(origin: string) {
 
   server.registerTool('get_components', {
     title: 'Batch-get multiple components (deduplicated)',
-    description: 'Fetch multiple Rombo UI components in a single call. Returns deduplicated source files (one copy of each shared dependency), imports, font download list, and optional one-time setup steps.',
+    description: 'Fetch multiple Rombo UI components in a single call. Returns deduplicated source files in both structuredContent and text by default. Pass compact: true if your client reads structuredContent directly and wants a shorter text summary.',
     inputSchema: z.object({
       names: z.array(z.string().min(1).max(80)).min(1).max(50).describe('List of component slugs or names, such as ["navbar", "hero", "pricing-table", "footer"].'),
       include_setup: z.boolean().default(false).describe('Also include rombo.css, font URLs, and one-time setup steps.'),
       include_example_deps: z.boolean().default(false).describe('Also include companion components imported by the documented examples.'),
+      compact: z.boolean().default(false).describe('Set to true to omit the JSON file payload from text when your client reads structuredContent directly.'),
     }),
     annotations: readOnly,
-  }, async ({ names: requested, include_setup, include_example_deps }) => {
+  }, async ({ names: requested, include_setup, include_example_deps, compact }) => {
     const bundle = bundleComponents(requested, include_setup, include_example_deps, origin);
     if (!bundle.components.length) return notFound(requested.join(', '));
     return {
-      content: [{ type: 'text', text: batchSummaryText(bundle) }],
+      content: [{ type: 'text', text: batchSummaryText(bundle, compact) }],
       structuredContent: bundle,
     };
   });

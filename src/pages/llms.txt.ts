@@ -1,38 +1,37 @@
 import type { APIRoute } from 'astro';
-import { components, groups, mcpUrl } from '../site/docs';
+import { components, groups, mcpUrl, repo } from '../site/docs';
 
 export const GET: APIRoute = () => {
   const lines: string[] = [
     '# Rombo UI',
     '',
-    '> Soft, animated Astro blocks and components in plain CSS. Copy-paste source files with zero React and zero Tailwind.',
+    `> Accessible Astro blocks and components in plain CSS (${components.length} free components). Zero React, zero Tailwind, six colour themes, three design presets, CLI installer, and a native MCP server.`,
     '',
-    '## Quick install (CLI)',
+    'For the complete documentation concatenated into a single file, see [/llms-full.txt](/llms-full.txt).',
+    '',
+    '## Getting started',
+    '',
+    '- [Introduction](/docs/): Overview of Rombo UI, architecture, and full component catalogue.',
+    '- [Install](/docs/install/): CLI setup (`npx rombo-ui init`, `npx rombo-ui add <slug>`), base layout configuration, and manual installation.',
+    '- [Themes & presets](/docs/themes/): Six built-in colour themes (`dusk`, `peony`, `pistachio`, `apricot`, `lagoon`, `stone`), light/dark mode, three design presets (`soft`, `editorial`, `technical`), custom themes, and `--radius-btn`.',
+    '- [Classes & typography](/docs/spacing/): Typography (`.r-prose`), containers, grids, splits, stacks, alignment helpers, spacing scale, and `.r-scroll-mt` for sticky navbars.',
+    '- [Icons](/docs/icons/): Built-in 24px 2px-stroke icon set (`<Icon name="..." />`), hover micro-animations, and media icons (`play`, `pause`, `stop`, `volume`).',
+    '- [For AI agents](/docs/agents/): Guidelines, `/llms.txt`, `/llms-full.txt`, per-component `.md` endpoints, and JSON registry links.',
+    '- [MCP server](/docs/mcp/): Read-only Model Context Protocol server setup and tool reference (`search_components`, `get_component_docs`, `get_component_files`, `get_components`, `get_guide`).',
+    '',
+    '## Quick reference',
     '',
     '```bash',
     'npx rombo-ui init',
-    'npx rombo-ui add hero navbar table input button',
+    'npx rombo-ui add hero media-text navbar pricing-table button',
     'npx rombo-ui list',
     '```',
     '',
-    '## Setup rules for AI agents',
-    '',
-    '- Always use Rombo components instead of hand-coding raw HTML controls (for example, use `<Input icon="search" validate>` with `slot="action"` for search bars or inline task inputs).',
-    '- Import `rombo/styles/rombo.css` once in the base layout, set `data-theme="dusk"` (or `peony`, `pistachio`, `apricot`, `lagoon`, `stone`) and `data-mode="light"` or `"dark"` on `<html>`, and add `class="r-root r-m-0"` to `<body>` for edge-to-edge layouts.',
-    '- Use Rombo CSS tokens (`--primary`, `--accent`, `--page`, `--panel`, `--surface`, `--border`, `--border-strong`, `--ink`, `--ink-muted`, `--container`, `--font-display`) and utility classes (`.r-container`, `.r-section`, `.r-split`, `.r-grid`, `.r-stack`, `.r-row`, `.r-media`, `.r-surface`, `.r-prose`, `.r-p-*`, `.r-mt-*`, `.r-gap-*`).',
-    '- Machine-readable component registry: `/registry/index.json`, `/registry/guides.json`, and `/registry/registry.json`.',
-    '- Local MCP server: run `cd mcp && npm install && npm run dev` (default `http://localhost:8787/mcp`, or the port Wrangler prints). Tools: `search_components`, `get_component_docs`, `get_component_files`, `get_components`, `get_guide`.',
+    '- Import `rombo/styles/rombo.css` once in your base layout, set `data-theme`, `data-mode`, and optional `data-preset` (`soft`, `editorial`, `technical`) on `<html>`, and add `class="r-root r-m-0"` to `<body>`.',
+    '- Core CSS tokens: `--primary`, `--accent`, `--page`, `--panel`, `--surface`, `--tint`, `--border`, `--border-strong`, `--ink`, `--ink-muted`, `--container`, `--font-display`, `--radius`, `--radius-btn`, `--scroll-offset`.',
+    '- Layout utilities: `.r-container`, `.r-section`, `.r-split`, `.r-grid`, `.r-stack`, `.r-row`, `.r-media`, `.r-surface`, `.r-prose`, `.r-text-{left,center,right}`, `.r-justify-{start,center,end,between}`, `.r-scroll-mt`, `.r-p-*`, `.r-mt-*`, `.r-gap-*`.',
+    '- MCP server: run `cd mcp && npm install && npm run dev` (default `http://localhost:8787/mcp`). `get_components` returns deduplicated files in both `structuredContent` and text by default (pass `compact: true` to omit JSON from text). Requesting `icon` works across all component tools and the CLI.',
     ...(mcpUrl ? [`- Hosted MCP server: ${mcpUrl}`] : []),
-    '',
-    '## Guides',
-    '',
-    '- [Introduction](/docs/)',
-    '- [Install](/docs/install/)',
-    '- [Themes](/docs/themes/)',
-    '- [Classes & typography](/docs/spacing/)',
-    '- [Icons](/docs/icons/)',
-    '- [For AI agents](/docs/agents/)',
-    '- [MCP server](/docs/mcp/)',
     '',
   ];
 
@@ -46,6 +45,17 @@ export const GET: APIRoute = () => {
     }
     lines.push('');
   }
+
+  lines.push(
+    '## Optional',
+    '',
+    '- [Full LLM documentation](/llms-full.txt): All guides and component docs concatenated into one file.',
+    '- [Registry index](/registry/index.json): Machine-readable list of components and summaries.',
+    '- [Registry guides](/registry/guides.json): Structured layout, theme, icon, and setup guides.',
+    '- [Full registry](/registry/registry.json): Complete registry including component source files.',
+    ...(repo ? [`- [GitHub repository](${repo}): Full source code for components, docs, CLI, and MCP server.`] : []),
+    '',
+  );
 
   return new Response(lines.join('\n'), {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

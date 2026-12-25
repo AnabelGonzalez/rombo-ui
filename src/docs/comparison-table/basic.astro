@@ -1,0 +1,18 @@
+---
+import ComparisonTable from 'rombo/components/ComparisonTable.astro';
+
+const columns = [
+  { key: 'free', label: 'Community' },
+  { key: 'pro', label: 'Pro', badge: 'Popular', featured: true },
+  { key: 'agency', label: 'Agency' },
+];
+
+const rows = [
+  { feature: 'Core components', note: 'MIT open-source Astro components', values: { free: '50', pro: '50+', agency: '50+' } },
+  { feature: 'Colour themes & presets', values: { free: true, pro: true, agency: true } },
+  { feature: 'CLI & core MCP server', values: { free: true, pro: true, agency: true } },
+  { feature: 'Website kits & premium blocks', values: { free: false, pro: true, agency: true } },
+  { feature: 'Unlimited client projects', values: { free: true, pro: false, agency: true } },
+];
+---
+<ComparisonTable columns={columns} rows={rows} caption="Compare Rombo UI plans" />

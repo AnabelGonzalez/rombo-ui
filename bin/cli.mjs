@@ -78,6 +78,7 @@ const copyFonts = () => {
 
 const find = (name) => {
   const key = name.toLowerCase().replace(/[\s_-]+/g, '');
+  if (key === 'icon' || key === 'icons') return registry.icon;
   return registry.components.find((c) => c.slug.replace(/-/g, '') === key || c.name.toLowerCase().replace(/\s+/g, '') === key);
 };
 

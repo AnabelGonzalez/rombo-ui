@@ -1,0 +1,80 @@
+---
+/**
+ * Banner: announcement or promotional strip with optional action link and dismiss button.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  tone?: 'tint' | 'primary' | 'accent' | 'surface';
+  layout?: 'full' | 'contained';
+  icon?: IconName;
+  href?: string;
+  actionLabel?: string;
+  dismissible?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  tone = 'tint',
+  layout = 'full',
+  icon,
+  href,
+  actionLabel,
+  dismissible = false,
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasActions = Astro.slots.has('actions');
+---
+<r-banner class:list={['r-banner', `r-banner--${tone}`, `r-banner--${layout}`, cls]} role="region" aria-label="Announcement" {...rest}>
+  <div class="r-banner__in">
+    <div class="r-banner__main">
+      {icon && <span class="r-banner__ic" aria-hidden="true"><Icon name={icon} size="sm" /></span>}
+      <div class="r-banner__text"><slot /></div>
+      {hasActions ? (
+        <div class="r-banner__act"><slot name="actions" /></div>
+      ) : href && actionLabel ? (
+        <a class="r-banner__link" href={href}>{actionLabel}<Icon name="forward" size="sm" /></a>
+      ) : null}
+    </div>
+    {dismissible && (
+      <button type="button" class="r-banner__close" aria-label="Dismiss announcement" data-dismiss>
+        <Icon name="close" size="sm" />
+      </button>
+    )}
+  </div>
+</r-banner>
+<script>
+  class RBanner extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      this.querySelector('[data-dismiss]')?.addEventListener('click', () => {
+        this.hidden = true;
+        this.dispatchEvent(new CustomEvent('rombo-dismiss', { bubbles: true }));
+      });
+    }
+  }
+  if (!customElements.get('r-banner')) customElements.define('r-banner', RBanner);
+</script>
+<style is:global>
+  .r-banner { display: block; width: 100%; background: var(--tint); color: var(--on-tint); border-radius: 0; }
+  .r-banner[hidden] { display: none; }
+  .r-banner--contained { border-radius: var(--radius); }
+  .r-banner--primary { background: var(--primary); color: var(--on-color); }
+  .r-banner--accent { background: var(--accent); color: var(--on-color); }
+  .r-banner--surface { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--border); }
+  .r-banner--contained.r-banner--surface { border: 1px solid var(--border); }
+  .r-banner__in { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px clamp(16px, 4vw, 32px); font-size: 14.5px; line-height: 1.45; }
+  .r-banner--full .r-banner__in { max-width: var(--container); margin-inline: auto; }
+  .r-banner__main { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; min-width: 0; }
+  .r-banner__ic { display: inline-flex; flex: none; }
+  .r-banner__text { min-width: 0; }
+  .r-banner__text p { margin: 0; }
+  .r-banner__link { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: inherit; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .r-banner__act { display: inline-flex; align-items: center; gap: 8px; }
+  .r-banner__close { position: absolute; right: clamp(10px, 2vw, 20px); display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; opacity: .75; transition: opacity var(--duration-fast), background var(--duration-fast); }
+  .r-banner__in:has(.r-banner__close) { padding-right: 48px; }
+  .r-banner__close:hover { opacity: 1; background: color-mix(in oklab, currentColor 10%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .r-banner__close { transition: none !important; } }
+</style>

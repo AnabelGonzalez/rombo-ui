@@ -1,0 +1,22 @@
+---
+import MediaText from 'rombo/components/MediaText.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<MediaText
+  badge="New workflow"
+  title="Alternate sides as visitors scroll"
+  description="Set mediaPosition to left and layout to full for an edge-to-edge editorial band."
+  mediaPosition="left"
+  layout="full"
+  tone="primary"
+>
+  <svg slot="media" viewBox="0 0 640 420" role="img" aria-label="Editorial studio preview" style="background:var(--surface)">
+    <rect x="32" y="32" width="576" height="356" rx="16" fill="var(--panel)" />
+    <circle cx="190" cy="210" r="88" fill="var(--accent)" />
+    <rect x="316" y="140" width="236" height="24" rx="6" fill="var(--ink)" opacity="0.16" />
+    <rect x="316" y="182" width="196" height="16" rx="5" fill="var(--ink)" opacity="0.12" />
+    <rect x="316" y="216" width="218" height="16" rx="5" fill="var(--ink)" opacity="0.12" />
+    <rect x="316" y="262" width="132" height="38" rx="10" fill="var(--primary)" />
+  </svg>
+  <Button slot="actions" variant="primary">Get started</Button>
+</MediaText>

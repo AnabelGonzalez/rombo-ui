@@ -1,6 +1,6 @@
 # Rombo UI
 
-Soft, pastel, animated components for Astro. Plain CSS, no Tailwind, and as little JavaScript as each component needs.
+Beautiful Astro websites, built faster with AI. Accessible components, expressive themes, design presets, and a native MCP server. Plain CSS, no React, and no Tailwind.
 
 ## Run the demo
 
@@ -29,26 +29,26 @@ To add an example, create an `.astro` file in the component's folder in `src/doc
 
 Set the GitHub address in `src/site/docs.ts` once the repository exists. The View source links appear after that.
 
-## Themes
+## Themes and presets
 
-Set a theme and a mode on `<html>`:
+Set a theme, mode, and optional design preset on `<html>`:
 
 ```html
-<html data-theme="peony" data-mode="dark">
+<html data-theme="peony" data-mode="dark" data-preset="editorial">
 ```
 
-Themes: `dusk`, `peony`, `pistachio`, `apricot`, `lagoon`, and neutral `stone`. To create a custom theme, set `--primary` and `--accent` to any two colors. Every other colour is mixed from them.
+Themes: `dusk`, `peony`, `pistachio`, `apricot`, `lagoon`, and neutral `stone`. Presets: `soft` (default), `editorial`, and `technical`. To create a custom theme, set `--primary` and `--accent` to any two colors. Every other colour is mixed from them.
 
 ## Deploy on Cloudflare
 
 - **Docs and showcase site:** Connect the repo in Cloudflare Pages (build command: `npm run build`, output directory: `dist`), or run `npm run build && npx wrangler deploy` using the root `wrangler.jsonc`.
 - **MCP server:** Run `npm run deploy` inside `mcp/`. Then set `repo` and `mcpUrl` in `src/site/docs.ts`.
 
-## Blocks and components (42 total)
+## Blocks and components (52 total)
 
-- **Blocks:** Hero, FeatureGrid, FaqSection, TestimonialsSection, CtaBanner, ContactForm, Footer, Navbar, PricingTable.
-- **Forms:** Input, Select, Checkbox, RadioGroup, Switch, Range, FileInput.
-- **UI Primitives:** Button, Dropdown, ThemeSwitch, Card, Badge, Avatar, Tooltip, Kbd, Divider, Table, StatCard, RollingNumber, ExpandCard, Carousel, Tabs, Accordion, Steps, Breadcrumbs, Pagination, Alert, EmptyState, Progress, Skeleton, Toaster, Dialog, Drawer.
+- **Blocks:** Hero, SectionHeader, MediaText, FeatureGrid, LogoCloud, ComparisonTable, FaqSection, TestimonialsSection, CtaBanner, ContactForm, Footer, Navbar, PricingTable.
+- **Forms:** Input, Select, Checkbox, RadioGroup, Switch, Range, FileInput, DatePicker.
+- **UI Primitives:** Button, Dropdown, ThemeSwitch, Card, Badge, Avatar, Tooltip, Kbd, Divider, Table, StatCard, BarStatCard, RollingNumber, ExpandCard, Carousel, Gallery, Timeline, VideoPlayer, Tabs, Accordion, Steps, Breadcrumbs, Pagination, Banner, Alert, EmptyState, Progress, Skeleton, Toaster, Dialog, Drawer.
 
 All components respect `prefers-reduced-motion`.
 

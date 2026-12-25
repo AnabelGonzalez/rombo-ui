@@ -41,8 +41,10 @@ const layoutHelpers = [
   ['.r-stack', 'Vertical CSS grid with default 16px gap (override with .r-gap-*).'],
   ['.r-row', 'Horizontal wrapping flex row, vertically centered, with 12px gap.'],
   ['.r-media', 'Rounded image or video frame with object-fit: cover. Aspect modifiers: .r-media--square, .r-media--4-3, .r-media--4-5, .r-media--16-9.'],
-  ['.r-align-center, .r-justify-between, .r-text-center', 'Common alignment helpers for flex, grid, and text.'],
+  ['.r-align-center, .r-justify-start, .r-justify-center, .r-justify-end, .r-justify-between', 'Flex and grid alignment helpers.'],
+  ['.r-text-left, .r-text-center, .r-text-right', 'Text alignment helpers.'],
   ['.r-p-0, .r-m-0, .r-mx-auto', 'Reset padding or margin, or center horizontally.'],
+  ['.r-scroll-mt', 'Offsets anchor scroll targets below a sticky Navbar using var(--scroll-offset) (default 88px). Applied automatically to sections and headings with an id inside .r-root.'],
 ];
 
 const scale = [

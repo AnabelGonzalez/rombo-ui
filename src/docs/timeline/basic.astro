@@ -1,0 +1,28 @@
+---
+import Timeline from 'rombo/components/Timeline.astro';
+
+const milestones = [
+  {
+    date: 'Phase 1',
+    title: 'Discovery and architecture',
+    description: 'Audit content, map user journeys, and define the theme tokens and presets.',
+    icon: 'done' as const,
+    active: true,
+  },
+  {
+    date: 'Phase 2',
+    badge: 'In progress',
+    title: 'Component assembly',
+    description: 'Compose pages from Rombo blocks and wire up Astro content collections.',
+    icon: 'settings' as const,
+    active: true,
+  },
+  {
+    date: 'Phase 3',
+    title: 'Launch and handoff',
+    description: 'Verify accessibility, run Lighthouse checks, and deploy to Cloudflare.',
+    icon: 'trend-up' as const,
+  },
+];
+---
+<Timeline items={milestones} />

@@ -41,9 +41,9 @@ const vscode = `{
   <p>The Rombo UI MCP server is read-only, requires no account or API key, and exposes five tools:</p>
   <ul class="dz-notes">
     <li><code>search_components</code> finds components by name or intent (such as "mobile navigation", "quote request", or "SaaS landing page") and points to guides when relevant.</li>
-    <li><code>get_component_docs</code> reads a component's props, slots, events, examples, and example dependencies.</li>
-    <li><code>get_component_files</code> returns every file one component needs (with optional <code>include_setup: true</code> and <code>include_example_deps: true</code>).</li>
-    <li><code>get_components</code> fetches multiple components in one call, deduplicating shared files and returning structured paths, content, fonts, and setup steps.</li>
+    <li><code>get_component_docs</code> reads a component's props, slots, events, examples, and example dependencies (also resolves <code>icon</code>).</li>
+    <li><code>get_component_files</code> returns every file one component needs (including <code>icon</code>), with optional <code>include_setup: true</code> and <code>include_example_deps: true</code>.</li>
+    <li><code>get_components</code> fetches multiple components in one call, deduplicating shared files and returning full sources in both <code>structuredContent</code> and text by default (pass <code>compact: true</code> if your client reads <code>structuredContent</code> directly).</li>
     <li><code>get_guide</code> returns the reference guide for <code>layout</code>, <code>themes</code>, <code>icons</code>, or <code>setup</code> without parsing CSS source files.</li>
   </ul>
 

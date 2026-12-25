@@ -1,0 +1,58 @@
+---
+/**
+ * Timeline: chronological list of milestones, process steps, or product roadmap items.
+ */
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import type { IconName } from '../lib/icons';
+
+interface TimelineItem {
+  title: string;
+  date?: string;
+  description?: string;
+  badge?: string;
+  icon?: IconName;
+  active?: boolean;
+}
+interface Props {
+  items: TimelineItem[];
+  class?: string;
+  [key: string]: unknown;
+}
+const { items = [], class: cls, ...rest } = Astro.props;
+---
+<ol class:list={['r-tl', cls]} {...rest}>
+  {items.map((item) => (
+    <li class:list={['r-tl__item', item.active && 'is-active']}>
+      <span class="r-tl__dot" aria-hidden="true">
+        {item.icon ? <Icon name={item.icon} size="sm" /> : <i></i>}
+      </span>
+      <div class="r-tl__body">
+        <div class="r-tl__meta">
+          {item.date && <time class="r-tl__date">{item.date}</time>}
+          {item.badge && <Badge variant={item.active ? 'accent' : 'soft'}>{item.badge}</Badge>}
+        </div>
+        <h3 class="r-tl__title">{item.title}</h3>
+        {item.description && <p class="r-tl__desc">{item.description}</p>}
+      </div>
+    </li>
+  ))}
+</ol>
+<style is:global>
+  .r-tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; width: 100%; }
+  .r-tl__item { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 16px; padding-bottom: 26px; }
+  .r-tl__item:last-child { padding-bottom: 0; }
+  .r-tl__item::before { content: ""; position: absolute; left: 15px; top: 32px; bottom: 0; width: 2px; background: var(--border); }
+  .r-tl__item:last-child::before { display: none; }
+  .r-tl__item.is-active::before { background: var(--primary); }
+  .r-tl__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--ink-muted); }
+  .r-tl__dot i { display: block; width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--border-strong); }
+  .r-tl__item.is-active .r-tl__dot { border-color: var(--primary); background: var(--primary); color: var(--on-color); }
+  .r-tl__item.is-active .r-tl__dot i { background: var(--on-color); }
+  .r-tl__body { display: grid; gap: 6px; padding-top: 4px; align-content: start; }
+  .r-tl__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .r-tl__meta:empty { display: none; }
+  .r-tl__date { font: 600 13px/1.2 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .r-tl__title { margin: 0; font: 600 17px/1.3 var(--font-sans); color: var(--ink); }
+  .r-tl__desc { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-muted); max-width: 58ch; }
+</style>

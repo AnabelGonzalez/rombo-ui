@@ -1,0 +1,38 @@
+---
+/**
+ * SectionHeader: consistent section heading with optional eyebrow, description, and actions.
+ */
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  align?: 'left' | 'center';
+  as?: 'h1' | 'h2' | 'h3';
+  class?: string;
+  [key: string]: unknown;
+}
+const { eyebrow, title, description, align = 'left', as = 'h2', class: cls, ...rest } = Astro.props;
+const Heading = as;
+const hasEyebrow = Astro.slots.has('eyebrow');
+const hasTitle = Astro.slots.has('title');
+const hasDesc = Astro.slots.has('description');
+const hasActions = Astro.slots.has('actions');
+---
+<header class:list={['r-shead', align === 'center' && 'is-center', cls]} {...rest}>
+  <div class="r-shead__copy">
+    {hasEyebrow ? <div class="r-shead__eyebrow"><slot name="eyebrow" /></div> : eyebrow && <p class="r-eyebrow">{eyebrow}</p>}
+    {(hasTitle || title) && <Heading class="r-shead__title">{hasTitle ? <slot name="title" /> : title}</Heading>}
+    {(hasDesc || description) && <p class="r-shead__desc">{hasDesc ? <slot name="description" /> : description}</p>}
+  </div>
+  {hasActions && <div class="r-shead__actions"><slot name="actions" /></div>}
+</header>
+<style is:global>
+  .r-shead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; width: 100%; }
+  .r-shead__copy { display: grid; gap: 10px; max-width: 44rem; justify-items: start; }
+  .r-shead__title { margin: 0; font: 600 clamp(26px, 3.8vw, 42px)/1.12 var(--font-display); letter-spacing: -.025em; text-wrap: balance; color: var(--ink); }
+  .r-shead__desc { margin: 0; max-width: 58ch; font-size: clamp(15.5px, 1.5vw, 18px); line-height: 1.58; color: var(--ink-muted); }
+  .r-shead__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .r-shead.is-center { flex-direction: column; align-items: center; text-align: center; }
+  .r-shead.is-center .r-shead__copy { justify-items: center; margin-inline: auto; }
+  .r-shead.is-center .r-shead__actions { justify-content: center; }
+</style>

@@ -15,11 +15,12 @@ npx rombo-ui list
 npx rombo-ui add hero navbar table input button`;
 
 const rules = `# Rombo UI guidelines
-- Use Rombo UI components from \`rombo/components/*\` instead of writing custom HTML/CSS controls.
+- Use Rombo UI components from \`rombo/components/*\` instead of hand-coding raw HTML controls.
+- Set \`data-theme\`, \`data-mode\`, and \`data-preset\` (\`soft\`, \`editorial\`, or \`technical\`) on \`<html>\`, and \`class="r-root r-m-0"\` on \`<body>\`.
 - For inputs with icons or inline submit buttons, use \`<Input icon="..." validate>\` with \`slot="action"\` and \`<Button slot="action" />\`.
-- Use Rombo tokens (\`--primary\`, \`--accent\`, \`--surface\`, \`--border\`, \`--ink\`) and helpers (\`.r-container\`, \`.r-stack\`, \`.r-row\`, \`.r-prose\`, \`.r-surface\`).
-- Install missing components with \`npx rombo-ui add <slug>\`.
-- Reference \`/llms.txt\` or \`/docs/<slug>.md\` for props, slots, and examples.`;
+- Use Rombo tokens (\`--primary\`, \`--accent\`, \`--surface\`, \`--border\`, \`--ink\`, \`--radius-btn\`, \`--scroll-offset\`) and helpers (\`.r-container\`, \`.r-section\`, \`.r-split\`, \`.r-stack\`, \`.r-row\`, \`.r-prose\`, \`.r-surface\`, \`.r-scroll-mt\`).
+- Install missing components with \`npx rombo-ui add <slug>\` (including \`icon\`).
+- Reference \`/llms.txt\`, \`/llms-full.txt\`, or \`/docs/<slug>.md\` for props, slots, and examples.`;
 ---
 <Docs
   title="For AI agents"
@@ -29,9 +30,14 @@ const rules = `# Rombo UI guidelines
 >
   <p>Rombo UI is designed so AI coding agents can discover, install, and compose all {components.length} blocks and components without guessing markup or CSS.</p>
 
-  <h2 id="llms">1. llms.txt & markdown docs</h2>
-  <p>Point your agent at <a href="/llms.txt"><code>/llms.txt</code></a> for a single-file index of every block, component, setup rule, and link. Every component also publishes a clean plain-text copy at <code>/docs/&lt;slug&gt;.md</code> (for example <a href="/docs/input.md"><code>/docs/input.md</code></a>) and a <strong>Copy for AI</strong> button at the top of its page.</p>
-  <p>For programmatic tooling, the full JSON registry is served at <a href="/registry/index.json"><code>/registry/index.json</code></a> and <a href="/registry/registry.json"><code>/registry/registry.json</code></a>.</p>
+  <h2 id="llms">1. llms.txt &amp; markdown docs</h2>
+  <p>Rombo UI publishes standard machine-readable documentation endpoints for AI coding assistants:</p>
+  <ul class="dz-notes">
+    <li><a href="/llms.txt"><code>/llms.txt</code></a>: curated index of every guide, block, and component with links and summaries.</li>
+    <li><a href="/llms-full.txt"><code>/llms-full.txt</code></a>: complete documentation for all {components.length} components and guides concatenated into a single file.</li>
+    <li><code>/docs/&lt;slug&gt;.md</code> (for example <a href="/docs/input.md"><code>/docs/input.md</code></a>): per-component plain-text reference, also available via the <strong>Copy for AI</strong> button on each page.</li>
+    <li><a href="/registry/index.json"><code>/registry/index.json</code></a> and <a href="/registry/registry.json"><code>/registry/registry.json</code></a>: structured JSON registry for programmatic tooling.</li>
+  </ul>
 
   <h2 id="cli">2. CLI workflow</h2>
   <p>Agents with terminal access can inspect available components and copy files plus all dependencies directly into an Astro project:</p>

@@ -1,0 +1,55 @@
+---
+/**
+ * LogoCloud: responsive strip or grid of partner, client, or integration logos.
+ */
+interface LogoItem {
+  name: string;
+  src?: string;
+  href?: string;
+}
+interface Props {
+  title?: string;
+  items?: LogoItem[];
+  tone?: 'page' | 'surface' | 'tint';
+  columns?: 3 | 4 | 5 | 6;
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, items = [], tone = 'surface', columns = 5, class: cls, ...rest } = Astro.props;
+---
+<section class:list={['r-logos', `r-logos--${tone}`, cls]} style={`--cols:${columns}`} {...rest}>
+  {title && <p class="r-logos__title">{title}</p>}
+  <div class="r-logos__grid" role="list">
+    {items.map((item) => {
+      const inner = item.src ? (
+        <img src={item.src} alt={item.name} loading="lazy" />
+      ) : (
+        <span class="r-logos__word">{item.name}</span>
+      );
+      return (
+        <div class="r-logos__item" role="listitem">
+          {item.href ? (
+            <a class="r-logos__link" href={item.href} aria-label={item.name}>{inner}</a>
+          ) : inner}
+        </div>
+      );
+    })}
+    <slot />
+  </div>
+</section>
+<style is:global>
+  .r-logos { display: grid; gap: 20px; width: 100%; padding: clamp(24px, 4vw, 40px); border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); container-type: inline-size; }
+  .r-logos--page { background: transparent; border-color: transparent; padding-inline: 0; }
+  .r-logos--tint { background: var(--tint); border-color: transparent; color: var(--on-tint); }
+  .r-logos__title { margin: 0; text-align: center; font: 600 13px/1.3 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+  .r-logos--tint .r-logos__title { color: var(--on-tint); opacity: .78; }
+  .r-logos__grid { display: grid; grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); gap: 16px 24px; align-items: center; justify-items: center; }
+  .r-logos__item { display: grid; place-items: center; min-height: 44px; color: var(--ink); opacity: .86; transition: opacity var(--duration-fast), color var(--duration-fast); }
+  .r-logos__item:hover { opacity: 1; color: var(--ink); }
+  .r-logos__item img { display: block; max-height: 30px; max-width: 140px; width: auto; object-fit: contain; }
+  .r-logos__link { display: inline-flex; align-items: center; justify-content: center; color: inherit; text-decoration: none; border-radius: var(--radius-sm); padding: 6px 10px; }
+  .r-logos__word { font: 600 17px/1 var(--font-display); letter-spacing: -.02em; white-space: nowrap; }
+  @container (max-width: 720px) { .r-logos__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @container (max-width: 440px) { .r-logos__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .r-logos__item { transition: none !important; } }
+</style>

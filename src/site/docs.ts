@@ -4,7 +4,7 @@ import { order } from '../docs/order';
 import { componentFileOf, toMarkdown as markdownOf } from '../docs/markdown';
 
 /** Set this to the GitHub repository once it exists, for example 'https://github.com/you/rombo-ui'. */
-export const repo = '';
+export const repo = 'https://github.com/AnabelGonzalez/rombo-ui';
 /** Set this to the MCP server address after you deploy it, for example 'https://rombo-ui-mcp.you.workers.dev/mcp'. */
 export const mcpUrl = '';
 

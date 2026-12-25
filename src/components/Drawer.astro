@@ -51,8 +51,12 @@ const id = 'drw-' + Math.random().toString(36).slice(2, 8);
       trigger.addEventListener('click', open);
       dlg.addEventListener('click', (e) => {
         const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-close]');
-        if (btn) close(btn.dataset.close || '');
-        else if (e.target === dlg) close('cancel');
+        if (btn) {
+          const val = btn.dataset.close || '';
+          const form = (btn as HTMLButtonElement).form ?? btn.closest('form') ?? (val && val !== 'cancel' ? dlg.querySelector('form') : null);
+          if (form && val && val !== 'cancel' && !form.reportValidity()) return;
+          close(val);
+        } else if (e.target === dlg) close('cancel');
       });
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); close('cancel'); });
     }

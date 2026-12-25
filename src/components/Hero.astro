@@ -23,7 +23,7 @@ const hasExtra = Astro.slots.has('default');
 <section class:list={['r-hero', `r-hero--${tone}`, layout === 'full' && 'r-hero--full', align === 'center' && 'is-center', hasMedia && 'has-media', cls]} {...rest}>
   <div class="r-hero__in">
     <div class="r-hero__copy">
-      {hasEyebrow ? <div class="r-hero__eyebrow"><slot name="eyebrow" /></div> : badge && <Badge variant={tone === 'primary' ? 'accent' : 'soft'} class="r-hero__badge">{badge}</Badge>}
+      {hasEyebrow ? <div class="r-hero__eyebrow"><slot name="eyebrow" /></div> : badge && <Badge variant={tone === 'primary' ? 'accent' : tone === 'tint' ? 'filled' : 'soft'} class="r-hero__badge">{badge}</Badge>}
       {(hasTitle || title) && <h1 class="r-hero__title">{hasTitle ? <slot name="title" /> : title}</h1>}
       {(hasSubtitle || subtitle) && <p class="r-hero__sub">{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
       {Astro.slots.has('actions') && <div class="r-hero__actions"><slot name="actions" /></div>}

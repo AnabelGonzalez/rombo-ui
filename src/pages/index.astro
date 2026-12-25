@@ -27,7 +27,7 @@ import Drawer from '../components/Drawer.astro';
 import Logo from '../components/docs/Logo.astro';
 import ThemeControls from '../components/docs/ThemeControls.astro';
 import Hero from '../components/Hero.astro';
-import { components as allComponents } from '../site/docs';
+import { components as allComponents, repo } from '../site/docs';
 
 const faq = [
   { q: 'Does it need Tailwind?', a: 'No. The styles are plain CSS with a short list of colour names you can change.' },
@@ -75,14 +75,14 @@ const demoRows = [
   { name: 'Hand weaving', spots: 2, price: '$60' },
 ];
 ---
-<Base title="Rombo UI: Astro UI component library in plain CSS" description="Build Astro websites with 42 ready-to-use components, smooth animations, and customisable themes. No React or Tailwind required.">
+<Base title="Rombo UI: Astro UI component library in plain CSS" description="Build Astro websites with 52 ready-to-use components, smooth animations, design presets, and customisable themes. No React or Tailwind required.">
   <a class="r-skip" href="#main">Skip to main content</a>
   <nav class="site-nav" aria-label="Primary">
     <div class="in top">
       <a class="brand" href="/" aria-label="Rombo UI"><Logo height={44} /></a>
       <span class="links">
         <a class="nav-link" href="/docs/">Docs</a>
-        <Button variant="soft" size="sm" icon="github" href="https://github.com/" class="gh-btn" aria-label="GitHub"><span class="gh-label">GitHub</span></Button>
+        <Button variant="soft" size="sm" icon="github" href={repo} class="gh-btn" aria-label="GitHub"><span class="gh-label">GitHub</span></Button>
         <ThemeControls />
       </span>
     </div>

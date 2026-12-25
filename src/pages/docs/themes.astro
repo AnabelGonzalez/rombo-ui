@@ -5,10 +5,16 @@ import ThemeSwitch from '../../components/ThemeSwitch.astro';
 
 const toc = [
   { id: 'built-in', label: 'Built-in themes' },
+  { id: 'presets', label: 'Design presets' },
   { id: 'builder', label: 'Live theme builder' },
   { id: 'set', label: 'Using a theme' },
   { id: 'custom', label: 'Custom themes' },
   { id: 'tokens', label: 'CSS variables' },
+];
+const presets = [
+  ['soft', 'Rounded sans (Onest)', 'Large (12px)', 'Relaxed'],
+  ['editorial', 'Serif display + sans body', 'Minimal (4px)', 'Generous'],
+  ['technical', 'Geometric sans', 'Small (6px)', 'Compact'],
 ];
 const themes = [
   ['dusk', 'Periwinkle and butter'],
@@ -30,21 +36,46 @@ const tokens = [
   ['--primary', 'Primary colour of the theme'],
   ['--accent', 'Accent colour of the theme'],
 ];
-const set = `<html data-theme="peony" data-mode="dark">`;
+const set = `<html data-theme="peony" data-mode="dark" data-preset="editorial">`;
 const own = `/* Add after rombo.css */
 [data-theme=sea]{--primary:#9fd3e6;--accent:#f4c2a1}`;
-const scale = `--radius-sm: 6px    --radius: 12px    --radius-full: 999px
---duration-fast: 150ms    --duration: 350ms    --duration-slow: 550ms
---ease-glide: cubic-bezier(.2,.8,.2,1)    --ease-pop: cubic-bezier(.3,1.3,.45,1)`;
+const customBtn = `/* Pill buttons without changing card or modal corners */
+:root {
+  --radius-btn: var(--radius-full);
+}`;
 ---
 <Docs title="Themes" crumb="Getting started" lead="A theme is two pastel colours. Every other colour is mixed from them, in light and dark." toc={toc}>
   <h2 id="built-in">Built-in themes</h2>
-  <p>Rombo UI comes with six built-in themes (five pastels plus neutral monochrome stone). Try them here. Your preference is saved in <code>localStorage</code>.</p>
+  <p>Rombo UI includes six built-in colour themes (five pastels and neutral monochrome stone). Select a theme below to preview it live across the documentation.</p>
   <div class="dz-demo r-box"><div class="dz-stage is-full"><ThemeSwitch /></div></div>
   <div class="dz-table r-box th-themes">
     <table>
       <thead><tr><th>Name</th><th>Colours</th></tr></thead>
       <tbody>{themes.map(([n, d]) => <tr><td><span class="th-sw" data-theme={n} aria-hidden="true"><i></i><i></i></span><code>{n}</code></td><td>{d}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="presets">Design presets</h2>
+  <p>Combine any colour theme with <code>data-preset</code> on <code>&lt;html&gt;</code> (or any wrapper) to change typography, corner radius, and section rhythm.</p>
+  <div class="dz-demo r-box">
+    <div class="dz-stage is-full th-preset-demo">
+      <div class="th-preset-bar" role="group" aria-label="Design preset">
+        <button type="button" class="r-btn r-btn--sm r-btn--primary" data-preset-btn="soft">Soft</button>
+        <button type="button" class="r-btn r-btn--sm" data-preset-btn="editorial">Editorial</button>
+        <button type="button" class="r-btn r-btn--sm" data-preset-btn="technical">Technical</button>
+      </div>
+      <div class="th-preset-card r-surface" id="th-preset-preview" data-preset="soft">
+        <p class="r-eyebrow">Studio journal</p>
+        <h3>Calm interfaces that stay out of the way</h3>
+        <p class="r-muted">Switch presets above to compare display typography, corner radius, and spacing with the same markup.</p>
+        <div class="r-row"><button type="button" class="r-btn r-btn--primary r-btn--sm">Get started</button><button type="button" class="r-btn r-btn--sm">Read guide</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="dz-table r-box th-themes">
+    <table>
+      <thead><tr><th>Preset</th><th>Typography</th><th>Corners</th><th>Spacing</th></tr></thead>
+      <tbody>{presets.map(([n, t, c, s]) => <tr><td><code>{n}</code></td><td>{t}</td><td>{c}</td><td>{s}</td></tr>)}</tbody>
     </table>
   </div>
 
@@ -90,23 +121,29 @@ const scale = `--radius-sm: 6px    --radius: 12px    --radius-full: 999px
   </div>
 
   <h2 id="set">Using a theme</h2>
-  <p>Put <code>data-theme</code> and <code>data-mode</code> on the html element. You can also put them on any wrapper to theme one part of a page.</p>
+  <p>Apply <code>data-theme</code>, <code>data-mode</code>, and <code>data-preset</code> to <code>&lt;html&gt;</code>, or scope them to any container to style a single section independently.</p>
   <Code code={set} />
 
   <h2 id="custom">Custom themes</h2>
-  <p>Give your theme a name and set <code>--primary</code> and <code>--accent</code> to two pastels about as light as the built-in ones. Check text contrast in light and dark mode before you ship.</p>
+  <p>Define a custom <code>[data-theme]</code> rule after <code>rombo.css</code> by setting <code>--primary</code> and <code>--accent</code>. All surface, border, and ink tokens are mixed automatically; verify contrast in both light and dark modes before shipping.</p>
   <Code code={own} />
 
   <h2 id="tokens">CSS variables</h2>
-  <p>Components only use these names, so you can restyle without touching them. The swatches show the current theme.</p>
+  <p>Every component reads these tokens, so you can restyle an entire project without editing component files. The swatches below reflect the active theme.</p>
   <div class="dz-table r-box">
     <table>
       <thead><tr><th>Token</th><th>Used for</th></tr></thead>
       <tbody>{tokens.map(([t, d]) => <tr><td><span class="th-tok" style={`background:var(${t})`} aria-hidden="true"></span><code>{t}</code></td><td>{d}</td></tr>)}</tbody>
     </table>
   </div>
-  <h3>Shape and motion</h3>
-  <Code code={scale} />
+  <h3>Button radius</h3>
+  <p>Buttons and navbar links inherit <code>--radius</code> by default. Set <code>--radius-btn</code> to customize button corners globally (for example, pill or sharp buttons) without changing cards, inputs, or dialogs.</p>
+  <Code code={customBtn} />
+  <h3>Shape and motion tokens</h3>
+  <Code code={`--radius-sm: 6px    --radius: 12px    --radius-btn: var(--radius)    --radius-full: 999px
+--scroll-offset: 88px    --section-py: clamp(40px, 7vw, 88px)
+--duration-fast: 150ms    --duration: 350ms    --duration-slow: 550ms
+--ease-glide: cubic-bezier(.2,.8,.2,1)    --ease-pop: cubic-bezier(.3,1.3,.45,1)`} />
 </Docs>
 
 <script>
@@ -202,10 +239,25 @@ const scale = `--radius-sm: 6px    --radius: 12px    --radius-full: 999px
     scoped.dark = {};
     syncPickers(true);
   });
+
+  const presetPreview = document.getElementById('th-preset-preview');
+  const presetBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-preset-btn]')];
+  presetBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.presetBtn!;
+      if (presetPreview) presetPreview.dataset.preset = p;
+      presetBtns.forEach((b) => b.classList.toggle('r-btn--primary', b === btn));
+    });
+  });
 </script>
 
 <style>
   .dz-demo{margin-bottom:20px}
+  .th-preset-demo{display:grid;gap:14px;padding:18px}
+  .th-preset-bar{display:flex;flex-wrap:wrap;gap:8px}
+  .th-preset-card{display:grid;gap:10px;padding:22px;justify-items:start}
+  .th-preset-card h3{margin:0;font:600 clamp(20px,2.8vw,28px)/1.15 var(--font-display);letter-spacing:-.02em}
+  .th-preset-card p{margin:0;max-width:52ch}
   .th-builder{display:grid;overflow:hidden;margin-bottom:20px}
   .th-pickers{display:grid;gap:20px;padding:18px;border-bottom:1px solid var(--border);background:var(--panel)}
   .th-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}

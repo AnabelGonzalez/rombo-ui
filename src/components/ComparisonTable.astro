@@ -1,0 +1,96 @@
+---
+/**
+ * ComparisonTable: side-by-side feature matrix for comparing plans, tiers, or alternatives.
+ */
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+
+interface ComparisonColumn {
+  key: string;
+  label: string;
+  badge?: string;
+  featured?: boolean;
+}
+interface ComparisonRow {
+  feature: string;
+  note?: string;
+  values: Record<string, boolean | string>;
+}
+interface Props {
+  columns: ComparisonColumn[];
+  rows: ComparisonRow[];
+  caption?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { columns = [], rows = [], caption, class: cls, ...rest } = Astro.props;
+---
+<div class:list={['r-cmp-wrap r-box', cls]} tabindex="0" role="region" aria-label={caption ?? 'Comparison table'} {...rest}>
+  <table class="r-cmp">
+    {caption && <caption class="r-cmp__cap">{caption}</caption>}
+    <thead>
+      <tr>
+        <th scope="col" class="r-cmp__feat-head">Feature</th>
+        {columns.map((col) => (
+          <th scope="col" class:list={['r-cmp__col-head', col.featured && 'is-featured']}>
+            <div class="r-cmp__col-stack">
+              {col.badge && <Badge variant={col.featured ? 'accent' : 'soft'}>{col.badge}</Badge>}
+              <span class="r-cmp__col-label">{col.label}</span>
+            </div>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row" class="r-cmp__feat">
+            <span>{row.feature}</span>
+            {row.note && <small>{row.note}</small>}
+          </th>
+          {columns.map((col) => {
+            const val = row.values[col.key];
+            return (
+              <td class:list={['r-cmp__val', col.featured && 'is-featured']}>
+                {val === true ? (
+                  <span class="r-cmp__yes"><Icon name="done" size="sm" /><span class="r-sr-only">Included</span></span>
+                ) : val === false ? (
+                  <span class="r-cmp__no"><Icon name="remove" size="sm" /><span class="r-sr-only">Not included</span></span>
+                ) : (
+                  <span>{val ?? ''}</span>
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<style is:global>
+  .r-cmp-wrap {
+    position: relative; width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius);
+    background:
+      linear-gradient(to right, var(--surface) 30%, transparent) left / 28px 100% no-repeat local,
+      linear-gradient(to left, var(--surface) 30%, transparent) right / 28px 100% no-repeat local,
+      linear-gradient(to right, color-mix(in oklab, var(--ink) 12%, transparent), transparent) left / 14px 100% no-repeat scroll,
+      linear-gradient(to left, color-mix(in oklab, var(--ink) 12%, transparent), transparent) right / 14px 100% no-repeat scroll,
+      var(--surface);
+  }
+  .r-cmp { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; text-align: left; }
+  .r-cmp__cap { padding: 14px 18px; text-align: left; font: 600 16px/1.3 var(--font-sans); color: var(--ink); border-bottom: 1px solid var(--border); background: var(--surface); }
+  .r-cmp thead th { padding: 16px; border-bottom: 1px solid var(--border); font-weight: 600; color: var(--ink); vertical-align: bottom; white-space: nowrap; }
+  .r-cmp__feat-head { color: var(--ink-muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; }
+  .r-cmp__col-head { text-align: center; min-width: 128px; }
+  .r-cmp__col-stack { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+  .r-cmp__col-label { display: block; font-size: 15.5px; line-height: 1.2; }
+  .r-cmp thead th.is-featured { box-shadow: inset 0 2px 0 var(--primary); }
+  .r-cmp tbody th, .r-cmp tbody td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .r-cmp tbody tr:last-child th, .r-cmp tbody tr:last-child td { border-bottom: 0; }
+  .r-cmp__feat { font-weight: 500; color: var(--ink); padding-left: 18px; }
+  .r-cmp__feat small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+  .r-cmp__val { text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; min-width: 128px; }
+  .r-cmp .is-featured { background: color-mix(in oklab, var(--tint) 32%, transparent); border-inline: 1px solid color-mix(in oklab, var(--primary) 26%, var(--border)); }
+  .r-cmp__yes { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--tint); color: var(--on-tint); }
+  .r-cmp__no { position: relative; display: inline-grid; place-items: center; color: var(--ink-muted); opacity: .45; }
+</style>

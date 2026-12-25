@@ -1,0 +1,104 @@
+---
+/**
+ * VideoPlayer: product demo video or embed with custom thumbnail poster and click-to-play overlay.
+ */
+interface Props {
+  src: string;
+  title: string;
+  poster?: string;
+  embed?: boolean;
+  ratio?: '16-9' | '4-3' | 'square';
+  caption?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  src,
+  title,
+  poster,
+  embed = false,
+  ratio = '16-9',
+  caption,
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasPoster = Astro.slots.has('poster') || Boolean(poster);
+---
+<figure class:list={['r-vid-wrap', cls]} {...rest}>
+  <r-video
+    class:list={['r-vid', `r-vid--${ratio}`]}
+    data-src={src}
+    data-title={title}
+    data-embed={embed ? '1' : undefined}
+  >
+    <div class="r-vid__stage">
+      {hasPoster ? (
+        <div class="r-vid__poster">
+          {Astro.slots.has('poster') ? <slot name="poster" /> : <img src={poster} alt={title} loading="lazy" />}
+        </div>
+      ) : (
+        <div class="r-vid__poster r-vid__poster--empty" aria-hidden="true"></div>
+      )}
+      <button type="button" class="r-vid__play" aria-label={`Play video: ${title}`}>
+        <span class="r-vid__btn" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5.5v13l11-6.5z" /></svg>
+        </span>
+      </button>
+    </div>
+  </r-video>
+  {caption && <figcaption class="r-vid__cap">{caption}</figcaption>}
+</figure>
+<script>
+  class RVideo extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const btn = this.querySelector<HTMLButtonElement>('.r-vid__play');
+      const stage = this.querySelector<HTMLElement>('.r-vid__stage');
+      if (!btn || !stage) return;
+      btn.addEventListener('click', () => {
+        const src = this.dataset.src ?? '';
+        const title = this.dataset.title ?? 'Video';
+        const isEmbed = this.dataset.embed === '1';
+        if (isEmbed) {
+          const iframe = document.createElement('iframe');
+          iframe.src = src + (src.includes('?') ? '&' : '?') + 'autoplay=1';
+          iframe.title = title;
+          iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.className = 'r-vid__el';
+          stage.replaceChildren(iframe);
+        } else {
+          const video = document.createElement('video');
+          video.src = src;
+          video.controls = true;
+          video.autoplay = true;
+          video.playsInline = true;
+          video.className = 'r-vid__el';
+          stage.replaceChildren(video);
+          video.play().catch(() => {});
+        }
+        this.classList.add('is-playing');
+        this.dispatchEvent(new CustomEvent('rombo-play', { bubbles: true, detail: { src } }));
+      });
+    }
+  }
+  if (!customElements.get('r-video')) customElements.define('r-video', RVideo);
+</script>
+<style is:global>
+  .r-vid-wrap { margin: 0; display: grid; gap: 10px; width: 100%; }
+  r-video.r-vid { display: block; width: 100%; overflow: clip; border-radius: var(--radius); border: 1px solid var(--border); background: var(--panel); }
+  .r-vid--16-9 .r-vid__stage { aspect-ratio: 16/9; }
+  .r-vid--4-3 .r-vid__stage { aspect-ratio: 4/3; }
+  .r-vid--square .r-vid__stage { aspect-ratio: 1/1; }
+  .r-vid__stage { position: relative; width: 100%; height: 100%; }
+  .r-vid__poster { width: 100%; height: 100%; }
+  .r-vid__poster > :is(img, picture, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .r-vid__poster--empty { background: linear-gradient(135deg, var(--tint), var(--panel)); }
+  .r-vid__play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: color-mix(in oklab, var(--ink) 18%, transparent); cursor: pointer; transition: background var(--duration-fast); }
+  .r-vid__play:hover { background: color-mix(in oklab, var(--ink) 28%, transparent); }
+  .r-vid__btn { display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-full); background: var(--primary); color: var(--on-color); box-shadow: var(--shadow-lift); transition: scale var(--duration) var(--ease-pop); }
+  .r-vid__play:hover .r-vid__btn { scale: 1.08; }
+  .r-vid__el { display: block; width: 100%; height: 100%; border: 0; background: #000; object-fit: cover; }
+  .r-vid__cap { font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
+  @media (prefers-reduced-motion: reduce) { .r-vid__play, .r-vid__btn { transition: none !important; } .r-vid__play:hover .r-vid__btn { scale: none; } }
+</style>

@@ -27,7 +27,7 @@ const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], c
     connectedCallback() {
       if (this.dataset.ready) return; this.dataset.ready = '1';
       const picks = [...this.querySelectorAll<HTMLElement>('[data-pick]')];
-      const seg = this.querySelector('r-segmented')!;
+      const seg = this.querySelector<HTMLElement>('r-segmented')!;
       const theme = () => root.dataset.theme || 'dusk';
       const mode = () => root.dataset.mode || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       const sync = () => {
@@ -63,7 +63,7 @@ const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], c
 </script>
 <style is:global>
   r-theme-switch{display:grid;gap:24px;width:100%}
-  .r-themes__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+  .r-themes__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:10px}
   .r-themes__pick{padding:0;overflow:clip;background:none;color:var(--ink);text-align:left;cursor:pointer;box-shadow:var(--shadow-soft);transition:border-color .3s}
   .r-themes__pick[aria-pressed=true]{border-color:var(--border-strong)}
   .r-themes__sw{display:grid;grid-template-columns:3fr 1fr 1fr;height:76px}

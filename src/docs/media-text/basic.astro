@@ -1,0 +1,24 @@
+---
+import MediaText from 'rombo/components/MediaText.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<MediaText
+  eyebrow="Fulfilment"
+  title="Know where every order is"
+  description="Track shipments across all your stores with automatic customer updates and one-click returns."
+  mediaPosition="right"
+  tone="tint"
+>
+  <svg slot="media" viewBox="0 0 640 440" role="img" aria-label="Order tracking preview" style="background:var(--surface)">
+    <rect x="36" y="36" width="568" height="368" rx="16" fill="var(--panel)" />
+    <rect x="68" y="76" width="210" height="22" rx="6" fill="var(--primary)" />
+    <rect x="68" y="116" width="360" height="14" rx="5" fill="var(--border-strong)" opacity="0.45" />
+    <rect x="68" y="160" width="504" height="64" rx="12" fill="var(--surface)" />
+    <rect x="68" y="240" width="504" height="64" rx="12" fill="var(--surface)" />
+    <rect x="68" y="320" width="504" height="52" rx="12" fill="var(--accent)" opacity="0.65" />
+  </svg>
+  <Fragment slot="actions">
+    <Button variant="primary">Explore features</Button>
+    <Button variant="ghost">Read guide</Button>
+  </Fragment>
+</MediaText>

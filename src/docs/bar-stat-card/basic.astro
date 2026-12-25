@@ -1,0 +1,28 @@
+---
+import BarStatCard from 'rombo/components/BarStatCard.astro';
+
+const weekly = [
+  { label: 'Mon', value: 420 },
+  { label: 'Tue', value: 680 },
+  { label: 'Wed', value: 540 },
+  { label: 'Thu', value: 890 },
+  { label: 'Fri', value: 1120 },
+  { label: 'Sat', value: 960 },
+  { label: 'Sun', value: 740 },
+];
+
+const sessions = [
+  { label: 'W1', value: 18 },
+  { label: 'W2', value: 24 },
+  { label: 'W3', value: 21 },
+  { label: 'W4', value: 32, accent: true },
+];
+---
+<div class="bstats">
+  <BarStatCard label="Weekly revenue" value={5350} prefix="$" trend={14} bars={weekly} />
+  <BarStatCard label="Workshops booked" value={95} trend={8} bars={sessions} />
+</div>
+
+<style>
+  .bstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; width: 100%; }
+</style>

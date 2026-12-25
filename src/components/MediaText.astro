@@ -1,0 +1,94 @@
+---
+/**
+ * MediaText: reversible two-column section pairing an image or video with copy and actions.
+ */
+import Badge from './Badge.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  eyebrow?: string;
+  badge?: string;
+  mediaPosition?: 'left' | 'right';
+  layout?: 'contained' | 'full';
+  tone?: 'page' | 'tint' | 'primary';
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  title,
+  description,
+  eyebrow,
+  badge,
+  mediaPosition = 'right',
+  layout = 'contained',
+  tone = 'page',
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasEyebrow = Astro.slots.has('eyebrow');
+const hasTitle = Astro.slots.has('title');
+const hasDesc = Astro.slots.has('description');
+const hasExtra = Astro.slots.has('default');
+const hasActions = Astro.slots.has('actions');
+const hasMedia = Astro.slots.has('media');
+---
+<section
+  class:list={[
+    'r-mt',
+    `r-mt--${tone}`,
+    layout === 'full' && 'r-mt--full',
+    mediaPosition === 'left' && 'is-media-left',
+    cls,
+  ]}
+  {...rest}
+>
+  <div class="r-mt__in">
+    <div class="r-mt__copy">
+      {hasEyebrow ? (
+        <div class="r-mt__eyebrow"><slot name="eyebrow" /></div>
+      ) : eyebrow ? (
+        <p class="r-eyebrow r-mt__eyebrow">{eyebrow}</p>
+      ) : badge ? (
+        <Badge variant={tone === 'primary' ? 'accent' : 'soft'}>{badge}</Badge>
+      ) : null}
+      {(hasTitle || title) && <h2 class="r-mt__title">{hasTitle ? <slot name="title" /> : title}</h2>}
+      {(hasDesc || description) && <p class="r-mt__desc">{hasDesc ? <slot name="description" /> : description}</p>}
+      {hasExtra && <div class="r-mt__extra"><slot /></div>}
+      {hasActions && <div class="r-mt__actions"><slot name="actions" /></div>}
+    </div>
+    {hasMedia && <div class="r-mt__media"><slot name="media" /></div>}
+  </div>
+</section>
+<style is:global>
+  .r-mt { padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 48px); border-radius: var(--radius); background: var(--surface); color: var(--ink); container-type: inline-size; }
+  .r-mt--full { border-radius: 0; padding: var(--section-py, clamp(40px, 7vw, 88px)) max(5vw, 20px); }
+  .r-mt--tint { background: var(--tint); color: var(--on-tint); }
+  .r-mt--primary { background: var(--primary); color: var(--on-color); }
+  .r-mt__in { max-width: 1080px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: center; }
+  .r-mt--full .r-mt__in { max-width: var(--container); }
+  .r-mt.is-media-left .r-mt__media { order: -1; }
+  .r-mt__copy { display: grid; gap: 14px; justify-items: start; }
+  .r-mt--primary .r-mt__eyebrow { color: var(--on-color); opacity: .78; }
+  .r-mt--tint .r-mt__eyebrow { color: var(--on-tint); opacity: .78; }
+  .r-mt__title { margin: 0; font: 600 clamp(24px, 3.6vw, 40px)/1.12 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+  .r-mt__desc { margin: 0; max-width: 52ch; font-size: clamp(15.5px, 1.5vw, 18px); line-height: 1.6; color: var(--ink-muted); }
+  .r-mt--primary .r-mt__desc { color: var(--on-color); opacity: .85; }
+  .r-mt--tint .r-mt__desc { color: var(--on-tint); opacity: .82; }
+  .r-mt__extra { width: 100%; }
+  .r-mt__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+  .r-mt__media { overflow: clip; border-radius: var(--radius); background: var(--panel); }
+  .r-mt__media > :is(img, video, picture) { display: block; width: 100%; height: auto; object-fit: cover; }
+  .r-mt--primary .r-btn { border-color: #17181c45; color: var(--on-color); }
+  .r-mt--primary .r-btn:hover { border-color: var(--on-color); background: #17181c12; }
+  .r-mt--primary .r-btn--primary { border-color: transparent; background: var(--on-color); color: #fff; }
+  .r-mt--primary .r-btn--primary:hover { background: #2c2e37; border-color: transparent; }
+  .r-mt--primary .r-btn--soft { border-color: transparent; background: #fff8; color: var(--on-color); }
+  .r-mt--primary .r-btn--soft:hover { background: #fff; border-color: transparent; }
+  .r-mt--primary .r-btn--ghost { border-color: transparent; color: var(--on-color); }
+  .r-mt--primary .r-btn--ghost:hover { background: #17181c14; border-color: transparent; }
+  @container (max-width: 720px) {
+    .r-mt__in { grid-template-columns: minmax(0, 1fr); }
+    .r-mt.is-media-left .r-mt__media { order: 0; }
+  }
+</style>

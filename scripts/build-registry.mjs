@@ -105,16 +105,17 @@ const guides = {
       '### Body setup',
       '- Add `class="r-root r-m-0"` to `<body>` for base typography, theme background, focus rings, and zero browser body margin (required for edge-to-edge full-width heroes and footers).',
       '',
-      '### Containers and sections',
-      '- `.r-container`: Centered max-width `var(--container)` (1280px) with responsive side padding. Modifiers: `.r-container--narrow` (760px), `.r-container--wide` (1440px).',
-      '- `.r-section`: Responsive vertical padding (`clamp(40px, 7vw, 88px)`). Modifiers: `.r-section--sm`, `.r-section--lg`, `.r-section--panel`, `.r-section--tint`, `.r-section--surface`.',
+      '### Containers, sections, and block spacing',
+      '- `.r-container`: Centered max-width `var(--container)` (1280px) with responsive side padding. `.r-container--narrow` (760px) and `.r-container--wide` (1440px) also work standalone.',
+      '- `.r-section`: Responsive vertical padding (`var(--section-py)`). Modifiers: `.r-section--sm`, `.r-section--lg`, `.r-section--panel`, `.r-section--tint`, `.r-section--surface`.',
+      '- **Full-bleed vs wrapped blocks**: `Hero` (`layout="full"`), `MediaText` (`layout="full"`), `Navbar` (`layout="full"`), and `Footer` (`layout="full"`) include their own outer padding and internal container. Content blocks (`FaqSection`, `TestimonialsSection`, `FeatureGrid`, `PricingTable`, `ComparisonTable`, `SectionHeader`, `LogoCloud`, `Gallery`, `Timeline`, `ContactForm`, `CtaBanner`) are width-fluid and should be placed inside `<section class="r-section"><div class="r-container">...</div></section>`.',
       '',
       '### Grids, splits, stacks, and rows',
       '- `.r-split`: Responsive 2-column grid (collapses at 768px). Modifiers: `.r-split--wide-left` (1.35fr / 1fr), `.r-split--wide-right` (1fr / 1.35fr).',
       '- `.r-grid`: Auto-fit responsive grid (`min(260px, 100%)`). Fixed grids: `.r-grid-2`, `.r-grid-3`, `.r-grid-4` (collapse cleanly on smaller screens).',
       '- `.r-stack`: Vertical CSS grid (`gap: 16px`, override with `.r-gap-*`).',
       '- `.r-row`: Wrapping horizontal flex row (`align-items: center; gap: 12px`).',
-      '- Alignment: `.r-align-center`, `.r-justify-between`, `.r-text-center`.',
+      '- Alignment: `.r-align-center`, `.r-justify-start`, `.r-justify-center`, `.r-justify-end`, `.r-justify-between`, `.r-text-left`, `.r-text-center`, `.r-text-right`.',
       '',
       '### Media and surfaces',
       '- `.r-media`: Rounded frame (`overflow: clip; border-radius: var(--radius)`) with `object-fit: cover` on `img`, `video`, or `picture`. Ratios: `.r-media--square`, `.r-media--4-3`, `.r-media--4-5`, `.r-media--16-9`.',
@@ -130,7 +131,7 @@ const guides = {
       '',
       '### Spacing scale (4px base)',
       '- Tokens: `--space-1` (4px), `--space-2` (8px), `--space-3` (12px), `--space-4` (16px), `--space-6` (24px), `--space-8` (32px), `--space-12` (48px), `--space-16` (64px).',
-      '- Helpers: `.r-gap-{1,2,3,4,6,8}`, `.r-p-{0,2,3,4,6,8}`, `.r-px-{2,3,4,6,8}`, `.r-py-{2,3,4,6,8}`, `.r-mt-{2,3,4,6,8,12}`, `.r-mb-{2,3,4,6,8,12}`, `.r-m-0`, `.r-mx-auto`.',
+      '- Helpers: `.r-gap-{1,2,3,4,6,8}`, `.r-p-{0,2,3,4,6,8}`, `.r-px-{2,3,4,6,8}`, `.r-py-{2,3,4,6,8}`, `.r-mt-{2,3,4,6,8,12}`, `.r-mb-{2,3,4,6,8,12}`, `.r-m-0`, `.r-mx-auto`, `.r-scroll-mt` (uses `--scroll-offset`, default `88px`, and applies automatically to sections and headings with an `id` inside `.r-root`).',
     ].join('\n'),
   },
   themes: {
@@ -148,11 +149,20 @@ const guides = {
       '### Light and dark mode (`data-mode`)',
       '- Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or any wrapper).',
       '',
+      '### Design presets (`data-preset` on `<html>` or any wrapper)',
+      '- `soft` (default): rounded sans (Onest), large radii (`--radius: 12px`), relaxed spacing',
+      '- `editorial`: serif display headings (`--font-display`), minimal corners (`--radius: 4px`), generous vertical rhythm',
+      '- `technical`: geometric sans, small corners (`--radius: 6px`), compact spacing',
+      '',
+      '### Custom themes',
+      '- Define your own theme after `rombo.css` by setting `--primary` and `--accent` on `[data-theme=<name>]`; all surface, border, tint, and ink tokens are mixed automatically in light and dark mode:',
+      '- `[data-theme=brand] { --primary: #e29578; --accent: #9dc5a1; }`',
+      '',
       '### Core CSS variables',
       '- Theme colours: `--primary`, `--accent`, `--on-color`',
       '- Surfaces & ink: `--page`, `--panel`, `--surface`, `--tint`, `--on-tint`, `--border`, `--border-strong`, `--ink`, `--ink-muted`',
       '- Status: `--success`, `--warning`, `--danger`, `--success-ink`, `--danger-ink`',
-      '- Typography & geometry: `--font-sans` (Onest), `--font-display` (defaults to `--font-sans`), `--font-mono`, `--container` (1280px), `--radius-sm` (6px), `--radius` (12px), `--radius-full` (999px)',
+      '- Typography & geometry: `--font-sans` (Onest), `--font-display` (defaults to `--font-sans`), `--font-mono`, `--container` (1280px), `--radius-sm` (6px), `--radius` (12px), `--radius-btn` (defaults to `--radius`; override for pill or sharp buttons without changing cards), `--radius-full` (999px)',
     ].join('\n'),
   },
   icons: {
@@ -172,6 +182,53 @@ const guides = {
   },
 };
 
+const icon = {
+  name: 'Icon',
+  slug: 'icon',
+  group: 'Display',
+  summary: `${iconNames.length} built-in 24px 2px-stroke icons rendered via CSS masks, with optional hover motion.`,
+  import: "import Icon from 'rombo/components/Icon.astro';",
+  props: [
+    { name: 'name', type: 'IconName', description: 'Role-based icon name from src/lib/icons.ts.' },
+    { name: 'size', type: "'sm' | 'md'", default: "'md'", description: 'Icon size (16px or 20px).' },
+    { name: 'label', type: 'string', description: 'Accessible label. Without a label, the icon is aria-hidden.' },
+    { name: 'motion', type: "'nudge' | 'spin' | 'pop' | 'wiggle'", description: 'Optional hover/focus micro-animation.' },
+    { name: 'loop', type: 'boolean', default: 'false', description: 'Loops the motion animation continuously.' },
+  ],
+  slots: [],
+  events: [],
+  examples: [
+    {
+      title: 'Basic usage',
+      text: 'Render any built-in icon by name, optionally with size, label, or motion.',
+      code: "---\nimport Icon from 'rombo/components/Icon.astro';\n---\n<Icon name=\"play\" />\n<Icon name=\"download\" motion=\"nudge\" />\n<Icon name=\"warning\" size=\"sm\" label=\"Warning\" />",
+      dependencies: [],
+    },
+  ],
+  exampleDependencies: [],
+  a11y: [
+    'Icons without a label are hidden from screen readers via aria-hidden="true".',
+    'Passing label sets role="img" and aria-label. All motion respects prefers-reduced-motion.',
+  ],
+  docs: [
+    '# Icon',
+    '',
+    `${iconNames.length} built-in 24px 2px-stroke icons rendered via CSS masks, with optional hover motion.`,
+    '',
+    '## Usage',
+    '',
+    '```astro',
+    "import Icon from 'rombo/components/Icon.astro';",
+    '```',
+    '',
+    `## Available icon names (${iconNames.length})`,
+    '',
+    iconNames.map((n) => `\`${n}\``).join(', '),
+    '',
+  ].join('\n'),
+  files: filesFor('src/components/Icon.astro'),
+};
+
 const index = components.map(({ name, slug, group, summary, exampleDependencies }) => ({ name, slug, group, summary, exampleDependencies }));
 for (const dir of ['registry/', 'public/registry/']) {
   const out = new URL(dir, root);
@@ -179,9 +236,10 @@ for (const dir of ['registry/', 'public/registry/']) {
   mkdirSync(new URL('components/', out), { recursive: true });
   const write = (path, data) => writeFileSync(new URL(path, out), JSON.stringify(data, null, 2) + '\n');
   for (const c of components) write(`components/${c.slug}.json`, c);
+  write('components/icon.json', icon);
   write('base.json', base);
   write('guides.json', guides);
   write('index.json', { name: 'Rombo UI', version: pkg.version, components: index });
-  write('registry.json', { name: 'Rombo UI', version: pkg.version, base, guides, components });
+  write('registry.json', { name: 'Rombo UI', version: pkg.version, base, guides, icon, components });
 }
 console.log(`Registry: ${components.length} components written to registry/ and public/registry/`);

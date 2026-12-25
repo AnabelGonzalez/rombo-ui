@@ -24,7 +24,10 @@ const { label, perView = 2, class: cls, ...rest } = Astro.props;
       if (this.dataset.ready) return; this.dataset.ready = '1';
       const tr = this.querySelector<HTMLElement>('.r-car__track')!, dots = this.querySelector<HTMLElement>('.r-car__dots')!;
       const sl = [...tr.children] as HTMLElement[];
-      sl.forEach((s, i) => { s.setAttribute('aria-label', `${i + 1} of ${sl.length}`); s.setAttribute('role', 'group'); });
+      sl.forEach((s, i) => {
+        s.setAttribute('aria-label', `${i + 1} of ${sl.length}`);
+        if (s.tagName !== 'FIGURE') s.setAttribute('role', 'group');
+      });
       const [prev, next] = this.querySelectorAll<HTMLButtonElement>('[data-dir]');
       const left = (s: HTMLElement) => s.offsetLeft - tr.offsetLeft;
       let stops: number[] = [];

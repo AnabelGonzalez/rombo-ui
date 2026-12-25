@@ -26,7 +26,7 @@ const { variant = 'outline', size = 'md', icon, iconEnd, iconOnly, iconMotion, h
 const classes = ['r-btn', variant !== 'outline' && `r-btn--${variant}`, size !== 'md' && `r-btn--${size}`, iconOnly && 'r-btn--icon', block && 'r-btn--block', cls];
 const Tag = href ? 'a' : 'button';
 ---
-<Tag class:list={classes} href={href} type={href ? undefined : type} aria-pressed={pressed === undefined ? undefined : String(pressed)} {...rest}>
+<Tag class:list={classes} href={href} type={href ? undefined : type} aria-pressed={pressed} {...rest}>
   {doneLabel ? (
     <span class="r-btn__stack">
       <span>{icon && <Icon name={icon} motion={iconMotion} />}<slot /></span>

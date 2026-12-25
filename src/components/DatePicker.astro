@@ -1,0 +1,272 @@
+---
+/**
+ * DatePicker: accessible calendar date picker with keyboard navigation, min/max bounds,
+ * and native FormData support. Value uses ISO YYYY-MM-DD format.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  label?: string;
+  name?: string;
+  value?: string;
+  min?: string;
+  max?: string;
+  placeholder?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  label,
+  name,
+  value = '',
+  min = '',
+  max = '',
+  placeholder = 'Select a date',
+  hint,
+  error,
+  required = false,
+  disabled = false,
+  id = 'dp-' + Math.random().toString(36).slice(2, 8),
+  class: cls,
+  ...rest
+} = Astro.props;
+
+const formatDisplay = (iso: string) => {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
+const initialDisplay = formatDisplay(value);
+const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined;
+---
+<r-datepicker
+  class:list={['r-field r-dp', cls]}
+  data-value={value}
+  data-min={min}
+  data-max={max}
+  data-placeholder={placeholder}
+  {...rest}
+>
+  {label && <label class="r-label" for={id}>{label}{required && <span class="r-dp__req" aria-hidden="true"> *</span>}</label>}
+  <div class="r-dp__ctrl">
+    <input
+      type="text"
+      class="r-dp__native r-sr-only"
+      name={name}
+      value={value}
+      required={required}
+      disabled={disabled}
+      tabindex="-1"
+      aria-hidden="true"
+    />
+    <button
+      type="button"
+      class:list={['r-input r-dp__trigger', !initialDisplay && 'is-empty']}
+      id={id}
+      disabled={disabled}
+      aria-haspopup="dialog"
+      aria-expanded="false"
+      aria-controls={`${id}-pop`}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+    >
+      <span class="r-dp__ic" aria-hidden="true"><Icon name="calendar" size="sm" /></span>
+      <span class="r-dp__val">{initialDisplay || placeholder}</span>
+      <span class="r-dp__chev" aria-hidden="true"><Icon name="expand" size="sm" /></span>
+    </button>
+    <div class="r-dp__pop r-box is-off" id={`${id}-pop`} role="dialog" aria-label={label ? `Choose ${label}` : 'Choose a date'}>
+      <div class="r-dp__head">
+        <button type="button" class="r-btn r-btn--ghost r-btn--icon r-btn--sm" data-prev aria-label="Previous month">
+          <Icon name="previous" size="sm" />
+        </button>
+        <strong class="r-dp__month" aria-live="polite"></strong>
+        <button type="button" class="r-btn r-btn--ghost r-btn--icon r-btn--sm" data-next aria-label="Next month">
+          <Icon name="next" size="sm" />
+        </button>
+      </div>
+      <div class="r-dp__wk" aria-hidden="true">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div class="r-dp__grid" role="grid"></div>
+      <div class="r-dp__foot">
+        <button type="button" class="r-btn r-btn--ghost r-btn--sm" data-today>Today</button>
+        <button type="button" class="r-btn r-btn--ghost r-btn--sm" data-clear>Clear</button>
+      </div>
+    </div>
+  </div>
+  {hint && !error && <span class="r-hint" id={`${id}-h`}>{hint}</span>}
+  {error && <span class="r-error" id={`${id}-e`}><Icon name="error" size="sm" />{error}</span>}
+</r-datepicker>
+<script>
+  import { prefersReducedMotion } from '../lib/motion';
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const toISO = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parseISO = (s: string) => {
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  };
+  const fmt = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const fmtMonth = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  class RDatePicker extends HTMLElement {
+    private onDocDown?: (e: PointerEvent) => void;
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const trigger = this.querySelector<HTMLButtonElement>('.r-dp__trigger')!;
+      const valEl = this.querySelector<HTMLElement>('.r-dp__val')!;
+      const native = this.querySelector<HTMLInputElement>('.r-dp__native')!;
+      const pop = this.querySelector<HTMLElement>('.r-dp__pop')!;
+      const monthEl = pop.querySelector<HTMLElement>('.r-dp__month')!;
+      const grid = pop.querySelector<HTMLElement>('.r-dp__grid')!;
+      const minISO = this.dataset.min || '';
+      const maxISO = this.dataset.max || '';
+      const placeholder = this.dataset.placeholder || 'Select a date';
+
+      let selected = parseISO(this.dataset.value || '');
+      let view = selected ? new Date(selected.getFullYear(), selected.getMonth(), 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      let hideTimer: number | undefined;
+      const todayISO = toISO(new Date());
+
+      const inBounds = (iso: string) => (!minISO || iso >= minISO) && (!maxISO || iso <= maxISO);
+
+      const render = (focusISO?: string) => {
+        monthEl.textContent = fmtMonth(view);
+        const y = view.getFullYear(), m = view.getMonth();
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const selISO = selected ? toISO(selected) : '';
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < firstDay; i++) {
+          const blank = document.createElement('span');
+          blank.className = 'r-dp__blank';
+          frag.append(blank);
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(y, m, day);
+          const iso = toISO(d);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'r-dp__day';
+          btn.textContent = String(day);
+          btn.dataset.iso = iso;
+          btn.setAttribute('aria-label', d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }));
+          if (iso === todayISO) btn.setAttribute('aria-current', 'date');
+          if (iso === selISO) btn.setAttribute('aria-pressed', 'true');
+          if (!inBounds(iso)) btn.disabled = true;
+          frag.append(btn);
+        }
+        grid.replaceChildren(frag);
+        if (focusISO) {
+          const target = grid.querySelector<HTMLButtonElement>(`[data-iso="${focusISO}"]:not(:disabled)`);
+          target?.focus({ preventScroll: true });
+        }
+      };
+
+      const setValue = (d: Date | null) => {
+        selected = d;
+        const iso = d ? toISO(d) : '';
+        this.dataset.value = iso;
+        native.value = iso;
+        valEl.textContent = d ? fmt(d) : placeholder;
+        trigger.classList.toggle('is-empty', !d);
+        this.dispatchEvent(new CustomEvent('change', { bubbles: true, detail: { value: iso, date: d } }));
+      };
+
+      const open = () => {
+        clearTimeout(hideTimer);
+        if (selected) view = new Date(selected.getFullYear(), selected.getMonth(), 1);
+        pop.classList.remove('is-right', 'is-off');
+        render();
+        if (pop.getBoundingClientRect().right > window.innerWidth - 12) pop.classList.add('is-right');
+        pop.offsetWidth;
+        pop.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        const focusTarget = grid.querySelector<HTMLButtonElement>('[aria-pressed="true"], [aria-current="date"], .r-dp__day:not(:disabled)');
+        focusTarget?.focus({ preventScroll: true });
+      };
+
+      const shut = (focus = true) => {
+        if (!pop.classList.contains('is-open')) return;
+        pop.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+        if (focus) trigger.focus();
+        clearTimeout(hideTimer);
+        if (prefersReducedMotion()) pop.classList.add('is-off');
+        else hideTimer = window.setTimeout(() => { if (!pop.classList.contains('is-open')) pop.classList.add('is-off'); }, 220);
+      };
+
+      trigger.addEventListener('click', () => (pop.classList.contains('is-open') ? shut() : open()));
+      pop.querySelector('[data-prev]')!.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
+      pop.querySelector('[data-next]')!.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
+      pop.querySelector('[data-today]')!.addEventListener('click', () => {
+        const now = new Date();
+        if (!inBounds(toISO(now))) return;
+        view = new Date(now.getFullYear(), now.getMonth(), 1);
+        setValue(now);
+        shut();
+      });
+      pop.querySelector('[data-clear]')!.addEventListener('click', () => { setValue(null); shut(); });
+
+      grid.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.r-dp__day');
+        if (!btn || btn.disabled) return;
+        const d = parseISO(btn.dataset.iso || '');
+        if (d) { setValue(d); shut(); }
+      });
+
+      pop.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); shut(); return; }
+        const cur = (document.activeElement as HTMLElement)?.dataset?.iso;
+        if (!cur) return;
+        const delta: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+        if (delta[e.key]) {
+          e.preventDefault();
+          const d = parseISO(cur)!;
+          d.setDate(d.getDate() + delta[e.key]);
+          view = new Date(d.getFullYear(), d.getMonth(), 1);
+          render(toISO(d));
+        }
+      });
+
+      this.onDocDown = (e: PointerEvent) => { if (pop.classList.contains('is-open') && !this.contains(e.target as Node)) shut(false); };
+      document.addEventListener('pointerdown', this.onDocDown);
+    }
+    disconnectedCallback() {
+      if (this.onDocDown) document.removeEventListener('pointerdown', this.onDocDown);
+    }
+  }
+  if (!customElements.get('r-datepicker')) customElements.define('r-datepicker', RDatePicker);
+</script>
+<style is:global>
+  r-datepicker.r-dp { position: relative; display: grid; gap: 6px; width: 100%; }
+  .r-dp__ctrl { position: relative; }
+  .r-dp__req { color: var(--danger-ink); }
+  .r-dp__trigger { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; }
+  .r-dp__trigger.is-empty .r-dp__val { color: var(--ink-muted); }
+  .r-dp__ic, .r-dp__chev { display: inline-flex; flex: none; color: var(--ink-muted); }
+  .r-dp__val { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .r-dp__chev .r-icon { transition: rotate .3s var(--ease-pop); }
+  .r-dp__trigger[aria-expanded="true"] .r-dp__chev .r-icon { rotate: 180deg; }
+  .r-dp__pop { position: absolute; top: calc(100% + 8px); left: 0; z-index: 40; width: min(308px, calc(100vw - 32px)); padding: 14px; display: grid; gap: 10px; box-shadow: var(--shadow-lift); opacity: 0; transform: translate3d(0, -6px, 0); pointer-events: none; transition: opacity .18s, transform .22s var(--ease-glide); }
+  .r-dp__pop.is-open { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
+  .r-dp__pop.is-right { left: auto; right: 0; }
+  .r-dp__pop.is-off { display: none; }
+  .r-dp__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .r-dp__month { font: 600 15px/1.2 var(--font-sans); color: var(--ink); }
+  .r-dp__wk, .r-dp__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+  .r-dp__wk span { font: 600 12px/1.4 var(--font-sans); color: var(--ink-muted); padding: 4px 0; }
+  .r-dp__day { display: grid; place-items: center; height: 36px; padding: 0; border: 1.5px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 500 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--duration-fast), border-color var(--duration-fast); }
+  .r-dp__day:hover:not(:disabled) { background: var(--panel); }
+  .r-dp__day[aria-current="date"] { border-color: var(--border-strong); font-weight: 600; }
+  .r-dp__day[aria-pressed="true"] { background: var(--primary); border-color: transparent; color: var(--on-color); font-weight: 600; }
+  .r-dp__day:disabled { opacity: .35; cursor: not-allowed; }
+  .r-dp__foot { display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  @media (prefers-reduced-motion: reduce) { .r-dp__pop, .r-dp__chev .r-icon, .r-dp__day { transition: none !important; } }
+</style>

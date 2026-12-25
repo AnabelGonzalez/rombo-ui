@@ -15,8 +15,8 @@ const cliAdd = `npx rombo-ui add hero pricing-table table button`;
 const layout = `---
 import 'rombo/styles/rombo.css';
 ---
-<html lang="en" data-theme="dusk" data-mode="light">
-  <body class="r-root">
+<html lang="en" data-theme="dusk" data-mode="light" data-preset="soft">
+  <body class="r-root r-m-0">
     <slot />
   </body>
 </html>`;
@@ -49,7 +49,7 @@ const tsconfig = `{
   <Code code={cliAdd} />
 
   <h2 id="styles">3. Load the styles</h2>
-  <p>Import <code>rombo.css</code> once in your base layout. Set a theme with <code>data-theme</code>, light or dark mode with <code>data-mode</code>, and add <code>class="r-root"</code> to <code>&lt;body&gt;</code>.</p>
+  <p>Import <code>rombo.css</code> once in your base layout. Set <code>data-theme</code>, <code>data-mode</code>, and an optional <code>data-preset</code> on <code>&lt;html&gt;</code>, and add <code>class="r-root r-m-0"</code> to <code>&lt;body&gt;</code> so full-width heroes and footers sit flush with the viewport.</p>
   <Code code={layout} />
 
   <h2 id="use">4. Use a component</h2>
@@ -60,7 +60,7 @@ const tsconfig = `{
   <p>Prefer not to run the CLI? Clone or download the {repo ? <a href={repo}>Rombo UI repository</a> : 'Rombo UI repository on GitHub'}, then copy the files you need into your Astro project in two steps.</p>
 
   <h3>Copy the files from the repository</h3>
-  <p>Copy <code>src/components/</code>, <code>src/lib/</code>, <code>src/styles/rombo.css</code>, and <code>public/fonts/</code> from the Rombo UI repo into your project at these paths so internal imports resolve cleanly:</p>
+  <p>Copy <code>src/components/</code>, <code>src/lib/</code>, <code>src/styles/rombo.css</code>, and <code>public/fonts/</code> from the {repo ? <a href={repo}>Rombo UI repo</a> : 'Rombo UI repo'} into your project at these paths so internal imports resolve cleanly:</p>
   <Code code={tree} />
 
   <h3>Add the path alias</h3>

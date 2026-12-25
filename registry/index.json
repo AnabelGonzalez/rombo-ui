@@ -12,6 +12,24 @@
       ]
     },
     {
+      "name": "Section header",
+      "slug": "section-header",
+      "group": "Blocks",
+      "summary": "Consistent section heading pairing an eyebrow, title, description, and optional actions.",
+      "exampleDependencies": [
+        "button"
+      ]
+    },
+    {
+      "name": "Media text",
+      "slug": "media-text",
+      "group": "Blocks",
+      "summary": "Reversible two-column section pairing an image or video with copy, badges, and action buttons.",
+      "exampleDependencies": [
+        "button"
+      ]
+    },
+    {
       "name": "Feature grid",
       "slug": "feature-grid",
       "group": "Blocks",
@@ -19,10 +37,24 @@
       "exampleDependencies": []
     },
     {
+      "name": "Logo cloud",
+      "slug": "logo-cloud",
+      "group": "Blocks",
+      "summary": "Responsive grid of client, partner, or integration logos for social proof.",
+      "exampleDependencies": []
+    },
+    {
+      "name": "Comparison table",
+      "slug": "comparison-table",
+      "group": "Blocks",
+      "summary": "Side-by-side feature matrix for comparing plans, products, or alternatives with highlighted columns.",
+      "exampleDependencies": []
+    },
+    {
       "name": "FAQ section",
       "slug": "faq-section",
       "group": "Blocks",
-      "summary": "Split or stacked FAQ block pairing a section header and CTA with Accordion.",
+      "summary": "FAQ block pairing a section header and optional CTA with Accordion in split, reversed, stacked, or centered layouts.",
       "exampleDependencies": [
         "button"
       ]
@@ -109,6 +141,13 @@
       "exampleDependencies": []
     },
     {
+      "name": "Date picker",
+      "slug": "date-picker",
+      "group": "Forms",
+      "summary": "Accessible calendar date picker with keyboard navigation, min/max bounds, and native FormData support.",
+      "exampleDependencies": []
+    },
+    {
       "name": "Button",
       "slug": "button",
       "group": "Actions",
@@ -190,6 +229,13 @@
       "exampleDependencies": []
     },
     {
+      "name": "Bar stat card",
+      "slug": "bar-stat-card",
+      "group": "Display",
+      "summary": "Dashboard metric card pairing a rolling number and trend badge with an animated interactive vertical bar chart.",
+      "exampleDependencies": []
+    },
+    {
       "name": "Rolling number",
       "slug": "rolling-number",
       "group": "Display",
@@ -217,6 +263,27 @@
       "slug": "carousel",
       "group": "Display",
       "summary": "Swipe or use the arrows. Cards snap into place, and the active dot stretches.",
+      "exampleDependencies": []
+    },
+    {
+      "name": "Gallery",
+      "slug": "gallery",
+      "group": "Display",
+      "summary": "Responsive image grid with uniform aspect ratios, subtle hover zoom, and optional captions.",
+      "exampleDependencies": []
+    },
+    {
+      "name": "Timeline",
+      "slug": "timeline",
+      "group": "Display",
+      "summary": "Chronological list of milestones, company history, processes, or product roadmap items.",
+      "exampleDependencies": []
+    },
+    {
+      "name": "Video player",
+      "slug": "video-player",
+      "group": "Display",
+      "summary": "Click-to-play video or iframe embed with a custom thumbnail poster so pages stay fast until played.",
       "exampleDependencies": []
     },
     {
@@ -261,6 +328,13 @@
       "slug": "pagination",
       "group": "Navigation",
       "summary": "Accessible page navigation with previous, numbered pages, and next links.",
+      "exampleDependencies": []
+    },
+    {
+      "name": "Banner",
+      "slug": "banner",
+      "group": "Feedback",
+      "summary": "Announcement or promotional strip with an optional icon, action link, and dismiss button.",
       "exampleDependencies": []
     },
     {

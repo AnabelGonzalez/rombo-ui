@@ -73,6 +73,11 @@ export const icons = {
   'folder': 'M3 6h6l2 2h10v11H3z',
   'image': 'M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
   'print': 'M7 8V4h10v4M6.5 16.5H4V8h16v8.5h-2.5M8 13h8v7H8z',
+  // Media
+  'play': 'M7 5.5v13l11-6.5z',
+  'pause': 'M8 5v14M16 5v14',
+  'stop': 'M6 6h12v12H6z',
+  'volume': 'M11 5L6 9H3v6h3l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13',
   // Theme
   'theme-light': 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
   'theme-dark': 'M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z',

@@ -105,7 +105,7 @@ const prev = pages[at - 1], next = pages[at + 1];
 
 <style is:global>
   .dz{display:grid;grid-template-columns:240px minmax(0,1fr) 200px;grid-template-rows:auto 1fr;min-height:100vh;color:var(--ink);font:400 16px/1.6 var(--font-sans)}
-  .dz-top{grid-column:1/-1;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(2vw,16px);background:color-mix(in oklab,var(--page) 86%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .dz-top{grid-column:1/-1;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px max(2vw,16px);background:var(--page);border-bottom:1px solid var(--border)}
   .dz-menu{display:none}
   .dz-logo{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;margin-right:12px}
   .dz-search{display:flex;align-items:center;gap:8px;flex:0 1 320px;height:40px;padding:0 12px;border-radius:var(--radius);background:var(--surface);color:var(--ink-muted);font:inherit;font-size:15px;cursor:pointer}

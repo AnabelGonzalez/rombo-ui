@@ -19,7 +19,7 @@ interface Props {
 }
 const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.props;
 ---
-<r-table class:list={['r-tbl-wrap r-box', striped && 'is-striped', cls]} {...rest}>
+<r-table class:list={['r-tbl-wrap r-box', striped && 'is-striped', cls]} tabindex="0" role="region" aria-label={caption ?? 'Data table'} {...rest}>
   <table class="r-tbl">
     {caption && <caption class="r-tbl__cap">{caption}</caption>}
     <thead>
@@ -89,7 +89,7 @@ const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.p
   .r-tbl__cap { padding: 14px 16px 8px; text-align: left; font-weight: 600; color: var(--ink); }
   .r-tbl th { padding: 0; font-size: 13px; font-weight: 600; color: var(--ink-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
   .r-tbl th:not(:has(.r-tbl__sort)) { padding: 12px 16px; }
-  .r-tbl td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--ink); vertical-align: middle; }
+  .r-tbl td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--ink); vertical-align: middle; white-space: nowrap; }
   .r-tbl tbody tr:last-child td { border-bottom: 0; }
   .r-tbl tbody tr { transition: background var(--duration-fast); }
   .r-tbl tbody tr:hover { background: var(--panel); }

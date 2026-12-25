@@ -30,7 +30,7 @@ import Icon from 'rombo/components/Icon.astro';
 <Icon name="warning" size="sm" label="Warning" />`;
 ---
 <Docs title="Icons" crumb="Getting started" lead={`${total} line icons on a 24px grid. Names describe the action or purpose, such as add, delete, or theme-dark.`} toc={[{ id: 'animation', label: 'Animation' }, ...groups.map((g) => ({ id: g.name.toLowerCase().replace(/\W+/g, '-'), label: g.name }))]}>
-  <p>Icons take the text colour. They are hidden from screen readers unless you give them a label. Press an icon to copy its name.</p>
+  <p>Icons inherit <code>currentColor</code> and are hidden from assistive technology unless a <code>label</code> prop is provided. Install with <code>npx rombo-ui add icon</code> (or request <code>icon</code> via the MCP server). Click any icon below to copy its name.</p>
   <Code code={use} />
 
   <section id="animation">

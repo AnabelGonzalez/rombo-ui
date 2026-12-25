@@ -30,7 +30,10 @@ const href = (n: number) => `${baseUrl}${n}`;
     : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true">Next<span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></span>}
 </nav>
 <style is:global>
-  .r-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .r-pages { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; max-width: 100%; overflow-x: auto; }
   .r-pages ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .r-pages .r-btn { white-space: nowrap; flex: none; }
+  .r-pages .r-btn--ghost[aria-disabled=true] { border-color: transparent; }
   .r-pages__num { min-width: 36px; padding: 0 10px; font-variant-numeric: tabular-nums; }
+  @media (max-width: 480px) { .r-pages .r-btn--sm { padding-inline: 10px; } }
 </style>

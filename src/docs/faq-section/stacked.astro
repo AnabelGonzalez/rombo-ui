@@ -1,0 +1,16 @@
+---
+import FaqSection from 'rombo/components/FaqSection.astro';
+
+const items = [
+  { q: 'How steep is the walk?', a: 'The second day has the longest climb, about 500 metres over four kilometres. Expect uneven ground and some loose rock.' },
+  { q: 'Can I join on my own?', a: 'Yes. About half of our hikers book solo and share trail time with the group.' },
+  { q: 'What if the weather changes?', a: 'Guides check forecasts daily and adjust routes or timing so everyone stays safe and dry.' },
+];
+---
+<FaqSection
+  layout="center"
+  eyebrow="Trail guide"
+  title="Before you pack"
+  subtitle="Answers to the most common questions about terrain, gear, and solo bookings."
+  items={items}
+/>

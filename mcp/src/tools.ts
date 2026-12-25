@@ -10,6 +10,7 @@ const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w
 /** Finds a component by slug or name, ignoring case, spaces and dashes. */
 export function findComponent(name: string): Component | undefined {
   const key = name.toLowerCase().replace(/[\s_-]+/g, '');
+  if (key === 'icon' || key === 'icons') return registry.icon as unknown as Component;
   return registry.components.find((c) => c.slug.replace(/-/g, '') === key || c.name.toLowerCase().replace(/\s+/g, '') === key);
 }
 
@@ -36,18 +37,22 @@ const intentRules: IntentRule[] = [
     boost: { 'pricing-table': 10 },
   },
   {
-    match: /\b(appointment|booking|calendar|date\s*picker|availability|schedule)\b/i,
-    boost: { 'contact-form': 8, input: 4, select: 3 },
-    note: 'Note: Rombo UI does not include a calendar or live availability picker. For a booking enquiry form, use `contact-form` (or compose `input`, `select`, and `button`).',
+    match: /\b(appointment|booking|calendar|date\s*picker|date\s*input|schedule)\b/i,
+    boost: { 'date-picker': 14, 'contact-form': 8, input: 4, select: 3 },
+    note: 'Tip: Use `date-picker` for selecting a date, and compose it with `contact-form` (or `input`, `select`, and `button`) for booking or appointment enquiry forms.',
+  },
+  {
+    match: /\b(bar\s*chart|chart|analytics|kpi|metrics?|dashboard\s*card)\b/i,
+    boost: { 'bar-stat-card': 14, 'stat-card': 12 },
   },
   {
     match: /\b(layout|utilit\w*|spacing|grid|split|container|typography|prose|margin|padding|css\s*class\w*)\b/i,
     note: 'Guide available: call `get_guide` with `topic: "layout"` for Rombo UI layout, grid, split, media, typography, and spacing classes (`.r-container`, `.r-section`, `.r-split`, `.r-grid`, `.r-stack`, `.r-row`, `.r-media`, `.r-prose`).',
   },
   {
-    match: /\b(theme\w*|colour\w*|color\w*|dark\s*mode|palette|tokens?)\b/i,
+    match: /\b(theme\w*|colour\w*|color\w*|dark\s*mode|palette|tokens?|preset\w*|editorial|technical)\b/i,
     boost: { 'theme-switch': 8 },
-    note: 'Guide available: call `get_guide` with `topic: "themes"` for all 6 built-in themes and CSS tokens.',
+    note: 'Guide available: call `get_guide` with `topic: "themes"` for all 6 built-in themes, 3 design presets (`soft`, `editorial`, `technical`), and CSS tokens.',
   },
   {
     match: /\b(icon\w*|svg\s*icon\w*)\b/i,
@@ -55,8 +60,67 @@ const intentRules: IntentRule[] = [
   },
   {
     match: /\b(saas|landing\s*page|marketing\s*page|home\s*page)\b/i,
-    boost: { hero: 8, 'pricing-table': 8, 'feature-grid': 7, navbar: 6, 'cta-banner': 5, 'faq-section': 4, footer: 4 },
-    note: 'Suggested SaaS landing page composition: `navbar`, `hero` (`layout="full"` with an interactive product preview in `slot="media"`), `feature-grid`, `pricing-table`, `testimonials-section`, `faq-section`, `cta-banner`, and `footer` (`layout="full"`). Call `get_components` to fetch them in one deduplicated batch.',
+    boost: { hero: 8, 'media-text': 8, 'logo-cloud': 7, 'pricing-table': 8, 'feature-grid': 7, navbar: 6, 'cta-banner': 5, 'faq-section': 4, footer: 4 },
+    note: 'Suggested SaaS landing page composition: `banner` (optional), `navbar`, `hero` (`layout="full"` with an interactive product preview in `slot="media"`), `logo-cloud`, `media-text` (alternating `mediaPosition`), `feature-grid`, `pricing-table` or `comparison-table`, `testimonials-section`, `faq-section`, `cta-banner`, and `footer` (`layout="full"`). Call `get_components` to fetch them in one deduplicated batch.',
+  },
+  {
+    match: /\b(split\s*section|image\s*(and|with)\s*text|media\s*text|alternating\s*feature)\b/i,
+    boost: { 'media-text': 12 },
+  },
+  {
+    match: /\b(client\s*logos?|partner\s*logos?|social\s*proof|trusted\s*by|logo\s*cloud|integrations?)\b/i,
+    boost: { 'logo-cloud': 12 },
+  },
+  {
+    match: /\b(portfolio|photo\s*grid|image\s*grid|gallery|showcase\s*grid)\b/i,
+    boost: { gallery: 12 },
+  },
+  {
+    match: /\b(compare|comparison|feature\s*matrix|vs\b|alternatives?)\b/i,
+    boost: { 'comparison-table': 12, 'pricing-table': 4 },
+  },
+  {
+    match: /\b(roadmap|history|milestones?|timeline|changelog)\b/i,
+    boost: { timeline: 12 },
+  },
+  {
+    match: /\b(video|demo\s*video|walkthrough|youtube|vimeo|thumbnail)\b/i,
+    boost: { 'video-player': 12 },
+  },
+  {
+    match: /\b(announcement|promo\s*bar|top\s*banner|dismissible\s*notice)\b/i,
+    boost: { banner: 12, alert: 4 },
+  },
+  {
+    match: /\b(modal|popup|pop\s*up|lightbox|confirm\s*box)\b/i,
+    boost: { dialog: 14 },
+  },
+  {
+    match: /\b(sidebar|side\s*panel|slide\s*over|off[- ]?canvas)\b/i,
+    boost: { drawer: 14 },
+  },
+  {
+    match: /\b(notifications?|snackbar|status\s*message)\b/i,
+    boost: { toast: 12, banner: 8, alert: 6 },
+  },
+  {
+    match: /\b(newsletter|subscribe|sign\s*up\s*form|email\s*capture)\b/i,
+    boost: { input: 12, 'cta-banner': 8, 'contact-form': 6 },
+  },
+  {
+    match: /\b(search\s*bar|search\s*box|search\s*input|search\s*field)\b/i,
+    boost: { input: 14 },
+    penalize: { footer: 8 },
+    note: 'Tip: For a search bar, use `<Input icon="search" placeholder="Search..." />` (optionally with `slot="action"` for a submit button).',
+  },
+  {
+    match: /\b(image\s*slider|photo\s*slider|slideshow|slider)\b/i,
+    boost: { carousel: 14, gallery: 8 },
+  },
+  {
+    match: /\b(loading\s*spinner|spinner|loader|loading\s*state)\b/i,
+    boost: { progress: 12, skeleton: 10, button: 8 },
+    note: 'Tip: Rombo UI handles loading states with `Progress` (linear bar), `Skeleton` (placeholder), `Button` (`aria-busy="true"` built-in spinner), or `<Icon name="refresh" motion="spin" loop label="Loading" />`.',
   },
 ];
 
@@ -175,7 +239,7 @@ export function filesText(c: Component, includeSetup: boolean, includeExampleDep
   return parts.join('\n\n');
 }
 
-export function batchSummaryText(bundle: ReturnType<typeof bundleComponents>) {
+export function batchSummaryText(bundle: ReturnType<typeof bundleComponents>, compact = false) {
   const lines: string[] = [];
   lines.push(`Bundled ${bundle.components.length} component(s) into ${bundle.files.length} deduplicated file(s): ${bundle.components.map((c) => c.slug).join(', ')}.`);
   if (bundle.missing.length) lines.push(`Not found: ${bundle.missing.join(', ')}.`);
@@ -187,7 +251,11 @@ export function batchSummaryText(bundle: ReturnType<typeof bundleComponents>) {
   if (bundle.fonts.length) {
     lines.push('', 'Fonts:', ...bundle.fonts.map((f) => `- ${f.path} <- ${f.url}`));
   }
-  lines.push('', 'Full file contents are returned in structuredContent (and JSON below for clients that read text only):', '', JSON.stringify(bundle));
+  if (compact) {
+    lines.push('', 'Full file contents are returned in structuredContent. Pass compact: false if your client only reads text content.');
+  } else {
+    lines.push('', 'Full file contents are returned in structuredContent (and JSON below for clients that read text only):', '', JSON.stringify(bundle));
+  }
   return lines.join('\n');
 }
 

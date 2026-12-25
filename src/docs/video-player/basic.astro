@@ -1,0 +1,15 @@
+---
+import VideoPlayer from 'rombo/components/VideoPlayer.astro';
+---
+<VideoPlayer
+  src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
+  title="Product walkthrough"
+  caption="Click play to load the native video player on demand."
+>
+  <svg slot="poster" viewBox="0 0 800 450" role="img" aria-label="Product walkthrough thumbnail" style="background:var(--panel)">
+    <rect x="48" y="48" width="704" height="354" rx="18" fill="var(--surface)" />
+    <rect x="88" y="96" width="240" height="24" rx="6" fill="var(--primary)" />
+    <rect x="88" y="138" width="380" height="14" rx="5" fill="var(--border-strong)" opacity="0.4" />
+    <rect x="88" y="184" width="624" height="176" rx="14" fill="var(--tint)" opacity="0.55" />
+  </svg>
+</VideoPlayer>

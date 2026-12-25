@@ -3,30 +3,32 @@
  * Navbar: shrinks as the page scrolls. On narrow screens the links fold into a menu that slides open.
  * Put the main action in the "action" slot. `scrollTarget` is a CSS selector for a scrolling box (default: the page).
  */
-interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; scrollTarget?: string; class?: string; [key: string]: unknown }
-const { brand, brandHref = '/', links, layout = 'full', scrollTarget, class: cls, ...rest } = Astro.props;
+interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; tone?: 'surface' | 'page' | 'tint'; scrollTarget?: string; class?: string; [key: string]: unknown }
+const { brand, brandHref = '/', links, layout = 'full', tone = 'surface', scrollTarget, class: cls, ...rest } = Astro.props;
 const hasBrand = Astro.slots.has('brand');
 const hasDrawerExtra = Astro.slots.has('drawer');
 ---
-<r-navbar class:list={['r-nav', `r-nav--${layout}`, cls]} data-scroll={scrollTarget} {...rest}>
-  <div class="r-nav__bar">
-    {hasBrand ? (
-      <span class="r-nav__brand"><slot name="brand" /></span>
-    ) : (
-      <a class="r-nav__brand" href={brandHref}>{brand}</a>
-    )}
-    <nav class="r-nav__links" aria-label="Main">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
-    <span class="r-nav__action"><slot name="action" /></span>
-    <button type="button" class="r-btn r-btn--ghost r-btn--icon r-nav__burger" aria-expanded="false" aria-label="Menu">
-      <span class="r-icon r-i-menu r-nav__im" aria-hidden="true"></span><span class="r-icon r-i-close r-nav__ix" aria-hidden="true"></span>
-    </button>
-  </div>
-  <div class="r-nav__drawer" inert>
-    <div>
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
-      {hasDrawerExtra && <div class="r-nav__drawer-act"><slot name="drawer" /></div>}
+<r-navbar class:list={['r-nav', `r-nav--${layout}`, `r-nav--${tone}`, cls]} data-scroll={scrollTarget} {...rest}>
+  <header class="r-nav__wrap">
+    <div class="r-nav__bar">
+      {hasBrand ? (
+        <span class="r-nav__brand"><slot name="brand" /></span>
+      ) : (
+        <a class="r-nav__brand" href={brandHref}>{brand}</a>
+      )}
+      <nav class="r-nav__links" aria-label="Main">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>
+      <span class="r-nav__action"><slot name="action" /></span>
+      <button type="button" class="r-btn r-btn--ghost r-btn--icon r-nav__burger" aria-expanded="false" aria-label="Menu">
+        <span class="r-icon r-i-menu r-nav__im" aria-hidden="true"></span><span class="r-icon r-i-close r-nav__ix" aria-hidden="true"></span>
+      </button>
     </div>
-  </div>
+    <div class="r-nav__drawer" inert>
+      <div>
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        {hasDrawerExtra && <div class="r-nav__drawer-act"><slot name="drawer" /></div>}
+      </div>
+    </div>
+  </header>
 </r-navbar>
 <script>
   class RNavbar extends HTMLElement {
@@ -68,16 +70,18 @@ const hasDrawerExtra = Astro.slots.has('drawer');
   if (!customElements.get('r-navbar')) customElements.define('r-navbar', RNavbar);
 </script>
 <style is:global>
-  r-navbar{position:sticky;top:0;z-index:30;display:block;width:100%;container-type:inline-size;background:color-mix(in oklab,var(--surface) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:box-shadow .3s}
-  r-navbar.is-small{box-shadow:0 1px 0 var(--border),var(--shadow-soft)}
-  r-navbar.r-nav--contained{max-width:var(--container);margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius)}
+  r-navbar{position:sticky;top:0;z-index:30;display:block;width:100%;container-type:inline-size;background:var(--surface);border-bottom:1px solid var(--border);transition:background .25s,border-color .25s,box-shadow .3s}
+  r-navbar.r-nav--page{background:var(--page);border-bottom-color:transparent}
+  r-navbar.r-nav--page.is-small{background:var(--surface);border-bottom-color:var(--border)}
+  r-navbar.r-nav--tint{background:var(--tint);color:var(--on-tint);border-bottom-color:var(--border)}
+  r-navbar.r-nav--contained{max-width:calc(var(--container) - 2 * clamp(16px,4vw,32px));width:calc(100% - 2 * clamp(16px,4vw,32px));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius)}
   r-navbar.r-nav--floating{top:12px;max-width:var(--container);width:calc(100% - clamp(24px,6vw,48px));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-soft)}
   .r-nav__bar{display:flex;align-items:center;gap:20px;padding:18px;transition:padding .35s var(--ease-glide)}.is-small .r-nav__bar{padding-block:8px}
   .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px clamp(16px,4vw,32px)}
   .r-nav--full.is-small .r-nav__bar{padding-block:8px}
   .r-nav--full .r-nav__drawer>div{max-width:var(--container);margin-inline:auto}
   .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transition:font-size .35s var(--ease-glide)}.is-small .r-nav__brand{font-size:16px}
-  .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:calc(var(--radius) - 4px);color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}
+  .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:var(--radius-btn,var(--radius));color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}
   .r-nav__burger{display:none;position:relative}.r-nav__burger .r-icon{position:absolute;inset:0;margin:auto;transition:rotate .35s var(--ease-pop),opacity .2s,scale .35s var(--ease-pop)}
   .r-nav__ix{opacity:0;rotate:-90deg;scale:.6}.is-open .r-nav__im{opacity:0;rotate:90deg;scale:.6}.is-open .r-nav__ix{opacity:1;rotate:0deg;scale:1}
   .r-nav__drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease-glide)}.r-nav__drawer>div{overflow:hidden}.is-open .r-nav__drawer{grid-template-rows:1fr}

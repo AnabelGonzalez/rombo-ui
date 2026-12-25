@@ -10,7 +10,7 @@ const id = 'acc-' + Math.random().toString(36).slice(2, 8);
 <r-accordion class:list={['r-acc', cls]} data-marker={marker} data-icon={icon} data-multiple={multiple ? '' : undefined} {...rest}>
   {items.map((it, i) => (
     <div class:list={['r-acc__item r-box', i === open && 'is-open']}>
-      <button type="button" aria-expanded={String(i === open)} aria-controls={`${id}-${i}`}>
+      <button type="button" aria-expanded={i === open} aria-controls={`${id}-${i}`}>
         <span>{it.q}</span>
         <span class="r-acc__mk" aria-hidden="true">
           <svg class="r-acc__arrow" viewBox="0 0 18 18"><path d="M4 6.5l5 5 5-5" /></svg>

@@ -3,10 +3,12 @@ import { prefersReducedMotion } from './motion';
 const strip = '<i>' + Array.from({ length: 10 }, (_, n) => `<span>${n}</span>`).join('') + '</i>';
 
 /** Render `value` inside `el` as rolling digits. Digits match from the right so unchanged ones stay still. */
-export function roll(el: HTMLElement, value: number, prefix = '', suffix = '') {
+export function roll(el: HTMLElement, value: number, prefix = '', suffix = '', group = true) {
   const safe = Number.isFinite(value) ? value : 0;
   const negative = safe < 0;
-  const text = String(Math.round(Math.abs(safe)));
+  const rounded = Math.round(Math.abs(safe));
+  const text = String(rounded);
+  const formatted = group ? rounded.toLocaleString('en-US') : text;
   const first = el.childElementCount === 0;
   if (first) {
     el.classList.add('r-num');
@@ -45,6 +47,17 @@ export function roll(el: HTMLElement, value: number, prefix = '', suffix = '') {
     b.style.width = '.6em'; b.offsetWidth; b.style.width = '0';
     prefersReducedMotion() ? b.remove() : setTimeout(() => b.remove(), 420);
   }
+  // Sync thousands separators between active digits.
+  el.querySelectorAll('.r-sep').forEach((s) => s.remove());
+  if (group && digits.length > 3) {
+    for (let i = digits.length - 3; i > 0; i -= 3) {
+      const sep = document.createElement('b');
+      sep.className = 'r-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      sep.textContent = ',';
+      el.insertBefore(sep, digits[i]);
+    }
+  }
   digits.forEach((b, i) => (b.firstChild as HTMLElement).style.setProperty('--d', text[i]));
-  el.setAttribute('aria-label', `${prefix}${negative ? '-' : ''}${text}${suffix}`);
+  el.setAttribute('aria-label', `${prefix}${negative ? '-' : ''}${formatted}${suffix}`);
 }

@@ -50,6 +50,12 @@ const links = [
       "default": "'full'"
     },
     {
+      "name": "tone",
+      "type": "'surface' | 'page' | 'tint'",
+      "description": "Solid flat background surface (surface by default, page to blend with the page until scrolled, or tint for a pastel bar).",
+      "default": "'surface'"
+    },
+    {
       "name": "scrollTarget",
       "type": "string",
       "description": "CSS selector of a scrolling box to watch. Leave it out to watch the page."

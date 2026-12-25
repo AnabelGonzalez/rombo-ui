@@ -20,7 +20,22 @@ for (const era of ['legacy', 'auto']) {
   );
 
   const all = text(await client.callTool({ name: 'search_components', arguments: { query: '' } }));
-  check(all.split('\n').length === 42, 'an empty search lists all 42 components and blocks');
+  check(all.split('\n').length === 52, 'an empty search lists all 52 components and blocks');
+
+  const mediaText = text(await client.callTool({ name: 'search_components', arguments: { query: 'image and text split section' } }));
+  const mediaFirstItem = mediaText.split('\n').find((l) => l.startsWith('- '));
+  check(mediaFirstItem?.startsWith('- Media text') === true, 'image and text split section ranks Media text first');
+
+  const modal = text(await client.callTool({ name: 'search_components', arguments: { query: 'modal' } }));
+  check(modal.startsWith('- Dialog'), 'modal ranks Dialog first');
+
+  const searchBar = text(await client.callTool({ name: 'search_components', arguments: { query: 'search bar' } }));
+  const searchBarFirst = searchBar.split('\n').find((l) => l.startsWith('- '));
+  check(searchBarFirst?.startsWith('- Input') === true, 'search bar ranks Input first');
+
+  const slider = text(await client.callTool({ name: 'search_components', arguments: { query: 'image slider' } }));
+  const sliderFirst = slider.split('\n').find((l) => l.startsWith('- '));
+  check(sliderFirst?.startsWith('- Carousel') === true, 'image slider ranks Carousel first');
 
   const price = text(await client.callTool({ name: 'search_components', arguments: { query: 'monthly annual pricing' } }));
   check(price.includes('- Pricing table') && price.indexOf('- Pricing table') < 60, 'monthly annual pricing ranks Pricing table first');
@@ -36,7 +51,11 @@ for (const era of ['legacy', 'auto']) {
   check(mobileNav.startsWith('- Navbar'), 'mobile navigation ranks Navbar first');
 
   const booking = text(await client.callTool({ name: 'search_components', arguments: { query: 'appointment booking' } }));
-  check(booking.includes('does not include a calendar') && booking.includes('- Contact form'), 'appointment booking explains no calendar and suggests Contact form');
+  check(booking.includes('- Date picker') && booking.includes('- Contact form'), 'appointment booking suggests Date picker and Contact form');
+
+  const barChart = text(await client.callTool({ name: 'search_components', arguments: { query: 'bar chart' } }));
+  const barChartFirst = barChart.split('\n').find((l) => l.startsWith('- '));
+  check(barChartFirst?.startsWith('- Bar stat card') === true, 'bar chart ranks Bar stat card first');
 
   const layout = text(await client.callTool({ name: 'search_components', arguments: { query: 'layout utilities' } }));
   check(layout.includes('get_guide') && layout.includes('layout'), 'layout utilities points to the layout guide');
@@ -61,12 +80,24 @@ for (const era of ['legacy', 'auto']) {
   const batchText = text(batch);
   const paths = (batch.structuredContent?.files ?? []).map((f) => f.path);
   check(
-    paths.length > 0 && new Set(paths).size === paths.length && paths.includes('src/rombo/styles/rombo.css') && batchText.includes('deduplicated'),
-    'get_components returns deduplicated structured files',
+    paths.length > 0 && new Set(paths).size === paths.length && paths.includes('src/rombo/styles/rombo.css') && batchText.includes('deduplicated') && batchText.includes('"content":'),
+    'get_components returns deduplicated structured files and text JSON by default',
   );
 
+  const batchCompact = await client.callTool({ name: 'get_components', arguments: { names: ['hero', 'button'], compact: true } });
+  check(
+    (batchCompact.structuredContent?.files?.length ?? 0) > 0 && !text(batchCompact).includes('"content":'),
+    'get_components with compact: true omits duplicated JSON from text',
+  );
+
+  const iconDocs = text(await client.callTool({ name: 'get_component_docs', arguments: { name: 'icon' } }));
+  check(iconDocs.startsWith('# Icon') && iconDocs.includes('`play`') && iconDocs.includes('`volume`'), 'get_component_docs resolves icon and includes media icons');
+
+  const iconFiles = text(await client.callTool({ name: 'get_component_files', arguments: { name: 'icon' } }));
+  check(iconFiles.includes('src/rombo/components/Icon.astro') && iconFiles.includes('src/rombo/lib/icons.ts'), 'get_component_files returns Icon.astro and icons.ts');
+
   const guide = text(await client.callTool({ name: 'get_guide', arguments: { topic: 'layout' } }));
-  check(guide.includes('.r-split') && guide.includes('r-root r-m-0'), 'get_guide returns layout classes and body margin reset');
+  check(guide.includes('.r-split') && guide.includes('r-root r-m-0') && guide.includes('.r-scroll-mt'), 'get_guide returns layout classes, body margin reset, and scroll margin helper');
 
   const missing = await client.callTool({ name: 'get_component_docs', arguments: { name: 'spaceship' } });
   check(missing.isError === true && text(missing).includes('button'), 'an unknown name returns a helpful error');

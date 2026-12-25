@@ -30,7 +30,15 @@ const id = 'dlg-' + Math.random().toString(36).slice(2, 8);
         withViewTransition(() => { nm(dlg, false); dlg.close(); nm(go, true); }).finished.then(() => { nm(go, false); go.focus(); });
         this.dispatchEvent(new CustomEvent('close', { detail: value, bubbles: true }));
       };
-      dlg.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-close]'); if (b) close(b.dataset.close || ''); else if (e.target === dlg) close('cancel'); });
+      dlg.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLElement>('[data-close]');
+        if (b) {
+          const val = b.dataset.close || '';
+          const form = (b as HTMLButtonElement).form ?? b.closest('form') ?? (val && val !== 'cancel' ? dlg.querySelector('form') : null);
+          if (form && val && val !== 'cancel' && !form.reportValidity()) return;
+          close(val);
+        } else if (e.target === dlg) close('cancel');
+      });
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); close('cancel'); });
     }
   }
