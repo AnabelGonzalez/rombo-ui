@@ -1,5 +1,5 @@
 ---
-import BarStatCard from 'rombo/components/BarStatCard.astro';
+import BarChartCard from 'rombo/components/BarChartCard.astro';
 
 const weekly = [
   { label: 'Mon', value: 420 },
@@ -19,8 +19,8 @@ const sessions = [
 ];
 ---
 <div class="bstats">
-  <BarStatCard label="Weekly revenue" value={5350} prefix="$" trend={14} bars={weekly} />
-  <BarStatCard label="Workshops booked" value={95} trend={8} bars={sessions} />
+  <BarChartCard label="Weekly revenue" value={5350} prefix="$" trend={14} bars={weekly} />
+  <BarChartCard label="Workshops booked" value={95} trend={8} bars={sessions} />
 </div>
 
 <style>

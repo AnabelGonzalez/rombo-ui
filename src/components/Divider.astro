@@ -15,7 +15,7 @@ const { label, class: cls, ...rest } = Astro.props;
   <hr class:list={['r-div-hr', cls]} {...rest} />
 )}
 <style is:global>
-  .r-div { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--ink-muted); font-size: 13.5px; }
-  .r-div::before, .r-div::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-  .r-div-hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border); }
+  .r-div { display: flex; align-items: center; gap: 14px; width: 100%; margin-block: var(--space-4); color: var(--ink-muted); font-size: 13.5px; }
+  .r-div::before, .r-div::after { content: ""; flex: 1; height: 1px; background: color-mix(in oklab, var(--border-strong) 45%, var(--border)); }
+  .r-div-hr { width: 100%; height: 1px; margin-block: var(--space-4); border: 0; background: color-mix(in oklab, var(--border-strong) 45%, var(--border)); }
 </style>

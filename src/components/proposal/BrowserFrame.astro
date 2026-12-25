@@ -1,0 +1,23 @@
+---
+interface Props {site:string; title:string; interactive?:boolean}
+const {site,title,interactive=false}=Astro.props;
+---
+<div class="frame">
+  <div class="chrome" aria-hidden="true"><b></b><b></b><b></b><small>{title}</small></div>
+  <div class="viewport">
+    <iframe loading="lazy" title={title} src={'/mockup-sites/'+site+'/index.html'} inert={!interactive} tabindex={interactive?0:-1}></iframe>
+  </div>
+</div>
+<style>
+.frame{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px #14142109}
+.chrome{display:flex;gap:5px;align-items:center;padding:0 14px;height:34px;position:relative;border-bottom:1px solid var(--border)}
+.chrome b{height:7px;width:7px;border-radius:50%;background:var(--border-strong)}
+small{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;color:var(--ink-muted);white-space:nowrap}
+.viewport{container-type:inline-size;aspect-ratio:1200/665;overflow:hidden}
+iframe{border:none;width:1200px;height:665px;transform-origin:top left;transform:scale(calc(100cqw / 1200px));display:block}
+iframe[inert]{pointer-events:none}
+</style>
+<script>
+const fit=new ResizeObserver(entries=>{for(const e of entries)(e.target.firstElementChild as HTMLElement).style.transform='scale('+e.contentRect.width/1200+')'});
+document.querySelectorAll('.frame .viewport').forEach(el=>fit.observe(el));
+</script>

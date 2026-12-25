@@ -48,7 +48,7 @@ const { title, subtitle, class: cls, ...rest } = Astro.props;
 </script>
 <style is:global>
   r-expand-card{display:block}
-  .r-xcard__card{display:block;width:100%;padding:0;border:0;border-radius:var(--radius);overflow:clip;background:none;color:var(--ink);text-align:left;cursor:pointer;transition:translate .4s var(--ease-glide),box-shadow .4s}
+  .r-xcard__card{display:block;width:100%;padding:0;border:1px solid var(--border);border-radius:var(--radius);overflow:clip;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;transition:translate .4s var(--ease-glide),box-shadow .4s}
   .r-xcard__card:hover{translate:0 -3px;box-shadow:var(--shadow-soft)}
   .r-xcard__media{overflow:clip}.r-xcard__card .r-xcard__media{aspect-ratio:1}
   .r-xcard__media>*{display:block;width:100%;height:100%;object-fit:cover}

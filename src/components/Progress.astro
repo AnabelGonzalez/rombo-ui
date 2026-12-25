@@ -29,7 +29,7 @@ const pct = Math.max(0, Math.min(100, Math.round((value / (max || 1)) * 100)));
   .r-prog { display: grid; gap: 6px; width: 100%; }
   .r-prog__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 500; }
   .r-prog__pct { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .r-prog__track { height: 10px; border-radius: var(--radius-full); background: var(--panel); overflow: clip; }
+  .r-prog__track { height: 10px; border-radius: var(--radius-full); background: color-mix(in oklab, var(--ink) 12%, var(--surface)); box-shadow: inset 0 0 0 1px var(--border); overflow: clip; }
   .r-prog__fill { height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--duration) var(--ease-glide); }
   .r-prog--accent .r-prog__fill { background: var(--accent); }
   .r-prog--success .r-prog__fill { background: var(--success); }

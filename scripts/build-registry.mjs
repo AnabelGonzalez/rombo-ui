@@ -39,16 +39,44 @@ const base = {
     "Import the styles once in the main layout: import 'rombo/styles/rombo.css';",
     'Set a theme on <html>: data-theme="dusk" (or peony, pistachio, apricot, lagoon, stone) and data-mode="light" or "dark". Add class="r-root r-m-0" to <body> (r-m-0 resets default browser body margins for edge-to-edge layouts).',
     // {origin} is filled in by the MCP server with its own address, which also serves the font files.
-    'Fonts: download these three files into public/fonts/, keeping their names: ' +
+    'Fonts (self-hosted, SIL OFL 1.1): download the Onest files (plus Newsreader for editorial or IBM Plex Sans for technical) into public/fonts/, keeping their names: ' +
       [400, 500, 600].map((w) => `{origin}/fonts/onest-latin-${w}-normal.woff2`).join(', ') +
-      '. For example: curl --create-dirs -o public/fonts/onest-latin-400-normal.woff2 {origin}/fonts/onest-latin-400-normal.woff2',
+      '. Optional preset fonts: newsreader-latin-{400,500,600}-normal.woff2, newsreader-latin-400-italic.woff2, ibm-plex-sans-latin-{400,500,600}-normal.woff2.',
   ],
-  fonts: [400, 500, 600].map((w) => ({
-    weight: w,
-    path: `public/fonts/onest-latin-${w}-normal.woff2`,
-    url: `{origin}/fonts/onest-latin-${w}-normal.woff2`,
-  })),
-  files: [{ path: 'src/rombo/styles/rombo.css', content: read('src/styles/rombo.css') }],
+  fonts: [
+    ...[400, 500, 600].map((w) => ({
+      family: 'Onest',
+      weight: w,
+      path: `public/fonts/onest-latin-${w}-normal.woff2`,
+      url: `{origin}/fonts/onest-latin-${w}-normal.woff2`,
+    })),
+    ...[400, 500, 600].map((w) => ({
+      family: 'Newsreader',
+      weight: w,
+      preset: 'editorial',
+      path: `public/fonts/newsreader-latin-${w}-normal.woff2`,
+      url: `{origin}/fonts/newsreader-latin-${w}-normal.woff2`,
+    })),
+    {
+      family: 'Newsreader',
+      weight: 400,
+      style: 'italic',
+      preset: 'editorial',
+      path: 'public/fonts/newsreader-latin-400-italic.woff2',
+      url: '{origin}/fonts/newsreader-latin-400-italic.woff2',
+    },
+    ...[400, 500, 600].map((w) => ({
+      family: 'IBM Plex Sans',
+      weight: w,
+      preset: 'technical',
+      path: `public/fonts/ibm-plex-sans-latin-${w}-normal.woff2`,
+      url: `{origin}/fonts/ibm-plex-sans-latin-${w}-normal.woff2`,
+    })),
+  ],
+  files: [
+    { path: 'src/rombo/styles/rombo.css', content: read('src/styles/rombo.css') },
+    { path: 'public/fonts/OFL.txt', content: read('public/fonts/OFL.txt') },
+  ],
 };
 
 // First pass: map component Astro filenames to slugs so we can record example dependencies.
@@ -150,9 +178,9 @@ const guides = {
       '- Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or any wrapper).',
       '',
       '### Design presets (`data-preset` on `<html>` or any wrapper)',
-      '- `soft` (default): rounded sans (Onest), large radii (`--radius: 12px`), relaxed spacing',
-      '- `editorial`: serif display headings (`--font-display`), minimal corners (`--radius: 4px`), generous vertical rhythm',
-      '- `technical`: geometric sans, small corners (`--radius: 6px`), compact spacing',
+      '- `soft` (default): Onest rounded sans, large radii (`--radius: 12px`), relaxed spacing',
+      '- `editorial`: Newsreader serif display headings (`--font-display`) + Onest body, minimal corners (`--radius: 4px`), generous vertical rhythm',
+      '- `technical`: IBM Plex Sans (`--font-sans` & `--font-display`), small corners (`--radius: 6px`), compact spacing',
       '',
       '### Custom themes',
       '- Define your own theme after `rombo.css` by setting `--primary` and `--accent` on `[data-theme=<name>]`; all surface, border, tint, and ink tokens are mixed automatically in light and dark mode:',

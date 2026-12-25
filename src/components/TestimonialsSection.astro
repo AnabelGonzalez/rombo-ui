@@ -14,6 +14,7 @@ interface Props {
   subtitle?: string;
   items: Testimonial[];
   perView?: 1 | 2 | 3;
+  mobilePerView?: 1 | 2;
   label?: string;
   class?: string;
   [key: string]: unknown;
@@ -23,6 +24,7 @@ const {
   subtitle,
   items,
   perView = 2,
+  mobilePerView = 1,
   label = 'Testimonials',
   class: cls,
   ...rest
@@ -37,7 +39,7 @@ const hasSubtitle = Astro.slots.has('subtitle');
       {(hasSubtitle || subtitle) && <p>{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
     </header>
   )}
-  <Carousel label={label} perView={perView}>
+  <Carousel label={label} perView={perView} mobilePerView={mobilePerView}>
     {items.map((item) => (
       <figure class="r-testi__card r-box">
         <blockquote>{item.quote}</blockquote>

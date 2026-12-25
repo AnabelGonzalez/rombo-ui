@@ -2,12 +2,14 @@
 import Input from 'rombo/components/Input.astro';
 import Button from 'rombo/components/Button.astro';
 ---
-<Input icon="search" type="search" placeholder="Search workshops...">
-  <Button slot="action" variant="soft" size="sm">Search</Button>
-</Input>
-
-<form class="r-stack r-gap-3" onsubmit="event.preventDefault()">
-  <Input placeholder="Add a task" required validate errorMessage="Enter a task title first.">
-    <Button slot="action" type="submit" variant="primary" icon="add" iconOnly aria-label="Add task" />
+<div class="r-stack r-gap-4">
+  <Input icon="search" type="search" placeholder="Search workshops...">
+    <Button slot="action" variant="soft" size="sm">Search</Button>
   </Input>
-</form>
+
+  <form class="r-stack r-gap-3" onsubmit="event.preventDefault()">
+    <Input placeholder="Add a task" required validate errorMessage="Enter a task title first.">
+      <Button slot="action" type="submit" variant="primary" icon="add" iconOnly aria-label="Add task" />
+    </Input>
+  </form>
+</div>

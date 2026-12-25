@@ -35,6 +35,23 @@ const prev = pages[at - 1], next = pages[at + 1];
       ))}
       <a class="dz-side-gh" href={repo || 'https://github.com/'}><Icon name="github" size="sm" />GitHub</a>
     </aside>
+    <script is:inline>
+      (function () {
+        var s = document.getElementById('dz-side');
+        if (!s) return;
+        try {
+          var saved = sessionStorage.getItem('dz-side-scroll');
+          if (saved !== null) s.scrollTop = Number(saved);
+        } catch {}
+        var cur = s.querySelector('[aria-current="page"]');
+        if (cur) {
+          var sr = s.getBoundingClientRect(), cr = cur.getBoundingClientRect();
+          if (cr.top < sr.top + 16 || cr.bottom > sr.bottom - 16) {
+            cur.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        }
+      })();
+    </script>
     <div class="dz-scrim" hidden></div>
 
     <main class="dz-main" id="dz-main">
@@ -71,8 +88,11 @@ const prev = pages[at - 1], next = pages[at + 1];
 </Base>
 
 <script>
-  // Mobile sidebar
-  const side = document.querySelector('.dz-side')!, scrim = document.querySelector<HTMLElement>('.dz-scrim')!, menu = document.querySelector('.dz-menu')!;
+  // Mobile sidebar + preserve sidebar scroll across page loads
+  const side = document.querySelector<HTMLElement>('.dz-side')!, scrim = document.querySelector<HTMLElement>('.dz-scrim')!, menu = document.querySelector('.dz-menu')!;
+  const saveSide = () => { try { sessionStorage.setItem('dz-side-scroll', String(side.scrollTop)); } catch {} };
+  side.addEventListener('scroll', saveSide, { passive: true });
+  side.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) saveSide(); });
   const setMenu = (open: boolean) => { side.classList.toggle('is-open', open); scrim.hidden = !open; menu.setAttribute('aria-expanded', String(open)); };
   menu.addEventListener('click', () => setMenu(!side.classList.contains('is-open')));
   scrim.addEventListener('click', () => setMenu(false));
@@ -135,10 +155,12 @@ const prev = pages[at - 1], next = pages[at + 1];
   .dz-mute{color:var(--ink-muted)}
   .dz-main :not(pre)>code:not(.dz-stage *){padding:1px 5px;border-radius:var(--radius-sm);background:var(--panel);font:13px/1.5 var(--font-mono)}
   .dz-main ul.dz-notes,.dz-main ol.dz-steps{margin:0;padding-left:22px;display:grid;gap:6px}
-  .dz-demo{border-radius:var(--radius);overflow:hidden;background:var(--surface)}
-  .dz-stage{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:160px;padding:24px;background:var(--panel)}
+  .dz-demo{border-radius:var(--radius);background:var(--surface)}
+  .dz-stage{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;min-height:160px;padding:24px;background:var(--panel);border-radius:var(--radius) var(--radius) 0 0}
+  .dz-bar + .dz-stage{border-radius:0}
   .dz-stage.is-full{display:block}
-  .dz-demo .dz-code{border-top:1px solid var(--border);border-radius:0}
+  .dz-stage.is-full:has(> .r-foot--full, > .r-hero--full, > .r-mt--full, > .r-banner--full, > .r-nav--full){padding:0}
+  .dz-demo .dz-code{border-top:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius)}
   .dz-table{overflow-x:auto;border-radius:var(--radius);background:var(--surface)}
   .dz-table table{width:100%;border-collapse:collapse;font-size:14.5px}
   .dz-table th{text-align:left;font-weight:600;color:var(--ink-muted);font-size:13px;padding:10px 14px;border-bottom:1px solid var(--border)}

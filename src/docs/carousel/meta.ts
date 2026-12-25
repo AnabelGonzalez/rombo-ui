@@ -41,6 +41,12 @@ const quotes = [
       "type": "1 | 2 | 3",
       "description": "Slides shown at once on wide screens.",
       "default": "2"
+    },
+    {
+      "name": "mobilePerView",
+      "type": "1 | 2",
+      "description": "Slides shown at once on narrow containers (520px and below).",
+      "default": "1"
     }
   ],
   "slots": [

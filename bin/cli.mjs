@@ -61,8 +61,14 @@ const patchTsconfig = () => {
 };
 
 const copyFonts = () => {
-  for (const w of [400, 500, 600]) {
-    const rel = `public/fonts/onest-latin-${w}-normal.woff2`;
+  const fontFiles = [
+    ...[400, 500, 600].map((w) => `public/fonts/onest-latin-${w}-normal.woff2`),
+    ...[400, 500, 600].map((w) => `public/fonts/newsreader-latin-${w}-normal.woff2`),
+    'public/fonts/newsreader-latin-400-italic.woff2',
+    ...[400, 500, 600].map((w) => `public/fonts/ibm-plex-sans-latin-${w}-normal.woff2`),
+    'public/fonts/OFL.txt',
+  ];
+  for (const rel of fontFiles) {
     const src = resolve(pkgRoot, rel);
     const dest = resolve(cwd, rel);
     if (!existsSync(src)) continue;

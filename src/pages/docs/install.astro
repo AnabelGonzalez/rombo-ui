@@ -28,7 +28,7 @@ const tree = `src/rombo/
   components/   .astro files from src/components
   lib/          helpers from src/lib
   styles/       rombo.css
-public/fonts/   the three Onest .woff2 files`;
+public/fonts/   the three Onest .woff2 files + OFL.txt`;
 const tsconfig = `{
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
@@ -66,4 +66,7 @@ const tsconfig = `{
   <h3>Add the path alias</h3>
   <p>Add the <code>rombo/*</code> alias to your <code>tsconfig.json</code>:</p>
   <Code code={tsconfig} />
+
+  <h3>Self-hosted fonts &amp; licence</h3>
+  <p>Rombo UI self-hosts <strong>Onest</strong> (<code>soft</code>), <strong>Newsreader</strong> (<code>editorial</code>), and <strong>IBM Plex Sans</strong> (<code>technical</code>) locally from <code>public/fonts/</code> with zero external Google Fonts requests. All three are licensed under the <a href="/fonts/OFL.txt">SIL Open Font License 1.1</a>; keep <code>public/fonts/OFL.txt</code> alongside the font files when redistributing. Browsers only download the font files used by your active preset, or you can swap in your own self-hosted typeface by overriding <code>--font-sans</code> and <code>--font-display</code> after importing <code>rombo.css</code>.</p>
 </Docs>

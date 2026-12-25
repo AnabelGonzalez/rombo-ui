@@ -35,6 +35,12 @@ export default {
       "type": "1 | 2 | 3",
       "description": "Cards visible at once on wide screens.",
       "default": "2"
+    },
+    {
+      "name": "mobilePerView",
+      "type": "1 | 2",
+      "description": "Cards visible at once on narrow containers (520px and below).",
+      "default": "1"
     }
   ],
   "slots": [

@@ -15,7 +15,7 @@ import Dropdown from '../components/Dropdown.astro';
 import PricingTable from '../components/PricingTable.astro';
 import Navbar from '../components/Navbar.astro';
 import Carousel from '../components/Carousel.astro';
-import StatCard from '../components/StatCard.astro';
+import LineChartCard from '../components/LineChartCard.astro';
 import Icon from '../components/Icon.astro';
 import Table from '../components/Table.astro';
 import Input from '../components/Input.astro';
@@ -58,7 +58,7 @@ const code = {
   pricing: `<PricingTable plans={plans} yearlyDiscount={0.2} />`,
   navbar: `<Navbar brand="Still Room" links={links}>\n  <Button slot="action" variant="primary">Book</Button>\n</Navbar>`,
   carousel: `<Carousel label="Testimonials">\n  {quotes.map((q) => <figure>…</figure>)}\n</Carousel>`,
-  stats: `<StatCard label="Revenue" value={4860} prefix="$"\n  trend={12} series={weekly} />`,
+  stats: `<LineChartCard label="Revenue" value={4860} prefix="$"\n  trend={12} series={weekly} dots />`,
   table: `<Table columns={columns} rows={rows} striped />`,
   forms: `<Input label="Email" type="email" />\n<Range label="Capacity" min={2} max={16} value={8} />\n<Switch label="Email reminders" checked />`,
   steps: `<Steps current={1} items={[\n  { label: 'Init CLI' },\n  { label: 'Pick theme' },\n  { label: 'Deploy' },\n]} />`,
@@ -164,11 +164,11 @@ const demoRows = [
         {quotes.map(([q, n, w]) => <figure class="quote r-box"><blockquote>{q}</blockquote><figcaption><span class="av" aria-hidden="true">{n[0]}</span><span>{n}<br /><span class="d-m">{w}</span></span></figcaption></figure>)}
       </Carousel>
     </Section>
-    <Section id="stats" title="Stat card" text="Numbers roll to their value, and the trend line draws itself in." code={code.stats}>
+    <Section id="stats" title="Line chart card" text="Numbers roll to their value, and the trend line draws itself in." code={code.stats}>
       <div class="stats">
-        <StatCard label="Bookings" value={128} trend={-3} series={[9, 12, 10, 14, 11, 13, 12, 15, 13]} />
-        <StatCard label="Revenue" value={4860} prefix="$" trend={12} series={[30, 32, 31, 36, 35, 40, 39, 44, 47]} />
-        <StatCard label="Return visits" value={62} suffix="%" trend={7} series={[50, 52, 51, 55, 54, 58, 57, 60, 62]} />
+        <LineChartCard label="Bookings" value={128} trend={-3} series={[9, 12, 10, 14, 11, 13, 12, 15, 13]} />
+        <LineChartCard label="Revenue" value={4860} prefix="$" trend={12} series={[30, 32, 31, 36, 35, 40, 39, 44, 47]} dots />
+        <LineChartCard label="Return visits" value={62} suffix="%" trend={7} series={[50, 52, 51, 55, 54, 58, 57, 60, 62]} dots />
       </div>
     </Section>
     <Section id="table" title="Table" text="Responsive data table with client-side column sorting and numeric alignment." code={code.table}>

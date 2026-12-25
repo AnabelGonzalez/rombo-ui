@@ -62,7 +62,7 @@ const {
   .r-gal__frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale var(--duration) var(--ease-glide); }
   .r-gal__item:hover .r-gal__frame img { scale: 1.03; }
   .r-gal__cap { font-size: 14px; line-height: 1.45; color: var(--ink-muted); }
-  @container (max-width: 720px) { .r-gal__grid { grid-template-columns: repeat(var(--cols-tablet, 2), minmax(0, 1fr)); } }
-  @container (max-width: 480px) { .r-gal__grid { grid-template-columns: repeat(var(--cols-mobile, 1), minmax(0, 1fr)); } }
+  @container (max-width: 560px) { .r-gal__grid { grid-template-columns: repeat(var(--cols-tablet, 2), minmax(0, 1fr)); } }
+  @container (max-width: 400px) { .r-gal__grid { grid-template-columns: repeat(var(--cols-mobile, 1), minmax(0, 1fr)); } }
   @media (prefers-reduced-motion: reduce) { .r-gal__frame img { transition: none !important; } .r-gal__item:hover .r-gal__frame img { scale: none; } }
 </style>

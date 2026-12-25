@@ -65,7 +65,7 @@ const {
   r-range.r-range { display: grid; gap: 8px; width: 100%; }
   .r-range__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .r-range__val { font: 500 14px/1 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .r-range__in { appearance: none; width: 100%; height: 8px; margin: 10px 0; border-radius: var(--radius-full); background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--pct, 50%), var(--panel) var(--pct, 50%), var(--panel) 100%); cursor: pointer; }
+  .r-range__in { appearance: none; width: 100%; height: 8px; margin: 10px 0; border-radius: var(--radius-full); box-shadow: inset 0 0 0 1px var(--border); background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--pct, 50%), color-mix(in oklab, var(--ink) 12%, var(--surface)) var(--pct, 50%), color-mix(in oklab, var(--ink) 12%, var(--surface)) 100%); cursor: pointer; }
   .r-range__in::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: var(--radius-full); border: 2px solid var(--surface); background: var(--ink); box-shadow: var(--shadow-soft); transition: transform var(--duration-fast) var(--ease-glide); }
   .r-range__in::-moz-range-thumb { width: 20px; height: 20px; border-radius: var(--radius-full); border: 2px solid var(--surface); background: var(--ink); box-shadow: var(--shadow-soft); }
   .r-range__in:hover::-webkit-slider-thumb { transform: scale(1.1); }

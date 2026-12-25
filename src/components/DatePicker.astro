@@ -188,7 +188,10 @@ const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join
         pop.offsetWidth;
         pop.classList.add('is-open');
         trigger.setAttribute('aria-expanded', 'true');
-        const focusTarget = grid.querySelector<HTMLButtonElement>('[aria-pressed="true"], [aria-current="date"], .r-dp__day:not(:disabled)');
+        const focusTarget =
+          grid.querySelector<HTMLButtonElement>('[aria-pressed="true"]') ??
+          grid.querySelector<HTMLButtonElement>('[aria-current="date"]:not(:disabled)') ??
+          grid.querySelector<HTMLButtonElement>('.r-dp__day:not(:disabled)');
         focusTarget?.focus({ preventScroll: true });
       };
 

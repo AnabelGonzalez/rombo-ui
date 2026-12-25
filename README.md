@@ -48,10 +48,10 @@ Themes: `dusk`, `peony`, `pistachio`, `apricot`, `lagoon`, and neutral `stone`. 
 
 - **Blocks:** Hero, SectionHeader, MediaText, FeatureGrid, LogoCloud, ComparisonTable, FaqSection, TestimonialsSection, CtaBanner, ContactForm, Footer, Navbar, PricingTable.
 - **Forms:** Input, Select, Checkbox, RadioGroup, Switch, Range, FileInput, DatePicker.
-- **UI Primitives:** Button, Dropdown, ThemeSwitch, Card, Badge, Avatar, Tooltip, Kbd, Divider, Table, StatCard, BarStatCard, RollingNumber, ExpandCard, Carousel, Gallery, Timeline, VideoPlayer, Tabs, Accordion, Steps, Breadcrumbs, Pagination, Banner, Alert, EmptyState, Progress, Skeleton, Toaster, Dialog, Drawer.
+- **UI Primitives:** Button, Dropdown, ThemeSwitch, Card, Badge, Avatar, Tooltip, Kbd, Divider, Table, LineChartCard, BarChartCard, RollingNumber, ExpandCard, Carousel, Gallery, Timeline, VideoPlayer, Tabs, Accordion, Steps, Breadcrumbs, Pagination, Banner, Alert, EmptyState, Progress, Skeleton, Toaster, Dialog, Drawer.
 
 All components respect `prefers-reduced-motion`.
 
 ## Licence
 
-MIT. Onest is under the SIL Open Font License.
+MIT (see [LICENSE](./LICENSE)). The bundled self-hosted webfonts in `public/fonts/` (Onest, Newsreader, and IBM Plex Sans) are licensed under the SIL Open Font License 1.1 (see [public/fonts/OFL.txt](./public/fonts/OFL.txt)).

@@ -1,24 +1,25 @@
 import type { ComponentDoc } from '../types';
 
 export default {
-  "name": "Stat card",
-  "slug": "stat-card",
+  "name": "Line chart card",
+  "slug": "line-chart-card",
   "group": "Display",
-  "summary": "A dashboard number that rolls to its value, with a trend badge and a line that draws itself in.",
+  "summary": "A dashboard number that rolls to its value, with a trend badge and an animated line chart with optional data-point dots.",
   "examples": [
     {
       "file": "basic",
       "title": "Dashboard row",
-      "text": "The line draws in when the card scrolls into view.",
+      "text": "The line draws in when the card scrolls into view. Pass dots to highlight each data point along the line.",
       "code": `---
-import StatCard from 'rombo/components/StatCard.astro';
+import LineChartCard from 'rombo/components/LineChartCard.astro';
 ---
-<StatCard
+<LineChartCard
   label="Revenue"
   value={4860}
   prefix="$"
   trend={12}
   series={[30, 32, 31, 36, 35, 40, 39, 44, 47]}
+  dots
 />`
     }
   ],
@@ -55,11 +56,17 @@ import StatCard from 'rombo/components/StatCard.astro';
       "type": "number[]",
       "description": "Values for the line, oldest first. Needs at least two.",
       "default": "[]"
+    },
+    {
+      "name": "dots",
+      "type": "boolean",
+      "description": "Show circular data-point dots along the line.",
+      "default": "false"
     }
   ],
   "a11y": [
     "The number is read as a whole value, not digit by digit.",
     "The trend badge has an icon, and screen readers hear up or down.",
-    "The line is decorative and hidden from screen readers."
+    "The line and dots are decorative and hidden from screen readers."
   ]
 } satisfies ComponentDoc;

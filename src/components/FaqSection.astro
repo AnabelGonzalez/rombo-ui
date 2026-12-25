@@ -36,23 +36,26 @@ const hasSubtitle = Astro.slots.has('subtitle');
 const hasExtra = Astro.slots.has('default');
 ---
 <section class:list={['r-faq', `r-faq--${layout}`, cls]} {...rest}>
-  <div class="r-faq__head">
-    {hasEyebrow ? <div class="r-faq__eyebrow"><slot name="eyebrow" /></div> : eyebrow && <p class="r-eyebrow">{eyebrow}</p>}
-    {(hasTitle || title) && <h2>{hasTitle ? <slot name="title" /> : title}</h2>}
-    {(hasSubtitle || subtitle) && <p class="r-faq__sub">{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
-    {hasExtra && <div class="r-faq__extra"><slot /></div>}
-    {Astro.slots.has('action') && <div class="r-faq__act"><slot name="action" /></div>}
-  </div>
-  <div class="r-faq__list">
-    <Accordion items={items} marker={marker} icon={icon} open={open} multiple={multiple} />
+  <div class="r-faq__in">
+    <div class="r-faq__head">
+      {hasEyebrow ? <div class="r-faq__eyebrow"><slot name="eyebrow" /></div> : eyebrow && <p class="r-eyebrow">{eyebrow}</p>}
+      {(hasTitle || title) && <h2>{hasTitle ? <slot name="title" /> : title}</h2>}
+      {(hasSubtitle || subtitle) && <p class="r-faq__sub">{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
+      {hasExtra && <div class="r-faq__extra"><slot /></div>}
+      {Astro.slots.has('action') && <div class="r-faq__act"><slot name="action" /></div>}
+    </div>
+    <div class="r-faq__list">
+      <Accordion items={items} marker={marker} icon={icon} open={open} multiple={multiple} />
+    </div>
   </div>
 </section>
 <style is:global>
-  .r-faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4.5vw, 56px); align-items: start; width: 100%; container-type: inline-size; }
-  .r-faq--split-reverse { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .r-faq { width: 100%; container-type: inline-size; }
+  .r-faq__in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 4.5vw, 56px); align-items: start; width: 100%; }
+  .r-faq--split-reverse .r-faq__in { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
   .r-faq--split-reverse .r-faq__head { order: 2; }
   .r-faq--split-reverse .r-faq__list { order: 1; }
-  .r-faq--stack, .r-faq--center { grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 760px; margin-inline: auto; }
+  .r-faq--stack .r-faq__in, .r-faq--center .r-faq__in { grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 760px; margin-inline: auto; }
   .r-faq__head { display: grid; gap: 12px; justify-items: start; }
   .r-faq--center .r-faq__head { justify-items: center; text-align: center; }
   .r-faq__head h2 { margin: 0; font: 600 clamp(24px, 3.2vw, 36px)/1.14 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
@@ -62,8 +65,8 @@ const hasExtra = Astro.slots.has('default');
   .r-faq__act { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 10px; }
   .r-faq--center .r-faq__act { justify-content: center; }
   .r-faq__list { min-width: 0; }
-  @container (max-width: 680px) {
-    .r-faq, .r-faq--split-reverse { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  @container (max-width: 560px) {
+    .r-faq__in, .r-faq--split-reverse .r-faq__in { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .r-faq--split-reverse .r-faq__head, .r-faq--split-reverse .r-faq__list { order: 0; }
   }
 </style>

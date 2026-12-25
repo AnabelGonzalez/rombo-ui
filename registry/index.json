@@ -222,15 +222,15 @@
       "exampleDependencies": []
     },
     {
-      "name": "Stat card",
-      "slug": "stat-card",
+      "name": "Line chart card",
+      "slug": "line-chart-card",
       "group": "Display",
-      "summary": "A dashboard number that rolls to its value, with a trend badge and a line that draws itself in.",
+      "summary": "A dashboard number that rolls to its value, with a trend badge and an animated line chart with optional data-point dots.",
       "exampleDependencies": []
     },
     {
-      "name": "Bar stat card",
-      "slug": "bar-stat-card",
+      "name": "Bar chart card",
+      "slug": "bar-chart-card",
       "group": "Display",
       "summary": "Dashboard metric card pairing a rolling number and trend badge with an animated interactive vertical bar chart.",
       "exampleDependencies": []

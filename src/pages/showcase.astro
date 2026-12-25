@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
-import StatCard from '../components/StatCard.astro';
+import LineChartCard from '../components/LineChartCard.astro';
 import FeatureGrid from '../components/FeatureGrid.astro';
 import ExpandCard from '../components/ExpandCard.astro';
 import Art from '../components/demo/Art.astro';
@@ -185,10 +185,10 @@ const footerColumns = [
 
     <section class="sh-sec" aria-label="Studio numbers">
       <div class="sh-stats">
-        <StatCard label="Weekly makers" value={148} trend={14} series={[92, 104, 110, 118, 125, 132, 140, 148]} />
-        <StatCard label="Pieces fired" value={624} trend={9} series={[410, 445, 470, 510, 540, 580, 600, 624]} />
-        <StatCard label="Avg. class size" value={7} trend={-2} series={[8, 8, 7, 8, 7, 7, 7, 7]} />
-        <StatCard label="Return members" value={86} suffix="%" trend={6} series={[74, 76, 78, 80, 81, 83, 85, 86]} />
+        <LineChartCard label="Weekly makers" value={148} trend={14} series={[92, 104, 110, 118, 125, 132, 140, 148]} dots />
+        <LineChartCard label="Pieces fired" value={624} trend={9} series={[410, 445, 470, 510, 540, 580, 600, 624]} />
+        <LineChartCard label="Avg. class size" value={7} trend={-2} series={[8, 8, 7, 8, 7, 7, 7, 7]} />
+        <LineChartCard label="Return members" value={86} suffix="%" trend={6} series={[74, 76, 78, 80, 81, 83, 85, 86]} dots />
       </div>
     </section>
 

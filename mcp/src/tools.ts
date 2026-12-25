@@ -42,8 +42,8 @@ const intentRules: IntentRule[] = [
     note: 'Tip: Use `date-picker` for selecting a date, and compose it with `contact-form` (or `input`, `select`, and `button`) for booking or appointment enquiry forms.',
   },
   {
-    match: /\b(bar\s*chart|chart|analytics|kpi|metrics?|dashboard\s*card)\b/i,
-    boost: { 'bar-stat-card': 14, 'stat-card': 12 },
+    match: /\b(bar\s*chart|chart|analytics|kpi|metrics?|stat\s*card|dashboard\s*card|sparkline)\b/i,
+    boost: { 'bar-chart-card': 14, 'line-chart-card': 12 },
   },
   {
     match: /\b(layout|utilit\w*|spacing|grid|split|container|typography|prose|margin|padding|css\s*class\w*)\b/i,

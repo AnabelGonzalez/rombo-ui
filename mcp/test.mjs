@@ -55,7 +55,7 @@ for (const era of ['legacy', 'auto']) {
 
   const barChart = text(await client.callTool({ name: 'search_components', arguments: { query: 'bar chart' } }));
   const barChartFirst = barChart.split('\n').find((l) => l.startsWith('- '));
-  check(barChartFirst?.startsWith('- Bar stat card') === true, 'bar chart ranks Bar stat card first');
+  check(barChartFirst?.startsWith('- Bar chart card') === true, 'bar chart ranks Bar chart card first');
 
   const layout = text(await client.callTool({ name: 'search_components', arguments: { query: 'layout utilities' } }));
   check(layout.includes('get_guide') && layout.includes('layout'), 'layout utilities points to the layout guide');
