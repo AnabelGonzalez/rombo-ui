@@ -1,0 +1,38 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import { components } from '../../site/docs';
+---
+<Docs title="Introduction" crumb="Getting started" lead="Rombo UI is a free set of animated components for Astro, in a soft pastel style.">
+  <h2 id="what">What you get</h2>
+  <ul class="dz-notes">
+    <li>{components.length} blocks and components, each an Astro file you copy into your project and own.</li>
+    <li>Plain CSS. No Tailwind and no build plugins.</li>
+    <li>A theme is two pastel colours. Every other colour is mixed from them, in light and dark.</li>
+    <li>Animations that explain what changed. All components respect <code>prefers-reduced-motion</code>.</li>
+    <li>Free and open source under the MIT licence.</li>
+  </ul>
+
+  <h2 id="components">Components</h2>
+  <div class="dz-cards">
+    {components.map((c) => (
+      <a class="dz-card r-box" href={`/docs/${c.slug}/`}>
+        <span class="dz-card-group">{c.group}</span>
+        <strong>{c.name}</strong>
+        <span class="dz-card-text">{c.summary}</span>
+      </a>
+    ))}
+  </div>
+
+  <h2 id="next">Next steps</h2>
+  <p>Start with <a href="/docs/install/">Install</a>, then pick your colours on the <a href="/docs/themes/">Themes</a> page.</p>
+</Docs>
+
+<style>
+  .dz-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .dz-card{display:grid;align-content:start;gap:4px;padding:16px;border-radius:var(--radius);background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color var(--duration-fast),translate var(--duration) var(--ease-glide)}
+  .dz-card:hover{border-color:var(--border-strong);translate:0 -2px}
+  .dz-card strong{font-weight:600}
+  .dz-card-group{font-size:13px;color:var(--ink-muted)}
+  .dz-card-text{font-size:14.5px;line-height:1.5;color:var(--ink-muted)}
+  @media (prefers-reduced-motion:reduce){.dz-card:hover{translate:none}}
+</style>

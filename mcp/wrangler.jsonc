@@ -1,0 +1,11 @@
+// Cloudflare Worker settings. The name becomes part of the address: rombo-ui-mcp.<your-subdomain>.workers.dev
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "rombo-ui-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Serves the site's public folder as static files, so /fonts/onest-latin-400-normal.woff2 can be downloaded.
+  "assets": { "directory": "../public" },
+  "observability": { "enabled": true }
+}

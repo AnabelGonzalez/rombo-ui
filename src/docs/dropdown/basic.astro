@@ -1,0 +1,9 @@
+---
+import Dropdown from 'rombo/components/Dropdown.astro';
+---
+<Dropdown label="Account" items={[
+  { label: 'Profile', icon: 'user' },
+  { label: 'Billing', icon: 'payment' },
+  { label: 'Settings', icon: 'settings', shortcut: '⌘ ,' },
+  { label: 'Log out', icon: 'logout', divider: true },
+]} />

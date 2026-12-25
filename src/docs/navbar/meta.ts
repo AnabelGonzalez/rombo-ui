@@ -1,0 +1,78 @@
+import type { ComponentDoc } from '../types';
+
+export default {
+  "name": "Navbar",
+  "slug": "navbar",
+  "group": "Navigation",
+  "summary": "Shrinks as you scroll. On narrow screens the links fold into a menu that slides open.",
+  "examples": [
+    {
+      "file": "basic",
+      "title": "Site header",
+      "text": "Scroll inside the frame to see it shrink. Narrow the window to see the menu.",
+      "code": `---
+import Navbar from 'rombo/components/Navbar.astro';
+import Button from 'rombo/components/Button.astro';
+
+const links = [
+  { label: 'Sessions', href: '/sessions' },
+  { label: 'Classes', href: '/classes' },
+  { label: 'About', href: '/about' },
+];
+---
+<Navbar brand="Still Room" links={links}>
+  <Button slot="action" variant="primary">Book</Button>
+  <Button slot="drawer" variant="primary" block>Book</Button>
+</Navbar>`
+    }
+  ],
+  "props": [
+    {
+      "name": "brand",
+      "type": "string",
+      "description": "Site name on the left (ignored when using the brand slot)."
+    },
+    {
+      "name": "brandHref",
+      "type": "string",
+      "description": "URL linked by the brand name.",
+      "default": "'/'"
+    },
+    {
+      "name": "links",
+      "type": "{ label: string; href: string }[]",
+      "description": "Main links."
+    },
+    {
+      "name": "layout",
+      "type": "'full' | 'contained' | 'floating'",
+      "description": "Full-width bar with an internal var(--container) wrapper (default), contained box, or floating detached bar. Do not add .r-container directly to Navbar.",
+      "default": "'full'"
+    },
+    {
+      "name": "scrollTarget",
+      "type": "string",
+      "description": "CSS selector of a scrolling box to watch. Leave it out to watch the page."
+    }
+  ],
+  "slots": [
+    {
+      "name": "brand",
+      "description": "Custom logo or brand link markup (overrides brand and brandHref)."
+    },
+    {
+      "name": "action",
+      "description": "The main action shown on desktop, such as a Book button."
+    },
+    {
+      "name": "drawer",
+      "description": "Optional action or content rendered inside the mobile slide-down menu."
+    }
+  ],
+  "a11y": [
+    "The links sit in a labelled nav element.",
+    "The menu button has aria-expanded and keeps the closed mobile drawer inert so hidden links cannot receive keyboard focus.",
+    "Pressing Escape closes the mobile menu and returns focus to the menu button.",
+    "With reduced motion enabled, the header and menu toggle without sliding."
+  ]
+} satisfies ComponentDoc;

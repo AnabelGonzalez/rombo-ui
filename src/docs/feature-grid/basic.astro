@@ -1,0 +1,16 @@
+---
+import FeatureGrid from 'rombo/components/FeatureGrid.astro';
+
+const items = [
+  { icon: 'dashboard' as const, title: 'Zero framework lock-in', description: 'Every block is a plain Astro file with vanilla CSS and tiny Web Components.', wide: true, badge: 'Core' },
+  { icon: 'theme-light' as const, title: 'Two-color themes', description: 'Set --primary and --accent once and every surface adapts in light and dark mode.' },
+  { icon: 'lock' as const, title: 'Own the source', description: 'Copy files directly into your repo and customize anything without fighting a package.' },
+  { icon: 'notifications' as const, title: 'Motion that respects users', description: 'Every animation honors prefers-reduced-motion automatically.' },
+  { icon: 'chart-line' as const, title: 'Minimal JavaScript', description: 'Static HTML by default, with interactive scripts only where needed.' },
+];
+---
+<FeatureGrid
+  title="Everything you need to ship fast"
+  subtitle="Drop-in sections built from the same tokens and primitives."
+  items={items}
+/>

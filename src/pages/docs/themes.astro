@@ -1,0 +1,222 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Code from '../../components/docs/Code.astro';
+import ThemeSwitch from '../../components/ThemeSwitch.astro';
+
+const toc = [
+  { id: 'built-in', label: 'Built-in themes' },
+  { id: 'builder', label: 'Live theme builder' },
+  { id: 'set', label: 'Using a theme' },
+  { id: 'custom', label: 'Custom themes' },
+  { id: 'tokens', label: 'CSS variables' },
+];
+const themes = [
+  ['dusk', 'Periwinkle and butter'],
+  ['peony', 'Pink and mint'],
+  ['pistachio', 'Green and coral'],
+  ['apricot', 'Apricot and sky'],
+  ['lagoon', 'Seafoam and blush'],
+  ['stone', 'Neutral stone and mist'],
+];
+const tokens = [
+  ['--page', 'Page background'],
+  ['--panel', 'Soft areas such as previews and stages'],
+  ['--surface', 'Cards, menus and inputs'],
+  ['--border', 'Dividers and quiet borders'],
+  ['--border-strong', 'Borders on hover and focus'],
+  ['--tint', 'Soft buttons, badges, and active indicators'],
+  ['--ink', 'Main text'],
+  ['--ink-muted', 'Secondary text'],
+  ['--primary', 'Primary colour of the theme'],
+  ['--accent', 'Accent colour of the theme'],
+];
+const set = `<html data-theme="peony" data-mode="dark">`;
+const own = `/* Add after rombo.css */
+[data-theme=sea]{--primary:#9fd3e6;--accent:#f4c2a1}`;
+const scale = `--radius-sm: 6px    --radius: 12px    --radius-full: 999px
+--duration-fast: 150ms    --duration: 350ms    --duration-slow: 550ms
+--ease-glide: cubic-bezier(.2,.8,.2,1)    --ease-pop: cubic-bezier(.3,1.3,.45,1)`;
+---
+<Docs title="Themes" crumb="Getting started" lead="A theme is two pastel colours. Every other colour is mixed from them, in light and dark." toc={toc}>
+  <h2 id="built-in">Built-in themes</h2>
+  <p>Rombo UI comes with six built-in themes (five pastels plus neutral monochrome stone). Try them here. Your preference is saved in <code>localStorage</code>.</p>
+  <div class="dz-demo r-box"><div class="dz-stage is-full"><ThemeSwitch /></div></div>
+  <div class="dz-table r-box th-themes">
+    <table>
+      <thead><tr><th>Name</th><th>Colours</th></tr></thead>
+      <tbody>{themes.map(([n, d]) => <tr><td><span class="th-sw" data-theme={n} aria-hidden="true"><i></i><i></i></span><code>{n}</code></td><td>{d}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="builder">Live theme builder</h2>
+  <p>Primary and Accent apply to both light and dark mode. Page, Surface, Ink, and Muted ink follow the active mode (switch Light/Dark above to customize each separately).</p>
+  <div class="th-builder r-box">
+    <div class="th-pickers">
+      <div class="th-grid">
+        <label class="th-pick">
+          <input type="color" data-var="--primary" value="#a1b3f9" />
+          <span><strong>Primary</strong><small>#a1b3f9</small></span>
+        </label>
+        <label class="th-pick">
+          <input type="color" data-var="--accent" value="#f8d277" />
+          <span><strong>Accent</strong><small>#f8d277</small></span>
+        </label>
+        <label class="th-pick">
+          <input type="color" data-var="--page" data-scoped value="#f6f7fe" />
+          <span><strong>Page</strong><small>#f6f7fe</small></span>
+        </label>
+        <label class="th-pick">
+          <input type="color" data-var="--surface" data-scoped value="#ffffff" />
+          <span><strong>Surface</strong><small>#ffffff</small></span>
+        </label>
+        <label class="th-pick">
+          <input type="color" data-var="--ink" data-scoped value="#1f222e" />
+          <span><strong>Ink</strong><small>#1f222e</small></span>
+        </label>
+        <label class="th-pick">
+          <input type="color" data-var="--ink-muted" data-scoped value="#55586b" />
+          <span><strong>Muted ink</strong><small>#55586b</small></span>
+        </label>
+      </div>
+      <div class="th-foot">
+        <span class="r-badge" id="th-mode-badge">Light mode</span>
+        <button type="button" class="r-btn r-btn--sm r-btn--soft" id="th-reset">Reset</button>
+      </div>
+    </div>
+    <div class="dz-code">
+      <pre tabindex="0"><code id="th-out">[data-theme=custom]{"{"}--primary:#a1b3f9;--accent:#f8d277{"}"}</code></pre>
+      <button type="button" class="r-btn r-btn--sm" data-copy>Copy</button>
+    </div>
+  </div>
+
+  <h2 id="set">Using a theme</h2>
+  <p>Put <code>data-theme</code> and <code>data-mode</code> on the html element. You can also put them on any wrapper to theme one part of a page.</p>
+  <Code code={set} />
+
+  <h2 id="custom">Custom themes</h2>
+  <p>Give your theme a name and set <code>--primary</code> and <code>--accent</code> to two pastels about as light as the built-in ones. Check text contrast in light and dark mode before you ship.</p>
+  <Code code={own} />
+
+  <h2 id="tokens">CSS variables</h2>
+  <p>Components only use these names, so you can restyle without touching them. The swatches show the current theme.</p>
+  <div class="dz-table r-box">
+    <table>
+      <thead><tr><th>Token</th><th>Used for</th></tr></thead>
+      <tbody>{tokens.map(([t, d]) => <tr><td><span class="th-tok" style={`background:var(${t})`} aria-hidden="true"></span><code>{t}</code></td><td>{d}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <h3>Shape and motion</h3>
+  <Code code={scale} />
+</Docs>
+
+<script>
+  const root = document.documentElement;
+  const inputs = [...document.querySelectorAll<HTMLInputElement>('.th-pick input[data-var]')];
+  const out = document.getElementById('th-out')!;
+  const badge = document.getElementById('th-mode-badge')!;
+  const shared: Record<string, string> = {};
+  const scoped: Record<'light' | 'dark', Record<string, string>> = { light: {}, dark: {} };
+  const modeOf = (): 'light' | 'dark' => (root.dataset.mode === 'dark' ? 'dark' : 'light');
+
+  // Resolve any computed CSS color (including color-mix / oklab) to #rrggbb for <input type="color">.
+  const ctx = document.createElement('canvas').getContext('2d')!;
+  const toHex = (cssColor: string) => {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000000';
+    ctx.fillStyle = cssColor;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+    return '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
+  };
+  const readToken = (token: string) => toHex(getComputedStyle(root).getPropertyValue(token).trim());
+
+  const renderCode = () => {
+    const p = shared['--primary'] ?? readToken('--primary');
+    const a = shared['--accent'] ?? readToken('--accent');
+    const lines = [`[data-theme=custom]{--primary:${p};--accent:${a}}`];
+    for (const m of ['light', 'dark'] as const) {
+      const entries = Object.entries(scoped[m]);
+      if (entries.length) lines.push(`[data-theme=custom][data-mode=${m}]{${entries.map(([k, v]) => `${k}:${v}`).join(';')}}`);
+    }
+    out.textContent = lines.join('\n');
+  };
+
+  const syncPickers = (clearInline = false) => {
+    const m = modeOf();
+    badge.textContent = m === 'dark' ? 'Dark mode' : 'Light mode';
+    for (const el of inputs) {
+      const token = el.dataset.var!;
+      const isScoped = el.hasAttribute('data-scoped');
+      if (clearInline) {
+        root.style.removeProperty(token);
+      } else if (isScoped) {
+        const custom = scoped[m][token];
+        if (custom) root.style.setProperty(token, custom);
+        else root.style.removeProperty(token);
+      }
+      const shown = (isScoped ? scoped[m][token] : shared[token]) ?? readToken(token);
+      el.value = shown;
+      el.parentElement!.querySelector('small')!.textContent = shown;
+    }
+    renderCode();
+  };
+
+  inputs.forEach((el) => {
+    const small = el.parentElement!.querySelector('small')!;
+    el.addEventListener('input', () => {
+      const token = el.dataset.var!;
+      if (el.hasAttribute('data-scoped')) {
+        scoped[modeOf()][token] = el.value;
+      } else {
+        shared[token] = el.value;
+      }
+      root.style.setProperty(token, el.value);
+      small.textContent = el.value;
+      // Refresh non-overridden derived pickers when Primary changes.
+      if (token === '--primary') syncPickers(false);
+      else renderCode();
+    });
+  });
+
+  let lastTheme = root.dataset.theme;
+  new MutationObserver(() => {
+    const themeChanged = root.dataset.theme !== lastTheme;
+    lastTheme = root.dataset.theme;
+    if (themeChanged) {
+      delete shared['--primary'];
+      delete shared['--accent'];
+      scoped.light = {};
+      scoped.dark = {};
+      syncPickers(true);
+    } else {
+      syncPickers(false);
+    }
+  }).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] });
+
+  syncPickers(false);
+
+  document.getElementById('th-reset')!.addEventListener('click', () => {
+    delete shared['--primary'];
+    delete shared['--accent'];
+    scoped.light = {};
+    scoped.dark = {};
+    syncPickers(true);
+  });
+</script>
+
+<style>
+  .dz-demo{margin-bottom:20px}
+  .th-builder{display:grid;overflow:hidden;margin-bottom:20px}
+  .th-pickers{display:grid;gap:20px;padding:18px;border-bottom:1px solid var(--border);background:var(--panel)}
+  .th-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .th-pick{display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);cursor:pointer}
+  .th-pick input{width:32px;height:32px;padding:0;border:0;border-radius:var(--radius-sm);background:none;cursor:pointer;flex:none}
+  .th-pick span{display:grid;line-height:1.2}
+  .th-pick strong{font-size:14px;font-weight:600}
+  .th-pick small{font:12.5px var(--font-mono);color:var(--ink-muted)}
+  .th-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .th-sw{display:inline-flex;vertical-align:middle;margin-right:10px}
+  .th-sw i{width:18px;height:18px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--surface)}
+  .th-sw i+i{margin-left:-6px;background:var(--accent)}
+  .th-tok{display:inline-block;vertical-align:middle;width:18px;height:18px;margin-right:10px;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border)}
+</style>

@@ -1,0 +1,67 @@
+---
+/**
+ * TestimonialsSection: section heading paired with styled quote cards inside a Carousel.
+ */
+import Carousel from './Carousel.astro';
+
+interface Testimonial {
+  quote: string;
+  author: string;
+  role?: string;
+}
+interface Props {
+  title?: string;
+  subtitle?: string;
+  items: Testimonial[];
+  perView?: 1 | 2 | 3;
+  label?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  title = 'What people say',
+  subtitle,
+  items,
+  perView = 2,
+  label = 'Testimonials',
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasTitle = Astro.slots.has('title');
+const hasSubtitle = Astro.slots.has('subtitle');
+---
+<section class:list={['r-testi', cls]} {...rest}>
+  {(hasTitle || title || hasSubtitle || subtitle) && (
+    <header class="r-testi__head">
+      {(hasTitle || title) && <h2>{hasTitle ? <slot name="title" /> : title}</h2>}
+      {(hasSubtitle || subtitle) && <p>{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
+    </header>
+  )}
+  <Carousel label={label} perView={perView}>
+    {items.map((item) => (
+      <figure class="r-testi__card r-box">
+        <blockquote>{item.quote}</blockquote>
+        <figcaption>
+          <span class="r-testi__av" aria-hidden="true">{item.author[0]?.toUpperCase()}</span>
+          <span>
+            <strong>{item.author}</strong>
+            {item.role && <small>{item.role}</small>}
+          </span>
+        </figcaption>
+      </figure>
+    ))}
+  </Carousel>
+</section>
+<style is:global>
+  .r-testi { display: grid; gap: 22px; width: 100%; }
+  .r-testi__head { display: grid; gap: 8px; max-width: 40rem; }
+  .r-testi__head h2 { margin: 0; font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--font-display); letter-spacing: -.02em; }
+  .r-testi__head p { margin: 0; font-size: 16px; color: var(--ink-muted); }
+  .r-testi__card { display: grid; gap: 16px; align-content: space-between; min-height: 184px; padding: 22px; border: 1px solid var(--border); }
+  .r-testi__card blockquote { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink); }
+  .r-testi__card figcaption { display: flex; align-items: center; gap: 10px; }
+  .r-testi__card strong { display: block; font: 600 15px/1.2 var(--font-sans); }
+  .r-testi__card small { display: block; font-size: 13.5px; color: var(--ink-muted); }
+  .r-testi__av { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--primary); color: var(--on-color); font: 600 14px var(--font-sans); }
+  .r-testi__card:nth-child(even) .r-testi__av { background: var(--accent); }
+</style>

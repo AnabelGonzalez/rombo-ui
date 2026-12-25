@@ -1,0 +1,134 @@
+---
+/** Shared top-bar theme dropdown menu and light/dark mode toggle, used on the home page and docs. */
+import Icon from '../Icon.astro';
+
+const themes = [
+  ['dusk', 'Dusk'],
+  ['peony', 'Peony'],
+  ['pistachio', 'Pistachio'],
+  ['apricot', 'Apricot'],
+  ['lagoon', 'Lagoon'],
+  ['stone', 'Stone'],
+];
+const id = 'th-menu-' + Math.random().toString(36).slice(2, 7);
+---
+<r-theme-controls class="dz-tc">
+  <div class="dz-theme">
+    <button type="button" class="r-btn r-btn--ghost r-btn--icon dz-theme-btn" aria-haspopup="menu" aria-expanded="false" aria-controls={id} aria-label="Theme">
+      <span class="dz-dots" aria-hidden="true"><i></i><i></i></span>
+    </button>
+    <div class="dz-theme-menu r-box is-off" id={id} role="menu" aria-label="Theme">
+      <span class="dz-theme-hl" aria-hidden="true"></span>
+      {themes.map(([slug, name]) => (
+        <button type="button" role="menuitemradio" aria-checked="false" data-pick={slug} tabindex="-1">
+          <span class="dz-dots" data-theme={slug} aria-hidden="true"><i></i><i></i></span>
+          {name}
+          <span class="r-icon r-i-done dz-tick" aria-hidden="true"></span>
+        </button>
+      ))}
+    </div>
+  </div>
+  <button type="button" class="r-btn r-btn--ghost r-btn--icon" aria-label="Switch light and dark" data-mode-toggle>
+    <Icon name="theme-dark" class="dz-dark" />
+    <Icon name="theme-light" class="dz-light" />
+  </button>
+</r-theme-controls>
+
+<script>
+  class RThemeControls extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = '1';
+      const html = document.documentElement;
+
+      this.querySelector('[data-mode-toggle]')!.addEventListener('click', () => {
+        html.dataset.mode = html.dataset.mode === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('rombo-theme', JSON.stringify({ theme: html.dataset.theme || 'dusk', mode: html.dataset.mode })); } catch {}
+      });
+
+      const tWrap = this.querySelector<HTMLElement>('.dz-theme')!;
+      const tBtn = tWrap.querySelector<HTMLButtonElement>('.dz-theme-btn')!;
+      const tMenu = tWrap.querySelector<HTMLElement>('.dz-theme-menu')!;
+      const tHl = tMenu.querySelector<HTMLElement>('.dz-theme-hl')!;
+      const tItems = [...tMenu.querySelectorAll<HTMLButtonElement>('[data-pick]')];
+      const current = () => html.dataset.theme || 'dusk';
+      const tick = () => tItems.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.pick === current())));
+      let tAt = 0;
+
+      const tMark = (i: number, focus = true) => {
+        tAt = i;
+        tHl.style.translate = `0 ${tItems[i].offsetTop}px`;
+        tHl.style.opacity = '1';
+        if (focus) tItems[i].focus({ preventScroll: true });
+      };
+      const tOpen = () => {
+        tick();
+        tMenu.classList.remove('is-off');
+        tBtn.setAttribute('aria-expanded', 'true');
+        tHl.style.transition = 'none';
+        tMark(Math.max(0, tItems.findIndex((b) => b.dataset.pick === current())));
+        tHl.offsetWidth;
+        tHl.style.transition = '';
+      };
+      const tShut = (focus = true) => {
+        tMenu.classList.add('is-off');
+        tBtn.setAttribute('aria-expanded', 'false');
+        tHl.style.opacity = '0';
+        if (focus) tBtn.focus();
+      };
+      const applyTheme = (t: string) => {
+        html.dataset.theme = t;
+        try { localStorage.setItem('rombo-theme', JSON.stringify({ theme: t, mode: html.dataset.mode || 'light' })); } catch {}
+      };
+      const transitionTheme = (x: number, y: number, t: string) => {
+        if (t === current()) return;
+        const d = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+        if (!d.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return applyTheme(t);
+        html.classList.add('r-wipe');
+        const v = d.startViewTransition(() => applyTheme(t));
+        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        v.ready.then(() => html.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+        v.finished.finally(() => html.classList.remove('r-wipe'));
+      };
+
+      tBtn.addEventListener('click', () => (tMenu.classList.contains('is-off') ? tOpen() : tShut()));
+      tBtn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); tOpen(); } });
+      tItems.forEach((b, i) => {
+        b.addEventListener('pointermove', () => { if (tAt !== i) tMark(i); });
+        b.addEventListener('click', (e) => {
+          const r = b.getBoundingClientRect();
+          tShut();
+          transitionTheme(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2, b.dataset.pick!);
+        });
+      });
+      tMenu.addEventListener('keydown', (e) => {
+        const k = ({ ArrowDown: (tAt + 1) % tItems.length, ArrowUp: (tAt + tItems.length - 1) % tItems.length, Home: 0, End: tItems.length - 1 } as Record<string, number>)[e.key];
+        if (k !== undefined) { e.preventDefault(); tMark(k); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); tShut(); }
+      });
+      document.addEventListener('pointerdown', (e) => { if (!tMenu.classList.contains('is-off') && !tWrap.contains(e.target as Node)) tShut(false); });
+      new MutationObserver(tick).observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+      tick();
+    }
+  }
+  if (!customElements.get('r-theme-controls')) customElements.define('r-theme-controls', RThemeControls);
+</script>
+
+<style is:global>
+  r-theme-controls.dz-tc { display: inline-flex; align-items: center; gap: 4px; }
+  .dz-dots { display: inline-flex; }
+  .dz-dots i { width: 14px; height: 14px; border-radius: var(--radius-full); background: var(--primary); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18), 0 0 0 2px var(--surface); }
+  .dz-dots i+i { margin-left: -5px; background: var(--accent); }
+  .dz-theme-btn .dz-dots i { box-shadow: inset 0 0 0 1px rgb(0 0 0 / .18), 0 0 0 2px var(--page); }
+  .dz-theme { position: relative; }
+  .dz-theme-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: grid; min-width: 200px; padding: 6px; box-shadow: var(--shadow-lift); will-change: transform, opacity; transform: translate3d(0, 0, 0); transition: opacity .18s, transform .22s var(--ease-glide), visibility 0s; }
+  .dz-theme-menu.is-off { opacity: 0; transform: translate3d(0, -6px, 0); visibility: hidden; transition: opacity .18s, transform .22s var(--ease-glide), visibility 0s .22s; }
+  .dz-theme-hl { position: absolute; left: 6px; right: 6px; top: 0; height: 44px; border-radius: calc(var(--radius) - 4px); background: var(--tint); opacity: 0; transition: translate .3s var(--ease-glide), opacity .2s; pointer-events: none; }
+  .dz-theme-menu [role=menuitemradio] { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: none; color: var(--ink); font: 500 15px var(--font-sans); text-align: left; cursor: pointer; }
+  .dz-theme-menu [role=menuitemradio]:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .dz-tick { margin-left: auto; width: 18px; height: 18px; opacity: 0; }
+  [aria-checked=true] .dz-tick { opacity: 1; }
+  html.r-wipe::view-transition-old(root), html.r-wipe::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+  [data-mode=dark] .dz-dark, .dz-light { display: none; }
+  [data-mode=dark] .dz-light { display: inline-block; }
+  @media (prefers-reduced-motion: reduce) { .dz-theme-menu, .dz-theme-hl { transition: none; } }
+</style>

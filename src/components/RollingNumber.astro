@@ -1,0 +1,22 @@
+---
+/**
+ * RollingNumber: each digit rolls to its new value; unchanged digits stay still.
+ * Update the value with `el.setAttribute('value', '114')` or `el.value = 114`.
+ */
+interface Props { value: number; prefix?: string; suffix?: string; class?: string; [key: string]: unknown }
+const { value, prefix = '', suffix = '', class: cls, ...rest } = Astro.props;
+---
+<r-rolling-number class={cls} value={value} data-prefix={prefix} data-suffix={suffix} role="status" {...rest}>{prefix}{value}{suffix}</r-rolling-number>
+<script>
+  import { roll } from '../lib/roll';
+  class RRollingNumber extends HTMLElement {
+    static observedAttributes = ['value'];
+    get value() { return Number(this.getAttribute('value') || 0); }
+    set value(v: number | string) { this.setAttribute('value', String(v)); }
+    connectedCallback() { this.textContent = ''; this.draw(); }
+    attributeChangedCallback() { if (this.isConnected && this.querySelector('.r-dig')) this.draw(); }
+    draw() { roll(this, Number(this.getAttribute('value') || 0), this.dataset.prefix, this.dataset.suffix); }
+  }
+  if (!customElements.get('r-rolling-number')) customElements.define('r-rolling-number', RRollingNumber);
+</script>
+<style is:global>r-rolling-number{display:inline-flex}</style>

@@ -1,0 +1,77 @@
+{
+  "name": "Stat card",
+  "slug": "stat-card",
+  "group": "Display",
+  "summary": "A dashboard number that rolls to its value, with a trend badge and a line that draws itself in.",
+  "import": "import StatCard from 'rombo/components/StatCard.astro';",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "What the number measures."
+    },
+    {
+      "name": "value",
+      "type": "number",
+      "description": "The number to show."
+    },
+    {
+      "name": "prefix",
+      "type": "string",
+      "description": "Text before the number, such as $.",
+      "default": "''"
+    },
+    {
+      "name": "suffix",
+      "type": "string",
+      "description": "Text after the number, such as %.",
+      "default": "''"
+    },
+    {
+      "name": "trend",
+      "type": "number",
+      "description": "Change in percent. Positive shows a rising badge, negative a falling one."
+    },
+    {
+      "name": "series",
+      "type": "number[]",
+      "description": "Values for the line, oldest first. Needs at least two.",
+      "default": "[]"
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "examples": [
+    {
+      "title": "Dashboard row",
+      "text": "The line draws in when the card scrolls into view.",
+      "code": "---\nimport StatCard from 'rombo/components/StatCard.astro';\n---\n<StatCard\n  label=\"Revenue\"\n  value={4860}\n  prefix=\"$\"\n  trend={12}\n  series={[30, 32, 31, 36, 35, 40, 39, 44, 47]}\n/>",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "The number is read as a whole value, not digit by digit.",
+    "The trend badge has an icon, and screen readers hear up or down.",
+    "The line is decorative and hidden from screen readers."
+  ],
+  "docs": "# Stat card\n\nA dashboard number that rolls to its value, with a trend badge and a line that draws itself in.\n\n## Usage\n\n```astro\nimport StatCard from 'rombo/components/StatCard.astro';\n```\n\n## Dashboard row\n\nThe line draws in when the card scrolls into view.\n\n```astro\n---\nimport StatCard from 'rombo/components/StatCard.astro';\n---\n<StatCard\n  label=\"Revenue\"\n  value={4860}\n  prefix=\"$\"\n  trend={12}\n  series={[30, 32, 31, 36, 35, 40, 39, 44, 47]}\n/>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| label | `string` |  | What the number measures. |\n| value | `number` |  | The number to show. |\n| prefix | `string` | `''` | Text before the number, such as $. |\n| suffix | `string` | `''` | Text after the number, such as %. |\n| trend | `number` |  | Change in percent. Positive shows a rising badge, negative a falling one. |\n| series | `number[]` | `[]` | Values for the line, oldest first. Needs at least two. |\n\n## Accessibility and motion\n\n- The number is read as a whole value, not digit by digit.\n- The trend badge has an icon, and screen readers hear up or down.\n- The line is decorative and hidden from screen readers.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/StatCard.astro",
+      "content": "---\n/**\n * StatCard: a dashboard number that rolls to its value, a trend badge and a line that draws itself in.\n * `trend` is a percentage change; `series` is a list of numbers for the line.\n */\nimport RollingNumber from './RollingNumber.astro';\ninterface Props { label: string; value: number; prefix?: string; suffix?: string; trend?: number; series?: number[]; class?: string; [key: string]: unknown }\nconst { label, value, prefix = '', suffix = '', trend, series = [], class: cls, ...rest } = Astro.props;\nlet line = '', area = '';\nif (series.length > 1) {\n  const lo = Math.min(...series), hi = Math.max(...series), span = hi - lo || 1;\n  const pts = series.map((v, i) => [(i / (series.length - 1)) * 200, 50 - ((v - lo) / span) * 40]);\n  line = 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L');\n  area = line + 'L200 56L0 56z';\n}\n---\n<r-stat class:list={['r-stat r-box', cls]} {...rest}>\n  <div class=\"r-stat__lab\"><span>{label}</span>{trend !== undefined && (\n    <span class:list={['r-badge', trend < 0 ? '' : 'r-badge--accent']}><span class:list={['r-icon r-icon--sm', trend < 0 ? 'r-i-trend-down' : 'r-i-trend-up']} aria-hidden=\"true\"></span>{Math.abs(trend)}%<span class=\"r-sr\">{trend < 0 ? ' down' : ' up'}</span></span>\n  )}</div>\n  <RollingNumber value={value} prefix={prefix} suffix={suffix} class=\"r-stat__num\" />\n  {line && <svg class=\"r-stat__spark\" viewBox=\"0 0 200 56\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path class=\"r-stat__area\" d={area} /><path class=\"r-stat__line\" d={line} pathLength=\"1\" /></svg>}\n</r-stat>\n<script>\n  class RStat extends HTMLElement {\n    private io?: IntersectionObserver;\n    connectedCallback() {\n      const s = this.querySelector('.r-stat__spark'); if (!s) return;\n      const show = () => requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('is-on')));\n      this.io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { show(); this.io?.disconnect(); } });\n      this.io.observe(this);\n    }\n    disconnectedCallback() {\n      this.io?.disconnect();\n    }\n  }\n  if (!customElements.get('r-stat')) customElements.define('r-stat', RStat);\n</script>\n<style is:global>\n  r-stat{display:grid;gap:6px;padding:18px 18px 0;overflow:clip}\n  r-stat.r-box{border:0}\n  .r-stat__lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink-muted)}\n  .r-stat__num{font:600 32px var(--font-sans);letter-spacing:-.02em}\n  .r-stat__spark{display:block;width:calc(100% + 36px);margin:4px -18px 0;height:56px}\n  .r-stat__line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}\n  .r-stat__area{fill:var(--primary);opacity:0;transition:opacity .6s .5s}\n  .is-on .r-stat__area{opacity:.35}.is-on .r-stat__line{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s var(--ease-glide)}\n  @media (prefers-reduced-motion:reduce){.r-stat__line{stroke-dashoffset:0}.r-stat__area{opacity:.35;transition:none}}\n</style>\n"
+    },
+    {
+      "path": "src/rombo/components/RollingNumber.astro",
+      "content": "---\n/**\n * RollingNumber: each digit rolls to its new value; unchanged digits stay still.\n * Update the value with `el.setAttribute('value', '114')` or `el.value = 114`.\n */\ninterface Props { value: number; prefix?: string; suffix?: string; class?: string; [key: string]: unknown }\nconst { value, prefix = '', suffix = '', class: cls, ...rest } = Astro.props;\n---\n<r-rolling-number class={cls} value={value} data-prefix={prefix} data-suffix={suffix} role=\"status\" {...rest}>{prefix}{value}{suffix}</r-rolling-number>\n<script>\n  import { roll } from '../lib/roll';\n  class RRollingNumber extends HTMLElement {\n    static observedAttributes = ['value'];\n    get value() { return Number(this.getAttribute('value') || 0); }\n    set value(v: number | string) { this.setAttribute('value', String(v)); }\n    connectedCallback() { this.textContent = ''; this.draw(); }\n    attributeChangedCallback() { if (this.isConnected && this.querySelector('.r-dig')) this.draw(); }\n    draw() { roll(this, Number(this.getAttribute('value') || 0), this.dataset.prefix, this.dataset.suffix); }\n  }\n  if (!customElements.get('r-rolling-number')) customElements.define('r-rolling-number', RRollingNumber);\n</script>\n<style is:global>r-rolling-number{display:inline-flex}</style>\n"
+    },
+    {
+      "path": "src/rombo/lib/roll.ts",
+      "content": "import { prefersReducedMotion } from './motion';\n\nconst strip = '<i>' + Array.from({ length: 10 }, (_, n) => `<span>${n}</span>`).join('') + '</i>';\n\n/** Render `value` inside `el` as rolling digits. Digits match from the right so unchanged ones stay still. */\nexport function roll(el: HTMLElement, value: number, prefix = '', suffix = '') {\n  const safe = Number.isFinite(value) ? value : 0;\n  const negative = safe < 0;\n  const text = String(Math.round(Math.abs(safe)));\n  const first = el.childElementCount === 0;\n  if (first) {\n    el.classList.add('r-num');\n    if (prefix) {\n      const pre = document.createElement('b');\n      pre.className = 'r-pre';\n      pre.textContent = prefix;\n      el.append(pre);\n    }\n    const sign = document.createElement('b');\n    sign.className = 'r-sign';\n    el.append(sign);\n    if (suffix) {\n      const suf = document.createElement('b');\n      suf.className = 'r-suf';\n      suf.textContent = suffix;\n      el.append(suf);\n    }\n  }\n  const sign = el.querySelector<HTMLElement>('.r-sign');\n  if (sign) sign.textContent = negative ? '-' : '';\n  const anchor = el.querySelector('.r-suf');\n  let digits = [...el.querySelectorAll<HTMLElement>('.r-dig')];\n  while (digits.length < text.length) {\n    const b = document.createElement('b');\n    b.className = 'r-dig' + (first ? '' : ' is-new');\n    b.innerHTML = strip;\n    (b.firstChild as HTMLElement).style.setProperty('--d', '0');\n    el.insertBefore(b, digits[0] ?? anchor);\n    if (!first) { b.offsetWidth; b.classList.remove('is-new'); }\n    digits = [...el.querySelectorAll<HTMLElement>('.r-dig')];\n  }\n  while (digits.length > text.length) {\n    const b = digits.shift()!;\n    b.classList.remove('r-dig');\n    b.style.width = '.6em'; b.offsetWidth; b.style.width = '0';\n    prefersReducedMotion() ? b.remove() : setTimeout(() => b.remove(), 420);\n  }\n  digits.forEach((b, i) => (b.firstChild as HTMLElement).style.setProperty('--d', text[i]));\n  el.setAttribute('aria-label', `${prefix}${negative ? '-' : ''}${text}${suffix}`);\n}\n"
+    },
+    {
+      "path": "src/rombo/lib/motion.ts",
+      "content": "/** True when the user has enabled reduced motion in their OS or browser settings. */\nexport const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n/** Run a DOM update inside a View Transition when supported and reduced motion is off. */\nexport function withViewTransition(change: () => void): { finished: Promise<unknown>; ready: Promise<unknown> } {\n  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown>; ready: Promise<unknown> } };\n  if (d.startViewTransition && !prefersReducedMotion()) return d.startViewTransition(change);\n  change();\n  return { finished: Promise.resolve(), ready: Promise.resolve() };\n}\n"
+    }
+  ]
+}

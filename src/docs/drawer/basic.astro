@@ -1,0 +1,11 @@
+---
+import Drawer from 'rombo/components/Drawer.astro';
+import Button from 'rombo/components/Button.astro';
+import Input from 'rombo/components/Input.astro';
+---
+<Drawer title="Edit studio profile">
+  <Button slot="trigger" variant="soft" icon="edit">Open drawer</Button>
+  <Input label="Display name" value="Priya Sharma" />
+  <Button slot="actions" variant="ghost" data-close="cancel">Cancel</Button>
+  <Button slot="actions" variant="primary" data-close="save">Save</Button>
+</Drawer>

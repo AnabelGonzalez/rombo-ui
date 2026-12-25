@@ -1,0 +1,74 @@
+---
+/**
+ * FileInput: accessible file upload zone that displays selected filenames.
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  label?: string;
+  name?: string;
+  accept?: string;
+  multiple?: boolean;
+  hint?: string;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  label = 'Upload a file',
+  name,
+  accept,
+  multiple = false,
+  hint = 'Click to browse or drop files here',
+  disabled,
+  id = 'file-' + Math.random().toString(36).slice(2, 8),
+  class: cls,
+  ...rest
+} = Astro.props;
+---
+<r-file-input class:list={['r-field r-file', cls]}>
+  <span class="r-label">{label}</span>
+  <label class:list={['r-file__drop r-box', disabled && 'is-disabled']} for={id}>
+    <input class="r-sr" type="file" id={id} name={name} accept={accept} multiple={multiple} disabled={disabled} {...rest} />
+    <span class="r-file__ic"><Icon name="upload" /></span>
+    <span class="r-file__name" data-empty={hint}>{hint}</span>
+  </label>
+</r-file-input>
+<script>
+  class RFileInput extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const input = this.querySelector<HTMLInputElement>('input[type=file]');
+      const drop = this.querySelector<HTMLElement>('.r-file__drop');
+      const label = this.querySelector<HTMLElement>('.r-file__name');
+      if (!input || !drop || !label) return;
+      const update = () => {
+        const files = [...(input.files ?? [])];
+        label.textContent = files.length ? files.map((f) => f.name).join(', ') : (label.dataset.empty ?? '');
+        drop.classList.toggle('has-files', files.length > 0);
+      };
+      input.addEventListener('change', update);
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('is-over');
+        if (input.disabled || !e.dataTransfer?.files.length) return;
+        input.files = e.dataTransfer.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+  }
+  if (!customElements.get('r-file-input')) customElements.define('r-file-input', RFileInput);
+</script>
+<style is:global>
+  r-file-input.r-file { display: grid; gap: 6px; width: 100%; }
+  .r-file__drop { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border: 1.5px dashed var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--ink-muted); cursor: pointer; transition: border-color var(--duration-fast), background var(--duration-fast); }
+  .r-file__drop:hover, .r-file__drop.is-over { border-color: var(--ink); background: var(--panel); color: var(--ink); }
+  .r-file__drop:has(input:focus-visible) { outline: var(--r-focus); outline-offset: 2px; }
+  .r-file__drop.has-files { border-style: solid; color: var(--ink); }
+  .r-file__drop.is-disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+  .r-file__ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--tint); color: var(--on-tint); }
+  .r-file__name { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>

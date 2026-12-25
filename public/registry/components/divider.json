@@ -1,0 +1,35 @@
+{
+  "name": "Divider",
+  "slug": "divider",
+  "group": "Display",
+  "summary": "Horizontal rule with an optional centered label.",
+  "import": "import Divider from 'rombo/components/Divider.astro';",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Optional centered text label."
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "examples": [
+    {
+      "title": "Plain and labelled",
+      "text": "Omit label for a clean hr, or pass text to center it between rules.",
+      "code": "---\nimport Divider from 'rombo/components/Divider.astro';\n---\n<Divider />\n<Divider label=\"or continue with\" />",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "Uses a native hr element or role=\"separator\" with aria-label when text is provided."
+  ],
+  "docs": "# Divider\n\nHorizontal rule with an optional centered label.\n\n## Usage\n\n```astro\nimport Divider from 'rombo/components/Divider.astro';\n```\n\n## Plain and labelled\n\nOmit label for a clean hr, or pass text to center it between rules.\n\n```astro\n---\nimport Divider from 'rombo/components/Divider.astro';\n---\n<Divider />\n<Divider label=\"or continue with\" />\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| label | `string` |  | Optional centered text label. |\n\n## Accessibility and motion\n\n- Uses a native hr element or role=\"separator\" with aria-label when text is provided.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Divider.astro",
+      "content": "---\n/**\n * Divider: horizontal rule with an optional centered label.\n */\ninterface Props {\n  label?: string;\n  class?: string;\n  [key: string]: unknown;\n}\nconst { label, class: cls, ...rest } = Astro.props;\n---\n{label ? (\n  <div class:list={['r-div', cls]} role=\"separator\" aria-label={label} {...rest}><span>{label}</span></div>\n) : (\n  <hr class:list={['r-div-hr', cls]} {...rest} />\n)}\n<style is:global>\n  .r-div { display: flex; align-items: center; gap: 12px; width: 100%; color: var(--ink-muted); font-size: 13.5px; }\n  .r-div::before, .r-div::after { content: \"\"; flex: 1; height: 1px; background: var(--border); }\n  .r-div-hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--border); }\n</style>\n"
+    }
+  ]
+}

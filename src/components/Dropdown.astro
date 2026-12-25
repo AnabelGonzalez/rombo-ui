@@ -1,0 +1,72 @@
+---
+/**
+ * Dropdown: a menu with a subtle scale animation and a sliding hover/focus highlight.
+ * Items with an href render as links; button items dispatch a "select" event with the item's label.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+interface Item { label: string; icon?: IconName; href?: string; shortcut?: string; divider?: boolean }
+interface Props { label: string; items: Item[]; class?: string; [key: string]: unknown }
+const { label, items, class: cls, ...rest } = Astro.props;
+const id = 'dd-' + Math.random().toString(36).slice(2, 8);
+---
+<r-dropdown class:list={['r-dd', cls]} {...rest}>
+  <button type="button" class="r-btn" id={id} aria-haspopup="menu" aria-expanded="false" aria-controls={`${id}-m`}>{label}<Icon name="expand" /></button>
+  <div class="r-dd__menu r-box is-off" id={`${id}-m`} role="menu" aria-labelledby={id}>
+    <span class="r-dd__hl" aria-hidden="true"></span>
+    {items.map((it) => (
+      <>
+        {it.divider && <hr />}
+        {it.href
+          ? <a role="menuitem" tabindex="-1" href={it.href}>{it.icon && <Icon name={it.icon} />}{it.label}{it.shortcut && <span class="r-dd__kbd">{it.shortcut}</span>}</a>
+          : <button role="menuitem" tabindex="-1" type="button" data-label={it.label}>{it.icon && <Icon name={it.icon} />}{it.label}{it.shortcut && <span class="r-dd__kbd">{it.shortcut}</span>}</button>}
+      </>
+    ))}
+  </div>
+</r-dropdown>
+<script>
+  class RDropdown extends HTMLElement {
+    private onDocPointerDown?: (e: PointerEvent) => void;
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const b = this.querySelector<HTMLButtonElement>(':scope > button')!, m = this.querySelector<HTMLElement>('[role=menu]')!;
+      const hl = m.querySelector<HTMLElement>('.r-dd__hl')!, its = [...m.querySelectorAll<HTMLElement>('[role=menuitem]')];
+      let at = -1;
+      const mark = (i: number) => { at = i; hl.style.translate = `0 ${its[i].offsetTop}px`; hl.style.height = `${its[i].offsetHeight}px`; hl.style.opacity = '1'; its[i].focus({ preventScroll: true }); };
+      const open = () => { m.classList.remove('is-off'); b.setAttribute('aria-expanded', 'true'); hl.style.transition = 'none'; mark(0); hl.offsetWidth; hl.style.transition = ''; };
+      const shut = (focus = true) => { m.classList.add('is-off'); b.setAttribute('aria-expanded', 'false'); hl.style.opacity = '0'; if (focus) b.focus(); };
+      b.addEventListener('click', () => (m.classList.contains('is-off') ? open() : shut()));
+      b.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); open(); } });
+      its.forEach((t, i) => {
+        t.addEventListener('pointermove', () => { if (at !== i) mark(i); });
+        t.addEventListener('click', () => {
+          if (t.tagName === 'BUTTON') this.dispatchEvent(new CustomEvent('select', { detail: t.dataset.label ?? t.textContent?.trim(), bubbles: true }));
+          shut();
+        });
+      });
+      m.addEventListener('keydown', (e) => {
+        const k = ({ ArrowDown: (at + 1) % its.length, ArrowUp: (at + its.length - 1) % its.length, Home: 0, End: its.length - 1 } as Record<string, number>)[e.key];
+        if (k !== undefined) { e.preventDefault(); mark(k); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); shut(); }
+      });
+      this.onDocPointerDown = (e: PointerEvent) => { if (!m.classList.contains('is-off') && !this.contains(e.target as Node)) shut(false); };
+      document.addEventListener('pointerdown', this.onDocPointerDown);
+    }
+    disconnectedCallback() {
+      if (this.onDocPointerDown) document.removeEventListener('pointerdown', this.onDocPointerDown);
+    }
+  }
+  if (!customElements.get('r-dropdown')) customElements.define('r-dropdown', RDropdown);
+</script>
+<style is:global>
+  r-dropdown{position:relative;display:inline-block}
+  r-dropdown>.r-btn .r-icon{transition:rotate .35s var(--ease-pop)}r-dropdown>.r-btn[aria-expanded=true] .r-icon{rotate:180deg}
+  .r-dd__menu{position:absolute;top:calc(100% + 8px);left:0;z-index:20;display:grid;width:max-content;min-width:230px;max-width:calc(100vw - 32px);padding:6px;box-shadow:var(--shadow-lift);will-change:transform,opacity;transform:translate3d(0,0,0);transition:opacity .18s,transform .22s var(--ease-glide),visibility 0s}
+  /* Visible at once when opening, so focus can move into the menu; hidden only after the closing fade. */
+  .r-dd__menu.is-off{opacity:0;transform:translate3d(0,-6px,0);visibility:hidden;transition:opacity .18s,transform .22s var(--ease-glide),visibility 0s .22s}
+  .r-dd__hl{position:absolute;left:6px;right:6px;top:0;height:44px;border-radius:calc(var(--radius) - 4px);background:var(--tint);opacity:0;transition:translate .3s var(--ease-glide),opacity .2s;pointer-events:none}
+  .r-dd__menu [role=menuitem]{position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:0;border-radius:calc(var(--radius) - 4px);background:none;color:var(--ink);text-align:left;text-decoration:none;white-space:nowrap;font:500 16px var(--font-sans);outline:0;cursor:pointer}
+  .r-dd__menu [role=menuitem] .r-icon{width:18px;height:18px;color:var(--ink-muted)}
+  .r-dd__menu hr{border:0;height:1px;background:var(--border);margin:6px 4px}
+  .r-dd__kbd{margin-left:auto;font-size:13px;color:var(--ink-muted)}
+  @media (prefers-reduced-motion:reduce){r-dropdown *{transition:none!important}}
+</style>

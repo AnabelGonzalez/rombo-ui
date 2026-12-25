@@ -1,0 +1,72 @@
+---
+/**
+ * Toaster: container for toast notifications. Call toast() from rombo/lib/toast to display one.
+ * Toasts stack smoothly and dismiss after five seconds.
+ * tone="contrast" renders dark toasts on light pages and light toasts on dark pages.
+ */
+interface Props { tone?: 'match' | 'contrast'; position?: 'inline' | 'fixed'; class?: string; [key: string]: unknown }
+const { tone = 'match', position = 'fixed', class: cls, ...rest } = Astro.props;
+---
+<r-toaster class:list={['r-toaster', position === 'fixed' && 'is-fixed', cls]} data-tone={tone} role="status" aria-live="polite" {...rest}></r-toaster>
+<script>
+  import { prefersReducedMotion } from '../lib/motion';
+  const ICON: Record<string, string> = { success: 'M3 9l4 4 7-9', info: 'M8.5 7.5v5M8.5 4.5v.1', error: 'M8.5 3v6M8.5 13.5v.1' };
+  class RToaster extends HTMLElement {
+    private onToast?: (e: Event) => void;
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      this.onToast = (e: Event) => this.add((e as CustomEvent).detail);
+      window.addEventListener('rombo:toast', this.onToast);
+    }
+    disconnectedCallback() {
+      if (this.onToast) window.removeEventListener('rombo:toast', this.onToast);
+    }
+    drop(w: HTMLElement & { t?: number }) {
+      if (w.dataset.gone) return; w.dataset.gone = '1'; clearTimeout(w.t);
+      w.classList.add('is-off'); setTimeout(() => w.remove(), prefersReducedMotion() ? 0 : 380);
+    }
+    add({ message, kind = 'success', action, duration = 5000 }: { message: string; kind?: string; action?: { label: string; onClick: () => void }; duration?: number }) {
+      const w = document.createElement('div') as HTMLElement & { t?: number };
+      w.className = 'r-toast__wrap is-off';
+      const t = document.createElement('div');
+      t.className = 'r-toast r-toast--' + kind;
+      t.innerHTML = `<span class="r-toast__dot"><svg viewBox="0 0 17 17" aria-hidden="true"><path pathLength="1" d="${ICON[kind] ?? ICON.info}"/></svg></span><p></p>`;
+      t.querySelector('p')!.textContent = message;
+      if (action) {
+        const a = document.createElement('button'); a.type = 'button'; a.textContent = action.label;
+        a.addEventListener('click', () => { this.drop(w); action.onClick(); }); t.append(a);
+      }
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'r-toast__x'; x.setAttribute('aria-label', 'Close');
+      x.innerHTML = '<span class="r-icon r-icon--sm r-i-close" aria-hidden="true"></span>'; x.addEventListener('click', () => this.drop(w)); t.append(x);
+      const inner = document.createElement('div'); inner.append(t); w.append(inner); this.append(w);
+      w.offsetHeight; w.classList.remove('is-off');
+      const start = () => { clearTimeout(w.t); w.t = window.setTimeout(() => this.drop(w), duration); };
+      start();
+      w.addEventListener('pointerenter', () => clearTimeout(w.t)); w.addEventListener('pointerleave', start);
+      w.addEventListener('focusin', () => clearTimeout(w.t)); w.addEventListener('focusout', start);
+      const live = [...this.querySelectorAll<HTMLElement>('.r-toast__wrap')].filter((n) => !n.dataset.gone);
+      if (live.length > 3) this.drop(live[0]);
+    }
+  }
+  if (!customElements.get('r-toaster')) customElements.define('r-toaster', RToaster);
+</script>
+<style is:global>
+  r-toaster{display:flex;flex-direction:column;justify-content:flex-end}
+  r-toaster.is-fixed{position:fixed;right:16px;bottom:16px;z-index:50;width:min(380px,calc(100vw - 32px))}
+  .r-toast__wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s var(--ease-glide),opacity .25s}
+  .r-toast__wrap>div{min-height:0}.r-toast__wrap.is-off{grid-template-rows:0fr;opacity:0}.r-toast__wrap.is-off>div{overflow:hidden}
+  .r-toast{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:6px 6px 6px 14px;min-height:58px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lift);transition:translate .45s var(--ease-pop),scale .45s var(--ease-pop)}
+  [data-mode=dark] .r-toast{background:var(--panel)}
+  [data-tone=contrast] .r-toast{border-color:transparent;background:var(--ink);color:var(--page)}
+  .r-toast__wrap.is-off .r-toast{translate:0 20px;scale:.95}
+  /* text-box trims the space above the capitals and below the baseline, so the text centres on the icon in every browser. */
+  .r-toast p{flex:1;margin:0;font:500 16px/1.3 var(--font-sans);text-box:trim-both cap alphabetic}
+  .r-toast button{min-height:44px;padding:0 12px;border:0;border-radius:var(--radius);background:none;color:inherit;font:500 16px var(--font-sans);cursor:pointer}
+  .r-toast button:hover{background:#8883}.r-toast .r-toast__x{width:44px;padding:0;display:grid;place-items:center}
+  [data-tone=contrast] .r-toast :focus-visible{outline-color:var(--page)}
+  .r-toast__dot{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-full);background:var(--primary);color:var(--on-color)}
+  .r-toast--error .r-toast__dot{background:var(--accent)}
+  .r-toast__dot svg{width:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .r-toast__dot path{stroke-dasharray:1;animation:r-draw .4s .12s var(--ease-glide) both}@keyframes r-draw{from{stroke-dashoffset:1}}
+  @media (prefers-reduced-motion:reduce){r-toaster *{transition:none!important;animation:none!important}}
+</style>

@@ -1,0 +1,83 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Code from '../../components/docs/Code.astro';
+import { mcpUrl } from '../../site/docs';
+
+const live = Boolean(mcpUrl);
+const endpoint = live ? mcpUrl : 'http://localhost:8787/mcp';
+const toc = [
+  { id: 'tools', label: 'Available tools' },
+  { id: 'local', label: 'Run locally' },
+  ...(live ? [{ id: 'hosted', label: 'Hosted server' }] : []),
+  { id: 'connect', label: 'Connect an assistant' },
+  { id: 'troubleshoot', label: 'Verify & troubleshoot' },
+];
+const localRun = `cd mcp
+npm install
+npm run dev`;
+const localTest = `# In a second terminal (adjust port if Wrangler prints another, e.g. 8788)
+MCP_URL=http://localhost:8787/mcp npm --prefix mcp test`;
+const claudeCode = `claude mcp add --transport http rombo-ui ${endpoint}`;
+const cursor = `{
+  "mcpServers": {
+    "rombo-ui": { "url": "${endpoint}" }
+  }
+}`;
+const vscode = `{
+  "servers": {
+    "rombo-ui": { "type": "http", "url": "${endpoint}" }
+  }
+}`;
+---
+<Docs title="MCP server" crumb="Getting started" lead="Let an AI assistant search Rombo UI components, read layout and theme guides, and download deduplicated source files." toc={toc}>
+  {!live && (
+    <div class="mcp-note r-box">
+      <strong>Local server ready now</strong>
+      <p>You can run the MCP Worker locally from the <code>mcp/</code> folder today. A public hosted URL will appear here once deployed.</p>
+    </div>
+  )}
+
+  <h2 id="tools">Available tools</h2>
+  <p>The Rombo UI MCP server is read-only, requires no account or API key, and exposes five tools:</p>
+  <ul class="dz-notes">
+    <li><code>search_components</code> finds components by name or intent (such as "mobile navigation", "quote request", or "SaaS landing page") and points to guides when relevant.</li>
+    <li><code>get_component_docs</code> reads a component's props, slots, events, examples, and example dependencies.</li>
+    <li><code>get_component_files</code> returns every file one component needs (with optional <code>include_setup: true</code> and <code>include_example_deps: true</code>).</li>
+    <li><code>get_components</code> fetches multiple components in one call, deduplicating shared files and returning structured paths, content, fonts, and setup steps.</li>
+    <li><code>get_guide</code> returns the reference guide for <code>layout</code>, <code>themes</code>, <code>icons</code>, or <code>setup</code> without parsing CSS source files.</li>
+  </ul>
+
+  <h2 id="local">Run locally</h2>
+  <p>Start the Cloudflare Worker locally from the <code>mcp/</code> directory. Wrangler usually listens on <code>http://localhost:8787/mcp</code>, or prints the next free port (such as <code>8788</code>) if 8787 is busy. Use the exact URL Wrangler prints.</p>
+  <Code code={localRun} />
+  <p>The first time an assistant installs Rombo UI into a project, pass <code>include_setup: true</code> to <code>get_components</code> or <code>get_component_files</code> so it receives <code>rombo.css</code>, the <code>tsconfig.json</code> alias, and the three Onest font download URLs.</p>
+
+  {live && (
+    <>
+      <h2 id="hosted">Hosted server</h2>
+      <p>Connect directly to the public endpoint with no local setup:</p>
+      <Code code={mcpUrl} />
+    </>
+  )}
+
+  <h2 id="connect">Connect an assistant</h2>
+  <p>Point your client at <code>{endpoint}</code> (replace with the port Wrangler printed if running locally).</p>
+  <h3>Claude Code</h3>
+  <Code code={claudeCode} />
+  <h3>Cursor</h3>
+  <p>Add this to <code>.cursor/mcp.json</code>:</p>
+  <Code code={cursor} />
+  <h3>VS Code</h3>
+  <p>Add this to <code>.vscode/mcp.json</code>:</p>
+  <Code code={vscode} />
+
+  <h2 id="troubleshoot">Verify &amp; troubleshoot</h2>
+  <p>Run the built-in test suite against your running server to verify both MCP protocol versions, all five tools, and all three font downloads:</p>
+  <Code code={localTest} />
+  <p>Opening <code>/mcp</code> directly in a browser returns a JSON-RPC <code>Method not allowed</code> message, which is normal (MCP uses HTTP <code>POST</code>). Open the root URL (<code>http://localhost:8787/</code>) to see a plain-text status page.</p>
+</Docs>
+
+<style>
+  .mcp-note{display:grid;gap:4px;margin-bottom:8px;padding:16px 18px;border-radius:var(--radius);background:var(--tint);color:var(--on-tint);border:0}
+  .mcp-note p{margin:0}
+</style>

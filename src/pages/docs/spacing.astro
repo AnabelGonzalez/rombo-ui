@@ -1,0 +1,137 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Code from '../../components/docs/Code.astro';
+
+const toc = [
+  { id: 'typography', label: 'Typography & headings' },
+  { id: 'utilities', label: 'Base & utility classes' },
+  { id: 'layout', label: 'Layout helpers' },
+  { id: 'scale', label: 'Spacing scale & helpers' },
+  { id: 'example', label: 'Example' },
+];
+
+const headings = [
+  ['h1', '44px', '1.1', 'Page hero heading inside .r-prose'],
+  ['h2', '32px', '1.18', 'Major section heading inside .r-prose'],
+  ['h3', '24px', '1.25', 'Subsection heading inside .r-prose'],
+  ['h4', '19px', '1.32', 'Card or sub-level heading inside .r-prose'],
+  ['h5', '16px', '1.4', 'Inline bold section label inside .r-prose'],
+  ['h6', '14px', '1.45', 'Uppercase muted eyebrow label inside .r-prose'],
+  ['p, li', '16px', '1.65', 'Body copy (Onest 400, max-width 68ch in .r-prose)'],
+  ['code, pre', '13.5px', '1.6', 'Monospace inline code and code blocks in .r-prose'],
+  ['blockquote', '17px', '1.55', 'Tinted callout quote block inside .r-prose'],
+];
+
+const utilities = [
+  ['.r-root', 'Add to <body> (usually as class="r-root r-m-0" for edge-to-edge layouts) for page background, base ink, Onest 16px font, box-sizing, and focus rings.'],
+  ['.r-prose', 'Wraps long-form content (headings h1–h6, paragraphs, lists, links, blockquotes, code, hr).'],
+  ['.r-surface', 'Card surface with 1px --border, --radius corners, and --surface background (alias: .r-box).'],
+  ['.r-eyebrow', 'Small uppercase muted label placed above a heading.'],
+  ['.r-lead', 'Larger intro paragraph with 58ch max width and muted ink.'],
+  ['.r-accent-text', 'Inline italic display accent for mixed typography inside headings (uses --font-display).'],
+  ['.r-muted', 'Applies secondary text color (--ink-muted).'],
+  ['.r-sr-only', 'Visually hidden text kept accessible for screen readers (alias: .r-sr).'],
+];
+
+const layoutHelpers = [
+  ['.r-container', 'Centers content at max-width var(--container) (default 1280px) with responsive side padding. Modifiers: .r-container--narrow (760px), .r-container--wide (1440px).'],
+  ['.r-section', 'Responsive vertical section padding. Modifiers: .r-section--sm, .r-section--lg, .r-section--panel, .r-section--tint, .r-section--surface.'],
+  ['.r-split', 'Responsive two-column layout (collapses at 768px). Modifiers: .r-split--wide-left, .r-split--wide-right.'],
+  ['.r-grid, .r-grid-2, .r-grid-3, .r-grid-4', 'Auto-fit or fixed-column responsive CSS grids (collapse cleanly on smaller screens).'],
+  ['.r-stack', 'Vertical CSS grid with default 16px gap (override with .r-gap-*).'],
+  ['.r-row', 'Horizontal wrapping flex row, vertically centered, with 12px gap.'],
+  ['.r-media', 'Rounded image or video frame with object-fit: cover. Aspect modifiers: .r-media--square, .r-media--4-3, .r-media--4-5, .r-media--16-9.'],
+  ['.r-align-center, .r-justify-between, .r-text-center', 'Common alignment helpers for flex, grid, and text.'],
+  ['.r-p-0, .r-m-0, .r-mx-auto', 'Reset padding or margin, or center horizontally.'],
+];
+
+const scale = [
+  ['--space-1', '4px', '.r-gap-1'],
+  ['--space-2', '8px', '.r-p-2, .r-px-2, .r-py-2, .r-mt-2, .r-mb-2, .r-gap-2'],
+  ['--space-3', '12px', '.r-p-3, .r-px-3, .r-py-3, .r-mt-3, .r-mb-3, .r-gap-3'],
+  ['--space-4', '16px', '.r-p-4, .r-px-4, .r-py-4, .r-mt-4, .r-mb-4, .r-gap-4'],
+  ['--space-6', '24px', '.r-p-6, .r-px-6, .r-py-6, .r-mt-6, .r-mb-6, .r-gap-6'],
+  ['--space-8', '32px', '.r-p-8, .r-px-8, .r-py-8, .r-mt-8, .r-mb-8, .r-gap-8'],
+  ['--space-12', '48px', '.r-mt-12, .r-mb-12'],
+  ['--space-16', '64px', 'Use via var(--space-16)'],
+];
+
+const proseExample = `<article class="r-prose">
+  <h1>Article heading</h1>
+  <p>Body text uses Onest at 16px with a comfortable 68ch line measure.</p>
+  <h2>Section heading</h2>
+  <blockquote>Blockquotes inherit the active theme's tint automatically.</blockquote>
+</article>`;
+
+const layoutExample = `<section class="r-section r-section--panel">
+  <div class="r-container r-split r-split--wide-left">
+    <div class="r-stack r-gap-4">
+      <p class="r-eyebrow">Studio</p>
+      <h2 class="r-m-0">Make space for <span class="r-accent-text">what matters</span>.</h2>
+      <p class="r-lead">Compose full landing pages with plain CSS helpers and zero custom boilerplate.</p>
+      <div class="r-row r-mt-2">
+        <Button variant="primary">Get started</Button>
+        <Button variant="ghost">Read docs</Button>
+      </div>
+    </div>
+    <div class="r-media r-media--4-3">
+      <img src="/studio.jpg" alt="Studio workspace" />
+    </div>
+  </div>
+</section>`;
+---
+<Docs title="Classes & typography" crumb="Getting started" lead="Every typography rule, heading scale, layout helper, and spacing class included in rombo.css." toc={toc}>
+  <h2 id="typography">Typography & headings</h2>
+  <p>Wrap long-form articles, docs, or markdown output in <code>.r-prose</code> to style <code>h1</code> through <code>h6</code>, paragraphs, lists, links, blockquotes, inline <code>code</code>, <code>pre</code> blocks, and horizontal rules automatically.</p>
+  <div class="dz-demo r-box">
+    <div class="dz-stage is-full">
+      <div class="r-prose r-surface r-p-6">
+        <h1>Heading 1</h1>
+        <h2>Heading 2</h2>
+        <h3>Heading 3</h3>
+        <h4>Heading 4</h4>
+        <h5>Heading 5</h5>
+        <h6>Heading 6</h6>
+        <p>Body paragraph with <a href="#typography">an inline link</a> and <code>inline code</code>. <span class="r-muted">Secondary muted text.</span></p>
+        <blockquote>Soft tinted blockquote that adapts to every Rombo theme.</blockquote>
+      </div>
+    </div>
+    <Code code={proseExample} flush />
+  </div>
+  <div class="dz-table r-box r-mt-4">
+    <table>
+      <thead><tr><th>Element</th><th>Size</th><th>Line height</th><th>Notes</th></tr></thead>
+      <tbody>{headings.map(([el, sz, lh, note]) => <tr><td><code>{el}</code></td><td><code>{sz}</code></td><td><code>{lh}</code></td><td>{note}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="utilities">Base & utility classes</h2>
+  <p>Core structural classes provided by <code>rombo.css</code>.</p>
+  <div class="dz-table r-box">
+    <table>
+      <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+      <tbody>{utilities.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="layout">Layout helpers</h2>
+  <p>Use these classes to compose blocks and sections without writing custom CSS boilerplate.</p>
+  <div class="dz-table r-box">
+    <table>
+      <thead><tr><th>Class</th><th>What it does</th></tr></thead>
+      <tbody>{layoutHelpers.map(([c, d]) => <tr><td><code>{c}</code></td><td>{d}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="scale">Spacing scale & helpers</h2>
+  <p>All components and spacing helpers (<code>.r-p-*</code>, <code>.r-px-*</code>, <code>.r-py-*</code>, <code>.r-mt-*</code>, <code>.r-mb-*</code>, <code>.r-gap-*</code>) share the same 4px-based scale.</p>
+  <div class="dz-table r-box">
+    <table>
+      <thead><tr><th>Token</th><th>Value</th><th>Helper classes</th></tr></thead>
+      <tbody>{scale.map(([t, v, c]) => <tr><td><code>{t}</code></td><td><code>{v}</code></td><td><code class="dz-type">{c}</code></td></tr>)}</tbody>
+    </table>
+  </div>
+
+  <h2 id="example">Layout example</h2>
+  <Code code={layoutExample} />
+</Docs>

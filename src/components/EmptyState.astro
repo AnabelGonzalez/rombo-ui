@@ -1,0 +1,29 @@
+---
+/**
+ * EmptyState: centered placeholder for empty lists, tables, or search results.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  title: string;
+  description?: string;
+  icon?: IconName;
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, description, icon = 'folder', class: cls, ...rest } = Astro.props;
+---
+<div class:list={['r-empty r-box', cls]} {...rest}>
+  <span class="r-empty__ic"><Icon name={icon} /></span>
+  <h3>{title}</h3>
+  {description && <p>{description}</p>}
+  {Astro.slots.has('action') && <div class="r-empty__act"><slot name="action" /></div>}
+</div>
+<style is:global>
+  .r-empty { display: grid; justify-items: center; gap: 10px; width: 100%; padding: clamp(28px, 5vw, 48px) 24px; text-align: center; border: 1px dashed var(--border-strong); }
+  .r-empty__ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-full); background: var(--tint); color: var(--on-tint); margin-bottom: 4px; }
+  .r-empty h3 { margin: 0; font: 600 18px/1.3 var(--font-sans); }
+  .r-empty p { margin: 0; max-width: 40ch; font-size: 15px; color: var(--ink-muted); }
+  .r-empty__act { margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+</style>

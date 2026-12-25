@@ -1,0 +1,31 @@
+---
+/**
+ * Icon: one line icon from the Rombo set, drawn on a 24px grid with a 2px stroke.
+ * Names describe the role, such as "add", "delete" or "theme-dark". See src/lib/icons.ts.
+ *
+ * Optional `motion` animates the icon when the button or link around it is hovered or focused
+ * (or the icon itself, when it stands alone). `loop` keeps it going, such as a spinning refresh.
+ * Reduced motion turns all animations off.
+ */
+import type { IconName } from '../lib/icons';
+export type IconMotion = 'nudge' | 'spin' | 'pop' | 'wiggle';
+interface Props { name: IconName; size?: 'sm' | 'md'; label?: string; motion?: IconMotion; loop?: boolean; class?: string; [key: string]: unknown }
+const { name, size = 'md', label, motion, loop, class: cls, ...rest } = Astro.props;
+
+// Nudge moves the icon the way it points.
+const ways: Record<string, [number, number]> = {
+  back: [-3, 0], previous: [-3, 0], return: [-3, 0],
+  download: [0, 3], expand: [0, 3], 'trend-down': [2, 2],
+  upload: [0, -3], collapse: [0, -3], share: [0, -3],
+  external: [2, -2], 'trend-up': [2, -2],
+};
+const [nx, ny] = ways[name] ?? [3, 0];
+---
+<span
+  class:list={['r-icon', `r-i-${name}`, size === 'sm' && 'r-icon--sm', motion && `r-move r-move--${motion}`, motion && loop && 'r-move--loop', cls]}
+  style={motion === 'nudge' ? `--nx:${nx}px;--ny:${ny}px` : undefined}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  {...rest}
+></span>

@@ -1,0 +1,75 @@
+---
+/**
+ * Drawer: slide-over panel built on the native <dialog> element.
+ * Put the opening button in the "trigger" slot and optional footer buttons in the "actions" slot.
+ */
+interface Props {
+  title: string;
+  side?: 'right' | 'left';
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, side = 'right', class: cls, ...rest } = Astro.props;
+const id = 'drw-' + Math.random().toString(36).slice(2, 8);
+---
+<r-drawer class={cls} {...rest}>
+  <span class="r-drw__trigger"><slot name="trigger" /></span>
+  <dialog class:list={['r-drw', `r-drw--${side}`]} aria-labelledby={id}>
+    <div class="r-drw__head">
+      <h2 id={id}>{title}</h2>
+      <button type="button" class="r-btn r-btn--ghost r-btn--icon" data-close aria-label="Close">
+        <span class="r-icon r-i-close" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="r-drw__body"><slot /></div>
+    {Astro.slots.has('actions') && <div class="r-drw__actions"><slot name="actions" /></div>}
+  </dialog>
+</r-drawer>
+<script>
+  import { prefersReducedMotion } from '../lib/motion';
+  class RDrawer extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const trigger = this.querySelector<HTMLElement>('.r-drw__trigger > *')!;
+      const dlg = this.querySelector<HTMLDialogElement>('dialog')!;
+      const open = () => {
+        dlg.showModal();
+        requestAnimationFrame(() => dlg.classList.add('is-open'));
+      };
+      const close = (value = '') => {
+        if (!dlg.open || dlg.dataset.closing) return;
+        dlg.dataset.closing = '1';
+        dlg.classList.remove('is-open');
+        const done = () => {
+          delete dlg.dataset.closing;
+          if (dlg.open) dlg.close();
+          trigger.focus();
+          this.dispatchEvent(new CustomEvent('close', { detail: value, bubbles: true }));
+        };
+        prefersReducedMotion() ? done() : setTimeout(done, 260);
+      };
+      trigger.addEventListener('click', open);
+      dlg.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-close]');
+        if (btn) close(btn.dataset.close || '');
+        else if (e.target === dlg) close('cancel');
+      });
+      dlg.addEventListener('cancel', (e) => { e.preventDefault(); close('cancel'); });
+    }
+  }
+  if (!customElements.get('r-drawer')) customElements.define('r-drawer', RDrawer);
+</script>
+<style is:global>
+  r-drawer { display: contents; }
+  .r-drw { position: fixed; inset: 0 0 0 auto; width: min(420px, 92vw); height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--border); background: var(--surface); color: var(--ink); display: grid; grid-template-rows: auto 1fr auto; transform: translateX(100%); transition: transform .28s var(--ease-glide); }
+  .r-drw--left { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--border); transform: translateX(-100%); }
+  .r-drw:not([open]) { display: none; }
+  .r-drw.is-open { transform: translateX(0); }
+  .r-drw::backdrop { background: rgb(17 18 23 / .4); opacity: 0; transition: opacity .24s; }
+  .r-drw.is-open::backdrop { opacity: 1; }
+  .r-drw__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 16px 22px; border-bottom: 1px solid var(--border); }
+  .r-drw__head h2 { margin: 0; font: 600 19px/1.25 var(--font-sans); }
+  .r-drw__body { padding: 20px 22px; overflow: auto; }
+  .r-drw__actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); }
+  @media (prefers-reduced-motion: reduce) { .r-drw, .r-drw::backdrop { transition: none !important; } }
+</style>

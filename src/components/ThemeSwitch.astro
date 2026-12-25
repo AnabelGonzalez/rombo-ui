@@ -1,0 +1,73 @@
+---
+/**
+ * ThemeSwitch: pick a color theme and light or dark mode with a radial View Transition.
+ * Sets data-theme and data-mode on <html> and saves the preference in localStorage.
+ */
+import Segmented from './Segmented.astro';
+interface Props { themes?: string[]; class?: string; [key: string]: unknown }
+const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], class: cls, ...rest } = Astro.props;
+---
+<r-theme-switch class:list={['r-themes', cls]} {...rest}>
+  <div class="r-themes__grid">
+    {themes.map((t) => (
+      <button type="button" class="r-themes__pick r-box" data-pick={t} aria-pressed="false">
+        <span class="r-themes__sw" data-theme={t}><i></i><i></i><i></i></span>
+        <span class="r-themes__name">{t[0].toUpperCase() + t.slice(1)}</span>
+      </button>
+    ))}
+  </div>
+  <Segmented options={['Light', 'Dark']} label="Light or dark" />
+</r-theme-switch>
+<script>
+  import { prefersReducedMotion } from '../lib/motion';
+  const root = document.documentElement;
+  const KEY = 'rombo-theme';
+  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) { root.dataset.theme = s.theme; root.dataset.mode = s.mode; } } catch {}
+  class RThemeSwitch extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const picks = [...this.querySelectorAll<HTMLElement>('[data-pick]')];
+      const seg = this.querySelector('r-segmented')!;
+      const theme = () => root.dataset.theme || 'dusk';
+      const mode = () => root.dataset.mode || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const sync = () => {
+        picks.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pick === theme())));
+        const want = mode() === 'dark' ? 1 : 0;
+        const b = seg.querySelectorAll('button')[want] as HTMLButtonElement | undefined;
+        if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      };
+      const applyTheme = (t: string, m: string) => {
+        root.dataset.theme = t; root.dataset.mode = m;
+        try { localStorage.setItem(KEY, JSON.stringify({ theme: t, mode: m })); } catch {}
+        picks.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pick === t)));
+      };
+      const transitionTheme = (x: number, y: number, t: string, m: string) => {
+        if (t === theme() && m === mode()) return;
+        const d = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+        if (!d.startViewTransition || prefersReducedMotion()) return applyTheme(t, m);
+        root.classList.add('r-wipe');
+        const v = d.startViewTransition(() => applyTheme(t, m));
+        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        v.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+        v.finished.finally(() => root.classList.remove('r-wipe'));
+      };
+      const at = (e: MouseEvent) => { const b = (e.currentTarget as HTMLElement).getBoundingClientRect(); return [e.clientX || b.left + b.width / 2, e.clientY || b.top + b.height / 2]; };
+      picks.forEach((p) => p.addEventListener('click', (e) => { const [x, y] = at(e); transitionTheme(x, y, p.dataset.pick!, mode()); }));
+      let last: [number, number] = [innerWidth / 2, innerHeight / 2];
+      seg.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; });
+      seg.addEventListener('change', (e) => transitionTheme(last[0], last[1], theme(), (e as CustomEvent).detail ? 'dark' : 'light'));
+      sync();
+    }
+  }
+  if (!customElements.get('r-theme-switch')) customElements.define('r-theme-switch', RThemeSwitch);
+</script>
+<style is:global>
+  r-theme-switch{display:grid;gap:24px;width:100%}
+  .r-themes__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+  .r-themes__pick{padding:0;overflow:clip;background:none;color:var(--ink);text-align:left;cursor:pointer;box-shadow:var(--shadow-soft);transition:border-color .3s}
+  .r-themes__pick[aria-pressed=true]{border-color:var(--border-strong)}
+  .r-themes__sw{display:grid;grid-template-columns:3fr 1fr 1fr;height:76px}
+  .r-themes__sw i:first-child{background:var(--primary)}.r-themes__sw i:nth-child(2){background:color-mix(in oklab,var(--primary) 68%,#fff)}.r-themes__sw i:last-child{background:var(--accent)}
+  .r-themes__name{display:block;padding:10px 12px;background:var(--surface);font:500 16px var(--font-sans)}
+  html.r-wipe::view-transition-old(root),html.r-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>

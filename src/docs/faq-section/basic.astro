@@ -1,0 +1,17 @@
+---
+import FaqSection from 'rombo/components/FaqSection.astro';
+import Button from 'rombo/components/Button.astro';
+
+const items = [
+  { q: 'Does Rombo UI need Tailwind?', a: 'No. Everything uses plain CSS custom properties.' },
+  { q: 'Can I edit the components?', a: 'Yes. You copy the Astro files into your project and own them.' },
+  { q: 'Does it work with dark mode?', a: 'Yes. Set data-mode="dark" on the html element.' },
+];
+---
+<FaqSection
+  title="Common questions"
+  subtitle="Everything you need to know before adding Rombo UI to your site."
+  items={items}
+>
+  <Button slot="action" variant="soft" icon="mail">Contact support</Button>
+</FaqSection>

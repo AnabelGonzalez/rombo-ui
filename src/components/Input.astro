@@ -1,0 +1,145 @@
+---
+/**
+ * Input: accessible text input or textarea with optional label, leading icon,
+ * inline action button slot, hint, and custom inline HTML5 validation.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  label?: string;
+  name?: string;
+  type?: 'text' | 'email' | 'password' | 'search' | 'url' | 'number' | 'tel' | 'textarea';
+  value?: string | number;
+  placeholder?: string;
+  icon?: IconName;
+  hint?: string;
+  error?: string;
+  /** Replaces native browser validation tooltips with styled inline Rombo errors. */
+  validate?: boolean;
+  /** Custom error message shown when native HTML5 validation fails (used with `validate`). */
+  errorMessage?: string;
+  required?: boolean;
+  disabled?: boolean;
+  rows?: number;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  label,
+  name,
+  type = 'text',
+  value,
+  placeholder,
+  icon,
+  hint,
+  error,
+  validate = false,
+  errorMessage,
+  required,
+  disabled,
+  rows = 4,
+  id = 'in-' + Math.random().toString(36).slice(2, 8),
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasAction = Astro.slots.has('action');
+const isGroup = type !== 'textarea' && (Boolean(icon) || hasAction);
+const errId = `${id}-err`;
+const hintId = `${id}-hint`;
+const describedBy = [error || validate ? errId : '', hint ? hintId : ''].filter(Boolean).join(' ') || undefined;
+---
+<r-input class:list={['r-field', cls]} data-validate={validate ? '' : undefined} data-msg={errorMessage}>
+  {label && <label class="r-label" for={id}>{label}</label>}
+  {type === 'textarea' ? (
+    <textarea
+      class="r-input"
+      id={id}
+      name={name}
+      rows={rows}
+      placeholder={placeholder}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      {...rest}
+    >{value ?? ''}</textarea>
+  ) : isGroup ? (
+    <div class="r-input-group">
+      {icon && <span class="r-input-group__ic"><Icon name={icon} size="sm" /></span>}
+      <input
+        class="r-input"
+        id={id}
+        name={name}
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        {...rest}
+      />
+      {hasAction && <span class="r-input-group__act"><slot name="action" /></span>}
+    </div>
+  ) : (
+    <input
+      class="r-input"
+      id={id}
+      name={name}
+      type={type}
+      value={value}
+      placeholder={placeholder}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      {...rest}
+    />
+  )}
+  {(error || validate) && (
+    <span class="r-error" id={errId} role="alert" hidden={!error}>{error ?? ''}</span>
+  )}
+  {hint && <span class="r-hint" id={hintId}>{hint}</span>}
+</r-input>
+<script>
+  class RInput extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready || !this.hasAttribute('data-validate')) return;
+      this.dataset.ready = '1';
+      const field = this.querySelector<HTMLInputElement | HTMLTextAreaElement>('.r-input');
+      const err = this.querySelector<HTMLElement>('.r-error');
+      if (!field || !err) return;
+
+      const showError = (msg: string) => {
+        field.setAttribute('aria-invalid', 'true');
+        err.textContent = msg;
+        err.hidden = false;
+      };
+      const clearError = () => {
+        field.removeAttribute('aria-invalid');
+        err.textContent = '';
+        err.hidden = true;
+      };
+
+      field.addEventListener('invalid', (e) => {
+        e.preventDefault();
+        showError(this.dataset.msg || field.validationMessage || 'Please check this field.');
+        const form = field.form;
+        if (!form || form.querySelector('[aria-invalid=true]') === field) field.focus();
+      });
+
+      field.addEventListener('input', () => {
+        if (field.getAttribute('aria-invalid') === 'true' && field.checkValidity()) clearError();
+      });
+
+      field.form?.addEventListener('reset', clearError);
+    }
+  }
+  if (!customElements.get('r-input')) customElements.define('r-input', RInput);
+</script>
+<style is:global>
+  r-input.r-field { display: grid; gap: 6px; min-width: 0; }
+  r-input .r-error[hidden] { display: none; }
+</style>

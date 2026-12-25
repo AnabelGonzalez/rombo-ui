@@ -1,0 +1,18 @@
+---
+import Hero from 'rombo/components/Hero.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<Hero
+  layout="full"
+  tone="primary"
+  subtitle="Build Astro websites with 42 ready-to-use components, smooth animations, and customisable themes. No React or Tailwind required."
+>
+  <span slot="eyebrow">MIT Open Source · MCP Ready</span>
+  <Fragment slot="title">Astro UI components in plain CSS</Fragment>
+  <Button slot="actions" variant="primary" href="/docs/install/">Get started</Button>
+  <Button slot="actions" variant="outline" href="/docs/">Explore docs</Button>
+  <div slot="media" class="demo-hero-media r-box r-p-6 r-stack r-gap-3">
+    <p class="r-eyebrow">Preview</p>
+    <p class="r-m-0">Drop an image, video, or interactive Astro component into the <code>media</code> slot.</p>
+  </div>
+</Hero>

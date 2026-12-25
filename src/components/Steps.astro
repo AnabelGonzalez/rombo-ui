@@ -1,0 +1,49 @@
+---
+/**
+ * Steps: numbered progress indicator for onboarding, checkout, or multi-step flows.
+ */
+import Icon from './Icon.astro';
+
+interface StepItem { label: string; description?: string }
+interface Props {
+  items: (string | StepItem)[];
+  current?: number;
+  direction?: 'horizontal' | 'vertical';
+  class?: string;
+  [key: string]: unknown;
+}
+const { items, current = 0, direction = 'horizontal', class: cls, ...rest } = Astro.props;
+const list: StepItem[] = items.map((s) => (typeof s === 'string' ? { label: s } : s));
+---
+<ol class:list={['r-steps', direction === 'vertical' && 'is-vert', cls]} {...rest}>
+  {list.map((step, i) => {
+    const state = i < current ? 'done' : i === current ? 'current' : 'todo';
+    return (
+      <li class:list={['r-step', `is-${state}`]} aria-current={state === 'current' ? 'step' : undefined}>
+        <span class="r-step__dot" aria-hidden="true">
+          {state === 'done' ? <Icon name="done" size="sm" /> : i + 1}
+        </span>
+        <span class="r-step__copy">
+          <strong>{step.label}</strong>
+          {step.description && <small>{step.description}</small>}
+        </span>
+      </li>
+    );
+  })}
+</ol>
+<style is:global>
+  .r-steps { display: flex; align-items: flex-start; gap: 0; width: 100%; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+  .r-step { position: relative; flex: 1; display: grid; justify-items: center; gap: 8px; text-align: center; }
+  .r-step:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: var(--border); }
+  .r-step.is-done:not(:last-child)::after { background: var(--primary); }
+  .r-step__dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-full); border: 1.5px solid var(--border); background: var(--surface); color: var(--ink-muted); font: 600 13.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+  .r-step.is-current .r-step__dot { border-color: var(--ink); background: var(--tint); color: var(--on-tint); }
+  .r-step.is-done .r-step__dot { border-color: var(--primary); background: var(--primary); color: var(--on-color); }
+  .r-step__copy { display: grid; gap: 2px; }
+  .r-step__copy strong { font: 500 14.5px/1.25 var(--font-sans); color: var(--ink-muted); }
+  .r-step.is-current .r-step__copy strong, .r-step.is-done .r-step__copy strong { color: var(--ink); font-weight: 600; }
+  .r-step__copy small { font-size: 13px; color: var(--ink-muted); }
+  .r-steps.is-vert { flex-direction: column; gap: 18px; }
+  .r-steps.is-vert .r-step { flex: none; grid-template-columns: 32px minmax(0, 1fr); justify-items: start; align-items: start; gap: 12px; text-align: left; }
+  .r-steps.is-vert .r-step:not(:last-child)::after { top: 36px; bottom: -14px; left: 15px; right: auto; width: 2px; height: auto; }
+</style>

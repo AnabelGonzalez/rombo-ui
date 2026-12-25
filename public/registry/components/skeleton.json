@@ -1,0 +1,53 @@
+{
+  "name": "Skeleton",
+  "slug": "skeleton",
+  "group": "Feedback",
+  "summary": "Animated shimmer placeholder for loading text, cards, and avatars.",
+  "import": "import Skeleton from 'rombo/components/Skeleton.astro';",
+  "props": [
+    {
+      "name": "variant",
+      "type": "'text' | 'rect' | 'circle'",
+      "description": "Placeholder shape.",
+      "default": "'text'"
+    },
+    {
+      "name": "lines",
+      "type": "number",
+      "description": "Number of stacked text lines when variant is text.",
+      "default": "1"
+    },
+    {
+      "name": "width",
+      "type": "string",
+      "description": "Optional CSS width."
+    },
+    {
+      "name": "height",
+      "type": "string",
+      "description": "Optional CSS height."
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "examples": [
+    {
+      "title": "Shapes",
+      "text": "Circle, multi-line text, and rectangle placeholders.",
+      "code": "---\nimport Skeleton from 'rombo/components/Skeleton.astro';\n---\n<Skeleton variant=\"circle\" />\n<Skeleton variant=\"text\" lines={3} />\n<Skeleton variant=\"rect\" height=\"96px\" />",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "Marked aria-hidden=\"true\" so screen readers skip decorative placeholders.",
+    "With reduced motion enabled, the shimmer animation stops."
+  ],
+  "docs": "# Skeleton\n\nAnimated shimmer placeholder for loading text, cards, and avatars.\n\n## Usage\n\n```astro\nimport Skeleton from 'rombo/components/Skeleton.astro';\n```\n\n## Shapes\n\nCircle, multi-line text, and rectangle placeholders.\n\n```astro\n---\nimport Skeleton from 'rombo/components/Skeleton.astro';\n---\n<Skeleton variant=\"circle\" />\n<Skeleton variant=\"text\" lines={3} />\n<Skeleton variant=\"rect\" height=\"96px\" />\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| variant | `'text' \\| 'rect' \\| 'circle'` | `'text'` | Placeholder shape. |\n| lines | `number` | `1` | Number of stacked text lines when variant is text. |\n| width | `string` |  | Optional CSS width. |\n| height | `string` |  | Optional CSS height. |\n\n## Accessibility and motion\n\n- Marked aria-hidden=\"true\" so screen readers skip decorative placeholders.\n- With reduced motion enabled, the shimmer animation stops.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Skeleton.astro",
+      "content": "---\n/**\n * Skeleton: animated loading placeholder for text lines, cards, or circular avatars.\n */\ninterface Props {\n  variant?: 'text' | 'rect' | 'circle';\n  width?: string;\n  height?: string;\n  lines?: number;\n  class?: string;\n  [key: string]: unknown;\n}\nconst { variant = 'text', width, height, lines = 1, class: cls, ...rest } = Astro.props;\nconst style = [width && `width:${width}`, height && `height:${height}`].filter(Boolean).join(';');\n---\n{variant === 'text' && lines > 1 ? (\n  <div class:list={['r-skel-stack', cls]} aria-hidden=\"true\" {...rest}>\n    {Array.from({ length: lines }, (_, i) => (\n      <span class=\"r-skel r-skel--text\" style={i === lines - 1 ? 'width:72%' : undefined}></span>\n    ))}\n  </div>\n) : (\n  <span class:list={['r-skel', `r-skel--${variant}`, cls]} style={style || undefined} aria-hidden=\"true\" {...rest}></span>\n)}\n<style is:global>\n  .r-skel-stack { display: grid; gap: 8px; width: 100%; }\n  .r-skel { display: block; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--panel) 25%, color-mix(in oklab, var(--tint) 55%, var(--panel)) 50%, var(--panel) 75%); background-size: 200% 100%; animation: r-shimmer 1.5s ease-in-out infinite; }\n  .r-skel--text { height: 14px; width: 100%; }\n  .r-skel--rect { height: 120px; width: 100%; border-radius: var(--radius); }\n  .r-skel--circle { width: 44px; height: 44px; border-radius: var(--radius-full); }\n  @keyframes r-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }\n  @media (prefers-reduced-motion: reduce) { .r-skel { animation: none !important; background: var(--panel); } }\n</style>\n"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+---
+/**
+ * Switch: styled toggle switch built on a native checkbox with role="switch".
+ */
+interface Props {
+  label: string;
+  name?: string;
+  checked?: boolean;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { label, name, checked, disabled, id, class: cls, ...rest } = Astro.props;
+---
+<label class:list={['r-choice', cls]}>
+  <input class="r-toggle" type="checkbox" role="switch" id={id} name={name} checked={checked} disabled={disabled} {...rest} />
+  <span>{label}</span>
+</label>

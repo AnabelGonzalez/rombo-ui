@@ -1,0 +1,36 @@
+---
+/**
+ * Pagination: accessible page navigation with previous, numbered pages, and next links.
+ */
+interface Props {
+  current: number;
+  total: number;
+  baseUrl?: string;
+  label?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const { current, total, baseUrl = '?page=', label = 'Pagination', class: cls, ...rest } = Astro.props;
+const pages = Array.from({ length: total }, (_, i) => i + 1);
+const href = (n: number) => `${baseUrl}${n}`;
+---
+<nav class:list={['r-pages', cls]} aria-label={label} {...rest}>
+  {current > 1
+    ? <a class="r-btn r-btn--sm r-btn--ghost" href={href(current - 1)} aria-label="Previous page"><span class="r-icon r-icon--sm r-i-previous" aria-hidden="true"></span>Prev</a>
+    : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true"><span class="r-icon r-icon--sm r-i-previous" aria-hidden="true"></span>Prev</span>}
+  <ol>
+    {pages.map((p) => (
+      <li>
+        <a class:list={['r-btn r-btn--sm r-pages__num', p === current ? 'r-btn--primary' : 'r-btn--ghost']} href={href(p)} aria-current={p === current ? 'page' : undefined}>{p}</a>
+      </li>
+    ))}
+  </ol>
+  {current < total
+    ? <a class="r-btn r-btn--sm r-btn--ghost" href={href(current + 1)} aria-label="Next page">Next<span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></a>
+    : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true">Next<span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></span>}
+</nav>
+<style is:global>
+  .r-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .r-pages ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .r-pages__num { min-width: 36px; padding: 0 10px; font-variant-numeric: tabular-nums; }
+</style>

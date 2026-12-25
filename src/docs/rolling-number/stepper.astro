@@ -1,0 +1,36 @@
+---
+import RollingNumber from 'rombo/components/RollingNumber.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<div class="till r-box">
+  <div><strong>Pottery class</strong><p>$19 a person</p></div>
+  <div class="step">
+    <Button variant="soft" icon="remove" iconOnly id="less" aria-label="One fewer person" />
+    <RollingNumber value={3} id="qty" />
+    <Button variant="primary" icon="add" iconOnly id="more" aria-label="One more person" />
+  </div>
+  <RollingNumber value={57} prefix="$" id="sum" class="sum" />
+</div>
+
+<script>
+  let count = 3;
+  const less = document.getElementById('less') as HTMLButtonElement;
+  const more = document.getElementById('more') as HTMLButtonElement;
+  const set = (n: number) => {
+    count = Math.max(1, Math.min(12, n));
+    document.getElementById('qty')!.setAttribute('value', String(count));
+    document.getElementById('sum')!.setAttribute('value', String(count * 19));
+    less.disabled = count <= 1;
+    more.disabled = count >= 12;
+  };
+  less.addEventListener('click', () => set(count - 1));
+  more.addEventListener('click', () => set(count + 1));
+</script>
+
+<style>
+  .till{display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center;width:100%;max-width:420px;padding:20px;border:0}
+  .till p{margin:0;color:var(--ink-muted)}
+  .step{display:flex;align-items:center;gap:6px}
+  .step :global(r-rolling-number){min-width:40px;justify-content:center;font:500 20px var(--font-sans)}
+  .till :global(.sum){grid-row:1/3;grid-column:2;font:600 48px var(--font-sans)}
+</style>

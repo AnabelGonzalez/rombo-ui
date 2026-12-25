@@ -1,0 +1,59 @@
+{
+  "name": "Toast",
+  "slug": "toast",
+  "group": "Feedback",
+  "summary": "Messages rise into place and make room for each other. They leave after five seconds.",
+  "import": "import Toaster from 'rombo/components/Toaster.astro';",
+  "props": [
+    {
+      "name": "tone",
+      "type": "'match' | 'contrast'",
+      "description": "Match gives toasts in the page colours. Contrast gives dark toasts on a light page.",
+      "default": "'match'"
+    },
+    {
+      "name": "position",
+      "type": "'fixed' | 'inline'",
+      "description": "Fixed sits in the corner of the screen. Inline stays inside its parent.",
+      "default": "'fixed'"
+    }
+  ],
+  "slots": [],
+  "events": [
+    {
+      "name": "toast(message, options)",
+      "detail": "{ kind?, action?, duration? }",
+      "description": "Function from rombo/lib/toast. kind is success, info or error. action adds one button."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Show a toast",
+      "text": "Place one Toaster on the page, then call toast() from any script.",
+      "code": "---\nimport Toaster from 'rombo/components/Toaster.astro';\n---\n<Toaster />\n\n<script>\n  import { toast } from 'rombo/lib/toast';\n\n  toast('Draft saved', { kind: 'success' });\n  toast('Upload failed', {\n    kind: 'error',\n    action: { label: 'Retry', onClick: () => toast('Upload finished') },\n  });\n</script>",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "The toaster is a polite live region, so messages are read without interrupting.",
+    "A toast waits while the pointer or focus is on it.",
+    "Each toast has a close button.",
+    "With reduced motion enabled, toasts appear and dismiss without animation."
+  ],
+  "docs": "# Toast\n\nMessages rise into place and make room for each other. They leave after five seconds.\n\n## Usage\n\n```astro\nimport Toaster from 'rombo/components/Toaster.astro';\n```\n\n## Show a toast\n\nPlace one Toaster on the page, then call toast() from any script.\n\n```astro\n---\nimport Toaster from 'rombo/components/Toaster.astro';\n---\n<Toaster />\n\n<script>\n  import { toast } from 'rombo/lib/toast';\n\n  toast('Draft saved', { kind: 'success' });\n  toast('Upload failed', {\n    kind: 'error',\n    action: { label: 'Retry', onClick: () => toast('Upload finished') },\n  });\n</script>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| tone | `'match' \\| 'contrast'` | `'match'` | Match gives toasts in the page colours. Contrast gives dark toasts on a light page. |\n| position | `'fixed' \\| 'inline'` | `'fixed'` | Fixed sits in the corner of the screen. Inline stays inside its parent. |\n\n## Events\n\n- toast(message, options) (detail: { kind?, action?, duration? }): Function from rombo/lib/toast. kind is success, info or error. action adds one button.\n\n## Accessibility and motion\n\n- The toaster is a polite live region, so messages are read without interrupting.\n- A toast waits while the pointer or focus is on it.\n- Each toast has a close button.\n- With reduced motion enabled, toasts appear and dismiss without animation.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Toaster.astro",
+      "content": "---\n/**\n * Toaster: container for toast notifications. Call toast() from rombo/lib/toast to display one.\n * Toasts stack smoothly and dismiss after five seconds.\n * tone=\"contrast\" renders dark toasts on light pages and light toasts on dark pages.\n */\ninterface Props { tone?: 'match' | 'contrast'; position?: 'inline' | 'fixed'; class?: string; [key: string]: unknown }\nconst { tone = 'match', position = 'fixed', class: cls, ...rest } = Astro.props;\n---\n<r-toaster class:list={['r-toaster', position === 'fixed' && 'is-fixed', cls]} data-tone={tone} role=\"status\" aria-live=\"polite\" {...rest}></r-toaster>\n<script>\n  import { prefersReducedMotion } from '../lib/motion';\n  const ICON: Record<string, string> = { success: 'M3 9l4 4 7-9', info: 'M8.5 7.5v5M8.5 4.5v.1', error: 'M8.5 3v6M8.5 13.5v.1' };\n  class RToaster extends HTMLElement {\n    private onToast?: (e: Event) => void;\n    connectedCallback() {\n      if (this.dataset.ready) return; this.dataset.ready = '1';\n      this.onToast = (e: Event) => this.add((e as CustomEvent).detail);\n      window.addEventListener('rombo:toast', this.onToast);\n    }\n    disconnectedCallback() {\n      if (this.onToast) window.removeEventListener('rombo:toast', this.onToast);\n    }\n    drop(w: HTMLElement & { t?: number }) {\n      if (w.dataset.gone) return; w.dataset.gone = '1'; clearTimeout(w.t);\n      w.classList.add('is-off'); setTimeout(() => w.remove(), prefersReducedMotion() ? 0 : 380);\n    }\n    add({ message, kind = 'success', action, duration = 5000 }: { message: string; kind?: string; action?: { label: string; onClick: () => void }; duration?: number }) {\n      const w = document.createElement('div') as HTMLElement & { t?: number };\n      w.className = 'r-toast__wrap is-off';\n      const t = document.createElement('div');\n      t.className = 'r-toast r-toast--' + kind;\n      t.innerHTML = `<span class=\"r-toast__dot\"><svg viewBox=\"0 0 17 17\" aria-hidden=\"true\"><path pathLength=\"1\" d=\"${ICON[kind] ?? ICON.info}\"/></svg></span><p></p>`;\n      t.querySelector('p')!.textContent = message;\n      if (action) {\n        const a = document.createElement('button'); a.type = 'button'; a.textContent = action.label;\n        a.addEventListener('click', () => { this.drop(w); action.onClick(); }); t.append(a);\n      }\n      const x = document.createElement('button'); x.type = 'button'; x.className = 'r-toast__x'; x.setAttribute('aria-label', 'Close');\n      x.innerHTML = '<span class=\"r-icon r-icon--sm r-i-close\" aria-hidden=\"true\"></span>'; x.addEventListener('click', () => this.drop(w)); t.append(x);\n      const inner = document.createElement('div'); inner.append(t); w.append(inner); this.append(w);\n      w.offsetHeight; w.classList.remove('is-off');\n      const start = () => { clearTimeout(w.t); w.t = window.setTimeout(() => this.drop(w), duration); };\n      start();\n      w.addEventListener('pointerenter', () => clearTimeout(w.t)); w.addEventListener('pointerleave', start);\n      w.addEventListener('focusin', () => clearTimeout(w.t)); w.addEventListener('focusout', start);\n      const live = [...this.querySelectorAll<HTMLElement>('.r-toast__wrap')].filter((n) => !n.dataset.gone);\n      if (live.length > 3) this.drop(live[0]);\n    }\n  }\n  if (!customElements.get('r-toaster')) customElements.define('r-toaster', RToaster);\n</script>\n<style is:global>\n  r-toaster{display:flex;flex-direction:column;justify-content:flex-end}\n  r-toaster.is-fixed{position:fixed;right:16px;bottom:16px;z-index:50;width:min(380px,calc(100vw - 32px))}\n  .r-toast__wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s var(--ease-glide),opacity .25s}\n  .r-toast__wrap>div{min-height:0}.r-toast__wrap.is-off{grid-template-rows:0fr;opacity:0}.r-toast__wrap.is-off>div{overflow:hidden}\n  .r-toast{display:flex;align-items:center;gap:12px;margin-bottom:8px;padding:6px 6px 6px 14px;min-height:58px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lift);transition:translate .45s var(--ease-pop),scale .45s var(--ease-pop)}\n  [data-mode=dark] .r-toast{background:var(--panel)}\n  [data-tone=contrast] .r-toast{border-color:transparent;background:var(--ink);color:var(--page)}\n  .r-toast__wrap.is-off .r-toast{translate:0 20px;scale:.95}\n  /* text-box trims the space above the capitals and below the baseline, so the text centres on the icon in every browser. */\n  .r-toast p{flex:1;margin:0;font:500 16px/1.3 var(--font-sans);text-box:trim-both cap alphabetic}\n  .r-toast button{min-height:44px;padding:0 12px;border:0;border-radius:var(--radius);background:none;color:inherit;font:500 16px var(--font-sans);cursor:pointer}\n  .r-toast button:hover{background:#8883}.r-toast .r-toast__x{width:44px;padding:0;display:grid;place-items:center}\n  [data-tone=contrast] .r-toast :focus-visible{outline-color:var(--page)}\n  .r-toast__dot{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-full);background:var(--primary);color:var(--on-color)}\n  .r-toast--error .r-toast__dot{background:var(--accent)}\n  .r-toast__dot svg{width:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}\n  .r-toast__dot path{stroke-dasharray:1;animation:r-draw .4s .12s var(--ease-glide) both}@keyframes r-draw{from{stroke-dashoffset:1}}\n  @media (prefers-reduced-motion:reduce){r-toaster *{transition:none!important;animation:none!important}}\n</style>\n"
+    },
+    {
+      "path": "src/rombo/lib/motion.ts",
+      "content": "/** True when the user has enabled reduced motion in their OS or browser settings. */\nexport const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n/** Run a DOM update inside a View Transition when supported and reduced motion is off. */\nexport function withViewTransition(change: () => void): { finished: Promise<unknown>; ready: Promise<unknown> } {\n  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown>; ready: Promise<unknown> } };\n  if (d.startViewTransition && !prefersReducedMotion()) return d.startViewTransition(change);\n  change();\n  return { finished: Promise.resolve(), ready: Promise.resolve() };\n}\n"
+    },
+    {
+      "path": "src/rombo/lib/toast.ts",
+      "content": "/**\n * Show a toast. Place one <Toaster /> on the page first.\n * toast('Draft saved') · toast('Upload failed', { kind: 'error', action: { label: 'Retry', onClick: retry } })\n */\nexport type ToastKind = 'success' | 'info' | 'error';\nexport interface ToastOptions { kind?: ToastKind; action?: { label: string; onClick: () => void }; duration?: number }\nexport function toast(message: string, options: ToastOptions = {}) {\n  window.dispatchEvent(new CustomEvent('rombo:toast', { detail: { message, ...options } }));\n}\n"
+    }
+  ]
+}

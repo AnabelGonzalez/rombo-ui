@@ -1,0 +1,57 @@
+---
+/**
+ * Tabs: the active indicator slides toward the selected tab and the panel transitions from that side.
+ * Pass items with a slot name each, and fill those slots with the tab panels.
+ */
+interface Props { items: { label: string; slot: string }[]; label: string; selected?: number; class?: string; [key: string]: unknown }
+const { items, label, selected = 0, class: cls, ...rest } = Astro.props;
+const id = 'tabs-' + Math.random().toString(36).slice(2, 8);
+const panels = await Promise.all(items.map((it) => Astro.slots.render(it.slot)));
+---
+<r-tabs class:list={['r-tabs r-box', cls]} data-start={selected} {...rest}>
+  <div class="r-seg r-tabs__bar" role="tablist" aria-label={label}>
+    {items.map((it, i) => <button type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p`}>{it.label}</button>)}
+  </div>
+  <div class="r-tabs__pane" id={`${id}-p`} role="tabpanel" tabindex="0"></div>
+  {panels.map((html) => <template set:html={html} />)}
+</r-tabs>
+<script>
+  import { segment } from '../lib/segment';
+  import { prefersReducedMotion } from '../lib/motion';
+  class RTabs extends HTMLElement {
+    private ctrl?: { destroy: () => void };
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const bar = this.querySelector<HTMLElement>('[role=tablist]')!;
+      const pane = this.querySelector<HTMLElement>('.r-tabs__pane')!;
+      const tpls = [...this.querySelectorAll<HTMLTemplateElement>(':scope > template')];
+      const tabs = [...bar.querySelectorAll('button')];
+      pane.addEventListener('transitionend', (e) => { if (e.target === pane) pane.style.height = ''; });
+      this.ctrl = segment(bar, Number(this.dataset.start || 0), (n, back, first) => {
+        const h = pane.offsetHeight;
+        pane.setAttribute('aria-labelledby', tabs[n].id);
+        pane.style.setProperty('--from', back ? '-6px' : '6px');
+        const inner = document.createElement('div');
+        inner.append(tpls[n].content.cloneNode(true));
+        pane.replaceChildren(inner);
+        if (first || prefersReducedMotion()) return;
+        const to = inner.offsetHeight;
+        pane.style.height = h + 'px'; pane.offsetHeight; pane.style.height = to + 'px';
+      });
+    }
+    disconnectedCallback() {
+      this.ctrl?.destroy();
+    }
+  }
+  if (!customElements.get('r-tabs')) customElements.define('r-tabs', RTabs);
+</script>
+<style is:global>
+  r-tabs{display:block;overflow:clip}
+  .r-tabs__bar{border-radius:var(--radius) var(--radius) 0 0}
+  .r-tabs__bar::before{inset:0;border-radius:inherit}
+  .r-tabs__bar>button:first-of-type{border-radius:var(--radius) 0 0 0}.r-tabs__bar>button:last-of-type{border-radius:0 var(--radius) 0 0}
+  .r-tabs__pane{overflow:clip;transition:height .26s var(--ease-glide)}
+  .r-tabs__pane>div{padding:6px 16px 10px;animation:r-in .22s var(--ease-glide)}
+  @keyframes r-in{from{opacity:0;translate:var(--from,6px) 0}}
+  @media (prefers-reduced-motion:reduce){.r-tabs__pane,.r-tabs__pane>div{transition:none;animation:none}}
+</style>

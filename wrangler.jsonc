@@ -1,0 +1,10 @@
+// Cloudflare Workers Static Assets config for the Rombo UI docs and showcase site.
+// Deploy with: npm run build && npx wrangler deploy
+// Or connect this repo in Cloudflare Pages with build command `npm run build` and output `dist`.
+{
+  "name": "rombo-ui",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}

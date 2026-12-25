@@ -1,0 +1,57 @@
+# Rombo UI
+
+Soft, pastel, animated components for Astro. Plain CSS, no Tailwind, and as little JavaScript as each component needs.
+
+## Run the demo
+
+1. Install Node.js 22 or newer. Astro needs it.
+2. In this folder, run `npm install`. This downloads Astro.
+3. Run `npm run dev` and open the address it prints. You see the demo page and it reloads as you edit. The docs are at `/docs/`.
+
+## What is in it
+
+- `src/styles/rombo.css`: the tokens (colours, type, spacing, corners, motion), the icon set and the basic parts. Load it once.
+- `src/components/`: one `.astro` file per component.
+- `src/lib/`: small helpers the components share (rolling digits, sliding active indicator, motion, and toasts).
+- `src/pages/index.astro`: the demo page.
+- `src/docs/`: the docs for each component. `meta.ts` holds the summary, props, slots, events and accessibility notes. Each other `.astro` file is one example, and its code is shown on the page as written.
+- `src/pages/docs/`: the docs pages. `src/site/docs.ts` builds the navigation and the plain text copies at `/docs/<name>.md`.
+- `public/fonts/`: Onest, stored here so nothing loads from Google.
+
+## Registry and MCP server
+
+- `npm run registry` writes `registry/`: one JSON file per component with its docs and every file it needs, plus `base.json` for the stylesheet and setup. It runs on its own before each build and deploy, so never edit `registry/` by hand.
+- `mcp/` is the MCP server, a Cloudflare Worker that reads the registry. See `mcp/README.md` to run it and put it online.
+
+## Writing docs
+
+To add an example, create an `.astro` file in the component's folder in `src/docs/` and add it to the `examples` list in its `meta.ts`. Import components with the `rombo/` alias, such as `rombo/components/Button.astro`. The alias is set in `tsconfig.json`.
+
+Set the GitHub address in `src/site/docs.ts` once the repository exists. The View source links appear after that.
+
+## Themes
+
+Set a theme and a mode on `<html>`:
+
+```html
+<html data-theme="peony" data-mode="dark">
+```
+
+Themes: `dusk`, `peony`, `pistachio`, `apricot`, `lagoon`, and neutral `stone`. To create a custom theme, set `--primary` and `--accent` to any two colors. Every other colour is mixed from them.
+
+## Deploy on Cloudflare
+
+- **Docs and showcase site:** Connect the repo in Cloudflare Pages (build command: `npm run build`, output directory: `dist`), or run `npm run build && npx wrangler deploy` using the root `wrangler.jsonc`.
+- **MCP server:** Run `npm run deploy` inside `mcp/`. Then set `repo` and `mcpUrl` in `src/site/docs.ts`.
+
+## Blocks and components (42 total)
+
+- **Blocks:** Hero, FeatureGrid, FaqSection, TestimonialsSection, CtaBanner, ContactForm, Footer, Navbar, PricingTable.
+- **Forms:** Input, Select, Checkbox, RadioGroup, Switch, Range, FileInput.
+- **UI Primitives:** Button, Dropdown, ThemeSwitch, Card, Badge, Avatar, Tooltip, Kbd, Divider, Table, StatCard, RollingNumber, ExpandCard, Carousel, Tabs, Accordion, Steps, Breadcrumbs, Pagination, Alert, EmptyState, Progress, Skeleton, Toaster, Dialog, Drawer.
+
+All components respect `prefers-reduced-motion`.
+
+## Licence
+
+MIT. Onest is under the SIL Open Font License.

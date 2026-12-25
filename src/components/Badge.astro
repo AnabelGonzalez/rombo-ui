@@ -1,0 +1,8 @@
+---
+/** Badge: a short status label or a count. Status badges always carry an icon or a clear word. */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+interface Props { variant?: 'soft' | 'filled' | 'accent' | 'success' | 'warning' | 'danger'; count?: boolean; icon?: IconName; class?: string; [key: string]: unknown }
+const { variant = 'soft', count, icon, class: cls, ...rest } = Astro.props;
+---
+<span class:list={['r-badge', variant !== 'soft' && `r-badge--${variant}`, count && 'r-badge--count', cls]} {...rest}>{icon && <Icon name={icon} size="sm" />}<slot /></span>

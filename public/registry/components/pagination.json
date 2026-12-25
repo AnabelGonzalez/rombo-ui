@@ -1,0 +1,47 @@
+{
+  "name": "Pagination",
+  "slug": "pagination",
+  "group": "Navigation",
+  "summary": "Accessible page navigation with previous, numbered pages, and next links.",
+  "import": "import Pagination from 'rombo/components/Pagination.astro';",
+  "props": [
+    {
+      "name": "current",
+      "type": "number",
+      "description": "Active 1-based page number."
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "description": "Total number of pages."
+    },
+    {
+      "name": "baseUrl",
+      "type": "string",
+      "description": "Prefix before each page number.",
+      "default": "'?page='"
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "examples": [
+    {
+      "title": "Numbered pages",
+      "text": "Set current, total, and baseUrl to generate page links.",
+      "code": "---\nimport Pagination from 'rombo/components/Pagination.astro';\n---\n<Pagination current={2} total={5} baseUrl=\"#page-\" />",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "Uses a labelled nav landmark and marks the active page with aria-current=\"page\".",
+    "Disables Previous on page 1 and Next on the last page with aria-disabled=\"true\"."
+  ],
+  "docs": "# Pagination\n\nAccessible page navigation with previous, numbered pages, and next links.\n\n## Usage\n\n```astro\nimport Pagination from 'rombo/components/Pagination.astro';\n```\n\n## Numbered pages\n\nSet current, total, and baseUrl to generate page links.\n\n```astro\n---\nimport Pagination from 'rombo/components/Pagination.astro';\n---\n<Pagination current={2} total={5} baseUrl=\"#page-\" />\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| current | `number` |  | Active 1-based page number. |\n| total | `number` |  | Total number of pages. |\n| baseUrl | `string` | `'?page='` | Prefix before each page number. |\n\n## Accessibility and motion\n\n- Uses a labelled nav landmark and marks the active page with aria-current=\"page\".\n- Disables Previous on page 1 and Next on the last page with aria-disabled=\"true\".\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Pagination.astro",
+      "content": "---\n/**\n * Pagination: accessible page navigation with previous, numbered pages, and next links.\n */\ninterface Props {\n  current: number;\n  total: number;\n  baseUrl?: string;\n  label?: string;\n  class?: string;\n  [key: string]: unknown;\n}\nconst { current, total, baseUrl = '?page=', label = 'Pagination', class: cls, ...rest } = Astro.props;\nconst pages = Array.from({ length: total }, (_, i) => i + 1);\nconst href = (n: number) => `${baseUrl}${n}`;\n---\n<nav class:list={['r-pages', cls]} aria-label={label} {...rest}>\n  {current > 1\n    ? <a class=\"r-btn r-btn--sm r-btn--ghost\" href={href(current - 1)} aria-label=\"Previous page\"><span class=\"r-icon r-icon--sm r-i-previous\" aria-hidden=\"true\"></span>Prev</a>\n    : <span class=\"r-btn r-btn--sm r-btn--ghost\" aria-disabled=\"true\"><span class=\"r-icon r-icon--sm r-i-previous\" aria-hidden=\"true\"></span>Prev</span>}\n  <ol>\n    {pages.map((p) => (\n      <li>\n        <a class:list={['r-btn r-btn--sm r-pages__num', p === current ? 'r-btn--primary' : 'r-btn--ghost']} href={href(p)} aria-current={p === current ? 'page' : undefined}>{p}</a>\n      </li>\n    ))}\n  </ol>\n  {current < total\n    ? <a class=\"r-btn r-btn--sm r-btn--ghost\" href={href(current + 1)} aria-label=\"Next page\">Next<span class=\"r-icon r-icon--sm r-i-next\" aria-hidden=\"true\"></span></a>\n    : <span class=\"r-btn r-btn--sm r-btn--ghost\" aria-disabled=\"true\">Next<span class=\"r-icon r-icon--sm r-i-next\" aria-hidden=\"true\"></span></span>}\n</nav>\n<style is:global>\n  .r-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }\n  .r-pages ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }\n  .r-pages__num { min-width: 36px; padding: 0 10px; font-variant-numeric: tabular-nums; }\n</style>\n"
+    }
+  ]
+}

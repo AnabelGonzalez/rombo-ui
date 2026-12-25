@@ -1,0 +1,74 @@
+---
+/**
+ * Range: styled native range slider with optional label and live value readout.
+ */
+interface Props {
+  label?: string;
+  name?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  value?: number;
+  prefix?: string;
+  suffix?: string;
+  showValue?: boolean;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  label,
+  name,
+  min = 0,
+  max = 100,
+  step = 1,
+  value = 50,
+  prefix = '',
+  suffix = '',
+  showValue = true,
+  disabled,
+  id = 'rng-' + Math.random().toString(36).slice(2, 8),
+  class: cls,
+  ...rest
+} = Astro.props;
+---
+<r-range class:list={['r-field r-range', cls]} data-prefix={prefix} data-suffix={suffix}>
+  {(label || showValue) && (
+    <div class="r-range__head">
+      {label && <label class="r-label" for={id}>{label}</label>}
+      {showValue && <output class="r-range__val" for={id}>{prefix}{value}{suffix}</output>}
+    </div>
+  )}
+  <input class="r-range__in" type="range" id={id} name={name} min={min} max={max} step={step} value={value} disabled={disabled} {...rest} />
+</r-range>
+<script>
+  class RRange extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const input = this.querySelector<HTMLInputElement>('input[type=range]');
+      const out = this.querySelector('output');
+      if (!input) return;
+      const sync = () => {
+        const min = Number(input.min || 0), max = Number(input.max || 100), val = Number(input.value || 0);
+        const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        input.style.setProperty('--pct', `${pct}%`);
+        if (out) out.textContent = `${this.dataset.prefix ?? ''}${input.value}${this.dataset.suffix ?? ''}`;
+      };
+      input.addEventListener('input', sync);
+      sync();
+    }
+  }
+  if (!customElements.get('r-range')) customElements.define('r-range', RRange);
+</script>
+<style is:global>
+  r-range.r-range { display: grid; gap: 8px; width: 100%; }
+  .r-range__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .r-range__val { font: 500 14px/1 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .r-range__in { appearance: none; width: 100%; height: 8px; margin: 10px 0; border-radius: var(--radius-full); background: linear-gradient(to right, var(--primary) 0%, var(--primary) var(--pct, 50%), var(--panel) var(--pct, 50%), var(--panel) 100%); cursor: pointer; }
+  .r-range__in::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: var(--radius-full); border: 2px solid var(--surface); background: var(--ink); box-shadow: var(--shadow-soft); transition: transform var(--duration-fast) var(--ease-glide); }
+  .r-range__in::-moz-range-thumb { width: 20px; height: 20px; border-radius: var(--radius-full); border: 2px solid var(--surface); background: var(--ink); box-shadow: var(--shadow-soft); }
+  .r-range__in:hover::-webkit-slider-thumb { transform: scale(1.1); }
+  .r-range__in:disabled { opacity: .45; cursor: not-allowed; }
+  @media (prefers-reduced-motion: reduce) { .r-range__in::-webkit-slider-thumb { transition: none !important; } }
+</style>

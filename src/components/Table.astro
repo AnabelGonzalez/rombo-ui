@@ -1,0 +1,106 @@
+---
+/**
+ * Table: responsive data table with optional client-side column sorting.
+ * Mark any column `sortable: true` to toggle ascending and descending order.
+ */
+interface Column {
+  key: string;
+  label: string;
+  align?: 'left' | 'right';
+  sortable?: boolean;
+}
+interface Props {
+  columns: Column[];
+  rows: Record<string, string | number>[];
+  caption?: string;
+  striped?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.props;
+---
+<r-table class:list={['r-tbl-wrap r-box', striped && 'is-striped', cls]} {...rest}>
+  <table class="r-tbl">
+    {caption && <caption class="r-tbl__cap">{caption}</caption>}
+    <thead>
+      <tr>
+        {columns.map((col, idx) => (
+          <th scope="col" class:list={[col.align === 'right' && 'is-num']} aria-sort={col.sortable ? 'none' : undefined}>
+            {col.sortable ? (
+              <button type="button" class="r-tbl__sort" data-col={idx}>
+                <span>{col.label}</span>
+                <span class="r-tbl__dir" aria-hidden="true"></span>
+              </button>
+            ) : col.label}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {columns.map((col) => (
+            <td class:list={[col.align === 'right' && 'is-num']} data-val={String(row[col.key] ?? '')}>
+              {row[col.key] ?? ''}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</r-table>
+<script>
+  class RTable extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const tbody = this.querySelector('tbody');
+      if (!tbody) return;
+      const headers = [...this.querySelectorAll<HTMLTableCellElement>('thead th')];
+      this.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.r-tbl__sort');
+        if (!btn) return;
+        const col = Number(btn.dataset.col);
+        const th = headers[col];
+        const next = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        headers.forEach((h) => { if (h.hasAttribute('aria-sort')) h.setAttribute('aria-sort', h === th ? next : 'none'); });
+        const dir = next === 'ascending' ? 1 : -1;
+        const rows = [...tbody.querySelectorAll('tr')];
+        const parse = (s: string) => {
+          const clean = s.replace(/[^0-9.-]/g, '');
+          const n = Number(clean);
+          return clean !== '' && Number.isFinite(n) ? n : null;
+        };
+        rows.sort((a, b) => {
+          const av = a.children[col]?.getAttribute('data-val') ?? '';
+          const bv = b.children[col]?.getAttribute('data-val') ?? '';
+          const an = parse(av), bn = parse(bv);
+          if (an !== null && bn !== null) return (an - bn) * dir;
+          return av.localeCompare(bv, undefined, { numeric: true, sensitivity: 'base' }) * dir;
+        });
+        tbody.append(...rows);
+      });
+    }
+  }
+  if (!customElements.get('r-table')) customElements.define('r-table', RTable);
+</script>
+<style is:global>
+  r-table.r-tbl-wrap { display: block; width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .r-tbl { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; text-align: left; }
+  .r-tbl__cap { padding: 14px 16px 8px; text-align: left; font-weight: 600; color: var(--ink); }
+  .r-tbl th { padding: 0; font-size: 13px; font-weight: 600; color: var(--ink-muted); border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .r-tbl th:not(:has(.r-tbl__sort)) { padding: 12px 16px; }
+  .r-tbl td { padding: 12px 16px; border-bottom: 1px solid var(--border); color: var(--ink); vertical-align: middle; }
+  .r-tbl tbody tr:last-child td { border-bottom: 0; }
+  .r-tbl tbody tr { transition: background var(--duration-fast); }
+  .r-tbl tbody tr:hover { background: var(--panel); }
+  .r-tbl-wrap.is-striped .r-tbl tbody tr:nth-child(even) { background: color-mix(in oklab, var(--panel) 55%, transparent); }
+  .r-tbl-wrap.is-striped .r-tbl tbody tr:hover { background: var(--panel); }
+  .r-tbl .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .r-tbl__sort { display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 12px 16px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: inherit; transition: color var(--duration-fast); }
+  .r-tbl .is-num .r-tbl__sort { justify-content: flex-end; }
+  .r-tbl__sort:hover { color: var(--ink); }
+  .r-tbl__dir { display: inline-block; width: 0; height: 0; border-inline: 4px solid transparent; border-top: 5px solid currentColor; opacity: .35; transition: rotate var(--duration-fast) var(--ease-glide), opacity var(--duration-fast); }
+  .r-tbl th[aria-sort=ascending] .r-tbl__dir { opacity: 1; rotate: 180deg; }
+  .r-tbl th[aria-sort=descending] .r-tbl__dir { opacity: 1; rotate: 0deg; }
+  @media (prefers-reduced-motion: reduce) { .r-tbl tbody tr, .r-tbl__sort, .r-tbl__dir { transition: none !important; } }
+</style>

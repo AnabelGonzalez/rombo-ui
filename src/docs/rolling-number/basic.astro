@@ -1,0 +1,20 @@
+---
+import RollingNumber from 'rombo/components/RollingNumber.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<div class="roll">
+  <RollingNumber value={1240} prefix="$" id="total" />
+  <Button variant="soft" id="shuffle" icon="refresh">New value</Button>
+</div>
+
+<script>
+  document.getElementById('shuffle')!.addEventListener('click', () => {
+    const value = Math.round(800 + Math.random() * 1200);
+    document.getElementById('total')!.setAttribute('value', String(value));
+  });
+</script>
+
+<style>
+  .roll{display:grid;justify-items:center;gap:16px}
+  .roll :global(r-rolling-number){font:600 56px var(--font-sans);letter-spacing:-.02em}
+</style>

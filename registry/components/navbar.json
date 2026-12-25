@@ -1,0 +1,77 @@
+{
+  "name": "Navbar",
+  "slug": "navbar",
+  "group": "Navigation",
+  "summary": "Shrinks as you scroll. On narrow screens the links fold into a menu that slides open.",
+  "import": "import Navbar from 'rombo/components/Navbar.astro';",
+  "props": [
+    {
+      "name": "brand",
+      "type": "string",
+      "description": "Site name on the left (ignored when using the brand slot)."
+    },
+    {
+      "name": "brandHref",
+      "type": "string",
+      "description": "URL linked by the brand name.",
+      "default": "'/'"
+    },
+    {
+      "name": "links",
+      "type": "{ label: string; href: string }[]",
+      "description": "Main links."
+    },
+    {
+      "name": "layout",
+      "type": "'full' | 'contained' | 'floating'",
+      "description": "Full-width bar with an internal var(--container) wrapper (default), contained box, or floating detached bar. Do not add .r-container directly to Navbar.",
+      "default": "'full'"
+    },
+    {
+      "name": "scrollTarget",
+      "type": "string",
+      "description": "CSS selector of a scrolling box to watch. Leave it out to watch the page."
+    }
+  ],
+  "slots": [
+    {
+      "name": "brand",
+      "description": "Custom logo or brand link markup (overrides brand and brandHref)."
+    },
+    {
+      "name": "action",
+      "description": "The main action shown on desktop, such as a Book button."
+    },
+    {
+      "name": "drawer",
+      "description": "Optional action or content rendered inside the mobile slide-down menu."
+    }
+  ],
+  "events": [],
+  "examples": [
+    {
+      "title": "Site header",
+      "text": "Scroll inside the frame to see it shrink. Narrow the window to see the menu.",
+      "code": "---\nimport Navbar from 'rombo/components/Navbar.astro';\nimport Button from 'rombo/components/Button.astro';\n\nconst links = [\n  { label: 'Sessions', href: '/sessions' },\n  { label: 'Classes', href: '/classes' },\n  { label: 'About', href: '/about' },\n];\n---\n<Navbar brand=\"Still Room\" links={links}>\n  <Button slot=\"action\" variant=\"primary\">Book</Button>\n  <Button slot=\"drawer\" variant=\"primary\" block>Book</Button>\n</Navbar>",
+      "dependencies": [
+        "button"
+      ]
+    }
+  ],
+  "exampleDependencies": [
+    "button"
+  ],
+  "a11y": [
+    "The links sit in a labelled nav element.",
+    "The menu button has aria-expanded and keeps the closed mobile drawer inert so hidden links cannot receive keyboard focus.",
+    "Pressing Escape closes the mobile menu and returns focus to the menu button.",
+    "With reduced motion enabled, the header and menu toggle without sliding."
+  ],
+  "docs": "# Navbar\n\nShrinks as you scroll. On narrow screens the links fold into a menu that slides open.\n\n## Usage\n\n```astro\nimport Navbar from 'rombo/components/Navbar.astro';\n```\n\n## Site header\n\nScroll inside the frame to see it shrink. Narrow the window to see the menu.\n\n```astro\n---\nimport Navbar from 'rombo/components/Navbar.astro';\nimport Button from 'rombo/components/Button.astro';\n\nconst links = [\n  { label: 'Sessions', href: '/sessions' },\n  { label: 'Classes', href: '/classes' },\n  { label: 'About', href: '/about' },\n];\n---\n<Navbar brand=\"Still Room\" links={links}>\n  <Button slot=\"action\" variant=\"primary\">Book</Button>\n  <Button slot=\"drawer\" variant=\"primary\" block>Book</Button>\n</Navbar>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| brand | `string` |  | Site name on the left (ignored when using the brand slot). |\n| brandHref | `string` | `'/'` | URL linked by the brand name. |\n| links | `{ label: string; href: string }[]` |  | Main links. |\n| layout | `'full' \\| 'contained' \\| 'floating'` | `'full'` | Full-width bar with an internal var(--container) wrapper (default), contained box, or floating detached bar. Do not add .r-container directly to Navbar. |\n| scrollTarget | `string` |  | CSS selector of a scrolling box to watch. Leave it out to watch the page. |\n\n## Slots\n\n- brand: Custom logo or brand link markup (overrides brand and brandHref).\n- action: The main action shown on desktop, such as a Book button.\n- drawer: Optional action or content rendered inside the mobile slide-down menu.\n\n## Accessibility and motion\n\n- The links sit in a labelled nav element.\n- The menu button has aria-expanded and keeps the closed mobile drawer inert so hidden links cannot receive keyboard focus.\n- Pressing Escape closes the mobile menu and returns focus to the menu button.\n- With reduced motion enabled, the header and menu toggle without sliding.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Navbar.astro",
+      "content": "---\n/**\n * Navbar: shrinks as the page scrolls. On narrow screens the links fold into a menu that slides open.\n * Put the main action in the \"action\" slot. `scrollTarget` is a CSS selector for a scrolling box (default: the page).\n */\ninterface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; scrollTarget?: string; class?: string; [key: string]: unknown }\nconst { brand, brandHref = '/', links, layout = 'full', scrollTarget, class: cls, ...rest } = Astro.props;\nconst hasBrand = Astro.slots.has('brand');\nconst hasDrawerExtra = Astro.slots.has('drawer');\n---\n<r-navbar class:list={['r-nav', `r-nav--${layout}`, cls]} data-scroll={scrollTarget} {...rest}>\n  <div class=\"r-nav__bar\">\n    {hasBrand ? (\n      <span class=\"r-nav__brand\"><slot name=\"brand\" /></span>\n    ) : (\n      <a class=\"r-nav__brand\" href={brandHref}>{brand}</a>\n    )}\n    <nav class=\"r-nav__links\" aria-label=\"Main\">{links.map((l) => <a href={l.href}>{l.label}</a>)}</nav>\n    <span class=\"r-nav__action\"><slot name=\"action\" /></span>\n    <button type=\"button\" class=\"r-btn r-btn--ghost r-btn--icon r-nav__burger\" aria-expanded=\"false\" aria-label=\"Menu\">\n      <span class=\"r-icon r-i-menu r-nav__im\" aria-hidden=\"true\"></span><span class=\"r-icon r-i-close r-nav__ix\" aria-hidden=\"true\"></span>\n    </button>\n  </div>\n  <div class=\"r-nav__drawer\" inert>\n    <div>\n      {links.map((l) => <a href={l.href}>{l.label}</a>)}\n      {hasDrawerExtra && <div class=\"r-nav__drawer-act\"><slot name=\"drawer\" /></div>}\n    </div>\n  </div>\n</r-navbar>\n<script>\n  class RNavbar extends HTMLElement {\n    private cleanup?: () => void;\n    connectedCallback() {\n      if (this.dataset.ready) return; this.dataset.ready = '1';\n      const sel = this.dataset.scroll, box: HTMLElement | Window = (sel && this.closest<HTMLElement>(sel)) || window;\n      const y = () => (box === window ? scrollY : (box as HTMLElement).scrollTop);\n      const onScroll = () => this.classList.toggle('is-small', y() > 12);\n      box.addEventListener('scroll', onScroll, { passive: true });\n      const b = this.querySelector<HTMLButtonElement>('.r-nav__burger')!;\n      const drawer = this.querySelector<HTMLElement>('.r-nav__drawer')!;\n      const setOpen = (open: boolean, focusToggle = false) => {\n        this.classList.toggle('is-open', open);\n        b.setAttribute('aria-expanded', String(open));\n        drawer.inert = !open;\n        if (!open && focusToggle) b.focus();\n      };\n      setOpen(false);\n      b.addEventListener('click', () => setOpen(!this.classList.contains('is-open')));\n      drawer.addEventListener('click', (e) => {\n        if ((e.target as HTMLElement).closest('a')) setOpen(false);\n      });\n      const onKey = (e: KeyboardEvent) => {\n        if (e.key === 'Escape' && this.classList.contains('is-open')) {\n          e.preventDefault();\n          setOpen(false, true);\n        }\n      };\n      document.addEventListener('keydown', onKey);\n      const ro = new ResizeObserver(() => { if (this.offsetWidth > 560 && this.classList.contains('is-open')) setOpen(false); });\n      ro.observe(this);\n      this.cleanup = () => { box.removeEventListener('scroll', onScroll); document.removeEventListener('keydown', onKey); ro.disconnect(); };\n    }\n    disconnectedCallback() {\n      this.cleanup?.();\n    }\n  }\n  if (!customElements.get('r-navbar')) customElements.define('r-navbar', RNavbar);\n</script>\n<style is:global>\n  r-navbar{position:sticky;top:0;z-index:30;display:block;width:100%;container-type:inline-size;background:color-mix(in oklab,var(--surface) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:box-shadow .3s}\n  r-navbar.is-small{box-shadow:0 1px 0 var(--border),var(--shadow-soft)}\n  r-navbar.r-nav--contained{max-width:var(--container);margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius)}\n  r-navbar.r-nav--floating{top:12px;max-width:var(--container);width:calc(100% - clamp(24px,6vw,48px));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-soft)}\n  .r-nav__bar{display:flex;align-items:center;gap:20px;padding:18px;transition:padding .35s var(--ease-glide)}.is-small .r-nav__bar{padding-block:8px}\n  .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px clamp(16px,4vw,32px)}\n  .r-nav--full.is-small .r-nav__bar{padding-block:8px}\n  .r-nav--full .r-nav__drawer>div{max-width:var(--container);margin-inline:auto}\n  .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transition:font-size .35s var(--ease-glide)}.is-small .r-nav__brand{font-size:16px}\n  .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:calc(var(--radius) - 4px);color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}\n  .r-nav__burger{display:none;position:relative}.r-nav__burger .r-icon{position:absolute;inset:0;margin:auto;transition:rotate .35s var(--ease-pop),opacity .2s,scale .35s var(--ease-pop)}\n  .r-nav__ix{opacity:0;rotate:-90deg;scale:.6}.is-open .r-nav__im{opacity:0;rotate:90deg;scale:.6}.is-open .r-nav__ix{opacity:1;rotate:0deg;scale:1}\n  .r-nav__drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease-glide)}.r-nav__drawer>div{overflow:hidden}.is-open .r-nav__drawer{grid-template-rows:1fr}\n  .r-nav__drawer a{display:block;padding:12px 18px;border-top:1px solid var(--border);color:var(--ink);text-decoration:none;font-weight:500;opacity:0;translate:0 -8px;transition:opacity .25s,translate .4s var(--ease-glide)}\n  .r-nav__drawer-act{padding:12px 18px 16px;border-top:1px solid var(--border)}\n  .is-open .r-nav__drawer a{opacity:1;translate:0 0}.is-open .r-nav__drawer a:nth-child(2){transition-delay:.04s}.is-open .r-nav__drawer a:nth-child(3){transition-delay:.08s}.is-open .r-nav__drawer a:nth-child(4){transition-delay:.12s}\n  @container (max-width:560px){.r-nav__links,.r-nav__action{display:none}.r-nav__burger{display:inline-flex}}\n  @container (min-width:561px){.r-nav__drawer{display:none}}\n  @media (prefers-reduced-motion:reduce){r-navbar,r-navbar *{transition:none!important}}\n</style>\n"
+    }
+  ]
+}

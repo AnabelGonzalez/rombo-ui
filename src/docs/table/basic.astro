@@ -1,0 +1,18 @@
+---
+import Table from 'rombo/components/Table.astro';
+
+const columns = [
+  { key: 'name', label: 'Class', sortable: true },
+  { key: 'day', label: 'Day', sortable: true },
+  { key: 'spots', label: 'Open spots', align: 'right' as const, sortable: true },
+  { key: 'price', label: 'Price', align: 'right' as const, sortable: true },
+];
+
+const rows = [
+  { name: 'Wheel throwing', day: 'Tuesday', spots: 4, price: '$45' },
+  { name: 'Block printing', day: 'Thursday', spots: 8, price: '$38' },
+  { name: 'Hand weaving', day: 'Saturday', spots: 2, price: '$60' },
+  { name: 'Natural dyeing', day: 'Sunday', spots: 6, price: '$52' },
+];
+---
+<Table columns={columns} rows={rows} />

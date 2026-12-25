@@ -1,0 +1,122 @@
+---
+/**
+ * ContactForm: styled contact form using Rombo field styles and Button progress states.
+ * Without an `action` prop, submitting runs client-side and dispatches a `submit-form` event with the form values.
+ */
+import Button from './Button.astro';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  subjects?: string[];
+  submitLabel?: string;
+  doneLabel?: string;
+  action?: string;
+  method?: 'get' | 'post';
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  title = 'Get in touch',
+  subtitle,
+  subjects = [],
+  submitLabel = 'Send message',
+  doneLabel = 'Sent',
+  action,
+  method = 'post',
+  class: cls,
+  ...rest
+} = Astro.props;
+const id = 'cf-' + Math.random().toString(36).slice(2, 8);
+const hasTitle = Astro.slots.has('title');
+const hasSubtitle = Astro.slots.has('subtitle');
+---
+<r-contact-form class:list={['r-cform r-box', cls]} {...rest}>
+  {(hasTitle || title || hasSubtitle || subtitle) && (
+    <header class="r-cform__head">
+      {(hasTitle || title) && <h2>{hasTitle ? <slot name="title" /> : title}</h2>}
+      {(hasSubtitle || subtitle) && <p>{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
+    </header>
+  )}
+  <form class="r-cform__form" action={action} method={action ? method : undefined} novalidate={!action}>
+    <div class="r-cform__row">
+      <div class="r-field">
+        <label class="r-label" for={`${id}-name`}>Name</label>
+        <input class="r-input" id={`${id}-name`} name="name" type="text" autocomplete="name" required placeholder="Alex Rivera" />
+      </div>
+      <div class="r-field">
+        <label class="r-label" for={`${id}-email`}>Email</label>
+        <input class="r-input" id={`${id}-email`} name="email" type="email" autocomplete="email" required placeholder="alex@example.com" />
+      </div>
+    </div>
+    {subjects.length > 0 && (
+      <div class="r-field">
+        <label class="r-label" for={`${id}-subject`}>Topic</label>
+        <span class="r-select-wrap">
+          <select class="r-select" id={`${id}-subject`} name="subject">
+            {subjects.map((s) => <option value={s}>{s}</option>)}
+          </select>
+        </span>
+      </div>
+    )}
+    <div class="r-field">
+      <label class="r-label" for={`${id}-msg`}>Message</label>
+      <textarea class="r-input" id={`${id}-msg`} name="message" required placeholder="Tell us about your project"></textarea>
+    </div>
+    <p class="r-error" data-error hidden></p>
+    <div class="r-cform__foot">
+      <Button type="submit" variant="primary" doneLabel={doneLabel}>{submitLabel}</Button>
+    </div>
+  </form>
+</r-contact-form>
+<script>
+  class RContactForm extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const form = this.querySelector<HTMLFormElement>('form')!;
+      if (form.getAttribute('action')) return;
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      const err = form.querySelector<HTMLElement>('[data-error]')!;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inputs = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')];
+        let firstBad: HTMLInputElement | HTMLTextAreaElement | null = null;
+        for (const el of inputs) {
+          const ok = el.checkValidity();
+          el.setAttribute('aria-invalid', ok ? 'false' : 'true');
+          if (!ok && !firstBad) firstBad = el;
+        }
+        if (firstBad) {
+          err.textContent = firstBad.type === 'email' ? 'Enter a valid email address.' : 'Fill in all required fields.';
+          err.hidden = false;
+          firstBad.focus();
+          return;
+        }
+        err.hidden = true;
+        const data = Object.fromEntries(new FormData(form).entries());
+        btn.setAttribute('aria-busy', 'true');
+        this.dispatchEvent(new CustomEvent('submit-form', { detail: data, bubbles: true }));
+        setTimeout(() => {
+          btn.setAttribute('aria-busy', 'false');
+          btn.dataset.state = 'done';
+          form.reset();
+          inputs.forEach((el) => el.removeAttribute('aria-invalid'));
+          setTimeout(() => delete btn.dataset.state, 2000);
+        }, 500);
+      });
+    }
+  }
+  if (!customElements.get('r-contact-form')) customElements.define('r-contact-form', RContactForm);
+</script>
+<style is:global>
+  r-contact-form.r-cform { display: grid; gap: 20px; width: 100%; max-width: 560px; padding: clamp(20px, 3vw, 28px); border: 1px solid var(--border); container-type: inline-size; }
+  .r-cform__head { display: grid; gap: 6px; }
+  .r-cform__head h2 { margin: 0; font: 600 24px/1.2 var(--font-display); letter-spacing: -.015em; }
+  .r-cform__head p { margin: 0; font-size: 15px; color: var(--ink-muted); }
+  .r-cform__form { display: grid; gap: 14px; }
+  .r-cform__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .r-cform__foot { display: flex; justify-content: flex-start; margin-top: 4px; }
+  @container (max-width: 440px) {
+    .r-cform__row { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

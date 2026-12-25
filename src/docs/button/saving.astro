@@ -1,0 +1,16 @@
+---
+import Button from 'rombo/components/Button.astro';
+---
+<Button variant="primary" doneLabel="Saved" id="save">Save changes</Button>
+
+<script>
+  const save = document.getElementById('save')!;
+  save.addEventListener('click', async () => {
+    if (save.getAttribute('aria-busy') === 'true') return;
+    save.setAttribute('aria-busy', 'true');
+    await new Promise((r) => setTimeout(r, 900)); // your save goes here
+    save.setAttribute('aria-busy', 'false');
+    save.dataset.state = 'done';
+    setTimeout(() => delete save.dataset.state, 1800);
+  });
+</script>

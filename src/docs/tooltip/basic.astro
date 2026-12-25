@@ -1,0 +1,10 @@
+---
+import Tooltip from 'rombo/components/Tooltip.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<Tooltip text="Copy share link">
+  <Button variant="soft" icon="share" iconOnly aria-label="Share" />
+</Tooltip>
+<Tooltip text="Opens below the button" side="bottom">
+  <Button variant="outline">Hover or focus me</Button>
+</Tooltip>

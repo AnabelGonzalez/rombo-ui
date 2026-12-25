@@ -1,0 +1,35 @@
+---
+import Footer from 'rombo/components/Footer.astro';
+
+const columns = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Blocks', href: '/docs/' },
+      { label: 'Themes', href: '/docs/themes/' },
+      { label: 'Icons', href: '/docs/icons/' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Install', href: '/docs/install/' },
+      { label: 'MCP server', href: '/docs/mcp/' },
+    ],
+  },
+  {
+    title: 'Community',
+    links: [
+      { label: 'GitHub', href: '#' },
+      { label: 'License', href: '#' },
+    ],
+  },
+];
+---
+<Footer
+  layout="full"
+  brand="Rombo UI"
+  description="Copy-paste Astro blocks and animated components in plain CSS."
+  columns={columns}
+  copyright="MIT License. Built for Astro."
+/>

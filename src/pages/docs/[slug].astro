@@ -1,0 +1,98 @@
+---
+import Docs from '../../layouts/Docs.astro';
+import Code from '../../components/docs/Code.astro';
+import { components, componentFile, exampleComponent, exampleSource, toMarkdown } from '../../site/docs';
+import type { ComponentDoc } from '../../docs/types';
+
+export function getStaticPaths() {
+  return components.map((doc) => ({ params: { slug: doc.slug }, props: { doc } }));
+}
+const { doc } = Astro.props as { doc: ComponentDoc };
+const file = componentFile(doc);
+const toc = [
+  { id: 'usage', label: 'Usage' },
+  ...doc.examples.map((e) => ({ id: e.file, label: e.title })),
+  { id: 'props', label: 'Props' },
+  ...(doc.slots?.length ? [{ id: 'slots', label: 'Slots' }] : []),
+  ...(doc.events?.length ? [{ id: 'events', label: 'Events' }] : []),
+  { id: 'a11y', label: 'Accessibility' },
+];
+---
+<Docs title={doc.name} crumb={doc.group} lead={doc.summary} toc={toc} markdown={toMarkdown(doc)} source={`src/components/${file}`}>
+  <h2 id="usage">Usage</h2>
+  <Code code={`import ${file.replace('.astro', '')} from 'rombo/components/${file}';`} />
+
+  {doc.examples.map((e) => {
+    const Example = exampleComponent(doc.slug, e.file);
+    return (
+      <section id={e.file}>
+        <h2>{e.title}</h2>
+        <p class="dz-mute">{e.text}</p>
+        <div class="dz-demo r-box">
+          {e.full && (
+            <div class="dz-bar">
+              <div class="dz-vp" role="group" aria-label="Preview width">
+                <button type="button" class="is-on" data-vp="desktop">Desktop</button>
+                <button type="button" data-vp="mobile">Mobile</button>
+              </div>
+            </div>
+          )}
+          <div class:list={['dz-stage', e.full && 'is-full']}><Example /></div>
+          <Code code={(e.code ?? exampleSource(doc.slug, e.file)).trim()} flush />
+        </div>
+      </section>
+    );
+  })}
+
+  <h2 id="props">Props</h2>
+  <div class="dz-table r-box">
+    <table class="dz-props">
+      <thead><tr><th>Prop</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+      <tbody>{doc.props.map((p) => <tr><td><code>{p.name}</code></td><td><code class="dz-type">{p.type}</code></td><td>{p.default && <code>{p.default}</code>}</td><td>{p.description}</td></tr>)}</tbody>
+    </table>
+  </div>
+
+  {doc.slots?.length && (
+    <>
+      <h2 id="slots">Slots</h2>
+      <div class="dz-table r-box"><table>
+        <thead><tr><th>Slot</th><th>Holds</th></tr></thead>
+        <tbody>{doc.slots.map((s) => <tr><td><code>{s.name}</code></td><td>{s.description}</td></tr>)}</tbody>
+      </table></div>
+    </>
+  )}
+
+  {doc.events?.length && (
+    <>
+      <h2 id="events">Events</h2>
+      <div class="dz-table r-box"><table>
+        <thead><tr><th>Event</th><th>Detail</th><th>When</th></tr></thead>
+        <tbody>{doc.events.map((e) => <tr><td><code>{e.name}</code></td><td><code class="dz-type">{e.detail}</code></td><td>{e.description}</td></tr>)}</tbody>
+      </table></div>
+    </>
+  )}
+
+  <h2 id="a11y">Accessibility and motion</h2>
+  <ul class="dz-notes">{doc.a11y.map((a) => <li>{a}</li>)}</ul>
+</Docs>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.dz-vp').forEach((bar) => {
+    const stage = bar.closest('.dz-demo')?.querySelector<HTMLElement>('.dz-stage');
+    if (!stage) return;
+    bar.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-vp]');
+      if (!btn) return;
+      bar.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b === btn));
+      stage.classList.toggle('is-mobile', btn.dataset.vp === 'mobile');
+    });
+  });
+</script>
+
+<style is:global>
+  .dz-bar{display:flex;justify-content:flex-end;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .dz-vp{display:inline-flex;gap:2px;padding:2px;border-radius:var(--radius-sm);background:var(--panel)}
+  .dz-vp button{padding:4px 10px;border:0;border-radius:calc(var(--radius-sm) - 2px);background:none;color:var(--ink-muted);font:500 12.5px var(--font-sans);cursor:pointer}
+  .dz-vp button.is-on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-soft)}
+  .dz-stage.is-mobile{max-width:390px;margin-inline:auto;border-inline:1px solid var(--border)}
+</style>

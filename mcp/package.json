@@ -1,0 +1,21 @@
+{
+  "name": "rombo-ui-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MCP server for Rombo UI, on Cloudflare Workers.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "npm --prefix .. run registry && wrangler dev",
+    "deploy": "npm --prefix .. run registry && wrangler deploy",
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
+    "wrangler": "4.176.2"
+  }
+}

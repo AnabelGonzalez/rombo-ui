@@ -1,0 +1,70 @@
+{
+  "name": "Testimonials section",
+  "slug": "testimonials-section",
+  "group": "Blocks",
+  "summary": "Section header paired with styled testimonial quote cards inside a Carousel.",
+  "import": "import TestimonialsSection from 'rombo/components/TestimonialsSection.astro';",
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Section heading.",
+      "default": "'What people say'"
+    },
+    {
+      "name": "subtitle",
+      "type": "string",
+      "description": "Supporting copy under the heading."
+    },
+    {
+      "name": "items",
+      "type": "{ quote: string; author: string; role?: string }[]",
+      "description": "Testimonials to display."
+    },
+    {
+      "name": "perView",
+      "type": "1 | 2 | 3",
+      "description": "Cards visible at once on wide screens.",
+      "default": "2"
+    }
+  ],
+  "slots": [
+    {
+      "name": "title",
+      "description": "Custom section heading markup (overrides title prop)."
+    },
+    {
+      "name": "subtitle",
+      "description": "Custom supporting copy markup (overrides subtitle prop)."
+    }
+  ],
+  "events": [],
+  "examples": [
+    {
+      "title": "Quote carousel",
+      "text": "Pass quotes with author names and optional roles.",
+      "code": "---\nimport TestimonialsSection from 'rombo/components/TestimonialsSection.astro';\n\nconst items = [\n  { quote: 'The calmest hour of my week. I book the next session before I leave.', author: 'Priya S.', role: 'Weekly member' },\n  { quote: 'Warm stones, warm towels, no rush. Exactly what I needed.', author: 'Tom W.', role: 'First visit' },\n  { quote: 'Booking took a minute and the reminder arrived right on time.', author: 'Jules K.', role: 'Gift voucher' },\n];\n---\n<TestimonialsSection\n  title=\"Loved by members\"\n  subtitle=\"Notes from recent sessions and workshops.\"\n  items={items}\n/>",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "Inherits keyboard navigation and slide labels from Carousel.",
+    "Uses figure, blockquote, and figcaption elements for semantic quotes."
+  ],
+  "docs": "# Testimonials section\n\nSection header paired with styled testimonial quote cards inside a Carousel.\n\n## Usage\n\n```astro\nimport TestimonialsSection from 'rombo/components/TestimonialsSection.astro';\n```\n\n## Quote carousel\n\nPass quotes with author names and optional roles.\n\n```astro\n---\nimport TestimonialsSection from 'rombo/components/TestimonialsSection.astro';\n\nconst items = [\n  { quote: 'The calmest hour of my week. I book the next session before I leave.', author: 'Priya S.', role: 'Weekly member' },\n  { quote: 'Warm stones, warm towels, no rush. Exactly what I needed.', author: 'Tom W.', role: 'First visit' },\n  { quote: 'Booking took a minute and the reminder arrived right on time.', author: 'Jules K.', role: 'Gift voucher' },\n];\n---\n<TestimonialsSection\n  title=\"Loved by members\"\n  subtitle=\"Notes from recent sessions and workshops.\"\n  items={items}\n/>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| title | `string` | `'What people say'` | Section heading. |\n| subtitle | `string` |  | Supporting copy under the heading. |\n| items | `{ quote: string; author: string; role?: string }[]` |  | Testimonials to display. |\n| perView | `1 \\| 2 \\| 3` | `2` | Cards visible at once on wide screens. |\n\n## Slots\n\n- title: Custom section heading markup (overrides title prop).\n- subtitle: Custom supporting copy markup (overrides subtitle prop).\n\n## Accessibility and motion\n\n- Inherits keyboard navigation and slide labels from Carousel.\n- Uses figure, blockquote, and figcaption elements for semantic quotes.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/TestimonialsSection.astro",
+      "content": "---\n/**\n * TestimonialsSection: section heading paired with styled quote cards inside a Carousel.\n */\nimport Carousel from './Carousel.astro';\n\ninterface Testimonial {\n  quote: string;\n  author: string;\n  role?: string;\n}\ninterface Props {\n  title?: string;\n  subtitle?: string;\n  items: Testimonial[];\n  perView?: 1 | 2 | 3;\n  label?: string;\n  class?: string;\n  [key: string]: unknown;\n}\nconst {\n  title = 'What people say',\n  subtitle,\n  items,\n  perView = 2,\n  label = 'Testimonials',\n  class: cls,\n  ...rest\n} = Astro.props;\nconst hasTitle = Astro.slots.has('title');\nconst hasSubtitle = Astro.slots.has('subtitle');\n---\n<section class:list={['r-testi', cls]} {...rest}>\n  {(hasTitle || title || hasSubtitle || subtitle) && (\n    <header class=\"r-testi__head\">\n      {(hasTitle || title) && <h2>{hasTitle ? <slot name=\"title\" /> : title}</h2>}\n      {(hasSubtitle || subtitle) && <p>{hasSubtitle ? <slot name=\"subtitle\" /> : subtitle}</p>}\n    </header>\n  )}\n  <Carousel label={label} perView={perView}>\n    {items.map((item) => (\n      <figure class=\"r-testi__card r-box\">\n        <blockquote>{item.quote}</blockquote>\n        <figcaption>\n          <span class=\"r-testi__av\" aria-hidden=\"true\">{item.author[0]?.toUpperCase()}</span>\n          <span>\n            <strong>{item.author}</strong>\n            {item.role && <small>{item.role}</small>}\n          </span>\n        </figcaption>\n      </figure>\n    ))}\n  </Carousel>\n</section>\n<style is:global>\n  .r-testi { display: grid; gap: 22px; width: 100%; }\n  .r-testi__head { display: grid; gap: 8px; max-width: 40rem; }\n  .r-testi__head h2 { margin: 0; font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--font-display); letter-spacing: -.02em; }\n  .r-testi__head p { margin: 0; font-size: 16px; color: var(--ink-muted); }\n  .r-testi__card { display: grid; gap: 16px; align-content: space-between; min-height: 184px; padding: 22px; border: 1px solid var(--border); }\n  .r-testi__card blockquote { margin: 0; font-size: 17px; line-height: 1.5; color: var(--ink); }\n  .r-testi__card figcaption { display: flex; align-items: center; gap: 10px; }\n  .r-testi__card strong { display: block; font: 600 15px/1.2 var(--font-sans); }\n  .r-testi__card small { display: block; font-size: 13.5px; color: var(--ink-muted); }\n  .r-testi__av { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-full); background: var(--primary); color: var(--on-color); font: 600 14px var(--font-sans); }\n  .r-testi__card:nth-child(even) .r-testi__av { background: var(--accent); }\n</style>\n"
+    },
+    {
+      "path": "src/rombo/components/Carousel.astro",
+      "content": "---\n/**\n * Carousel: swipe or use the arrows. Each child of the default slot is one slide.\n * Slides snap into place and the active dot stretches.\n */\ninterface Props { label: string; perView?: 1 | 2 | 3; class?: string; [key: string]: unknown }\nconst { label, perView = 2, class: cls, ...rest } = Astro.props;\n---\n<r-carousel class:list={['r-car', cls]} style={`--per:${perView}`} {...rest}>\n  <div class=\"r-car__track\" tabindex=\"0\" aria-label={label}><slot /></div>\n  <div class=\"r-car__nav\">\n    <div class=\"r-car__dots\" role=\"group\" aria-label={`Choose a slide in ${label}`}></div>\n    <div class=\"r-car__arrows\">\n      <button type=\"button\" class=\"r-btn r-btn--icon\" data-dir=\"-1\" aria-label=\"Previous\"><span class=\"r-icon r-i-previous\" aria-hidden=\"true\"></span></button>\n      <button type=\"button\" class=\"r-btn r-btn--icon\" data-dir=\"1\" aria-label=\"Next\"><span class=\"r-icon r-i-next\" aria-hidden=\"true\"></span></button>\n    </div>\n  </div>\n</r-carousel>\n<script>\n  import { prefersReducedMotion } from '../lib/motion';\n  class RCarousel extends HTMLElement {\n    private ro?: ResizeObserver;\n    connectedCallback() {\n      if (this.dataset.ready) return; this.dataset.ready = '1';\n      const tr = this.querySelector<HTMLElement>('.r-car__track')!, dots = this.querySelector<HTMLElement>('.r-car__dots')!;\n      const sl = [...tr.children] as HTMLElement[];\n      sl.forEach((s, i) => { s.setAttribute('aria-label', `${i + 1} of ${sl.length}`); s.setAttribute('role', 'group'); });\n      const [prev, next] = this.querySelectorAll<HTMLButtonElement>('[data-dir]');\n      const left = (s: HTMLElement) => s.offsetLeft - tr.offsetLeft;\n      let stops: number[] = [];\n      let ds: HTMLButtonElement[] = [];\n\n      const computeStops = () => {\n        const max = Math.max(0, tr.scrollWidth - tr.clientWidth);\n        const list: number[] = [];\n        for (const s of sl) {\n          const x = Math.min(left(s), max);\n          if (!list.length || x - list[list.length - 1] > 8) list.push(x);\n        }\n        return list.length ? list : [0];\n      };\n\n      const now = () => {\n        if (!stops.length) return 0;\n        let k = 0, best = 1e9;\n        stops.forEach((x, i) => { const d = Math.abs(x - tr.scrollLeft); if (d < best) { best = d; k = i; } });\n        return k;\n      };\n\n      const go = (i: number) => {\n        i = Math.max(0, Math.min(stops.length - 1, i));\n        tr.scrollTo({ left: stops[i], behavior: prefersReducedMotion() ? 'auto' : 'smooth' });\n      };\n\n      const upd = () => {\n        const k = now();\n        ds.forEach((d, i) => d.setAttribute('aria-current', String(i === k)));\n        prev.disabled = k <= 0;\n        next.disabled = k >= stops.length - 1;\n      };\n\n      const rebuild = () => {\n        stops = computeStops();\n        if (ds.length !== stops.length) {\n          dots.innerHTML = stops.map((_, i) => `<button type=\"button\" aria-label=\"Position ${i + 1} of ${stops.length}\"></button>`).join('');\n          ds = [...dots.querySelectorAll<HTMLButtonElement>('button')];\n          ds.forEach((d, i) => d.addEventListener('click', () => go(i)));\n        }\n        upd();\n      };\n\n      tr.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });\n      prev.addEventListener('click', () => go(now() - 1));\n      next.addEventListener('click', () => go(now() + 1));\n      tr.addEventListener('keydown', (e) => {\n        if (e.key === 'ArrowRight') { e.preventDefault(); go(now() + 1); }\n        if (e.key === 'ArrowLeft') { e.preventDefault(); go(now() - 1); }\n      });\n      rebuild();\n      this.ro = new ResizeObserver(rebuild);\n      this.ro.observe(tr);\n    }\n    disconnectedCallback() {\n      this.ro?.disconnect();\n    }\n  }\n  if (!customElements.get('r-carousel')) customElements.define('r-carousel', RCarousel);\n</script>\n<style is:global>\n  r-carousel{display:grid;gap:14px}\n  .r-car__track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px}\n  .r-car__track::-webkit-scrollbar{display:none}\n  .r-car__track>*{flex:0 0 calc((100% - (var(--per) - 1) * 12px) / var(--per));scroll-snap-align:start;margin:0}\n  @media (max-width:600px){.r-car__track>*{flex-basis:88%}}\n  .r-car__nav{display:flex;align-items:center;justify-content:space-between;gap:12px}.r-car__arrows{display:flex;gap:8px}\n  .r-car__dots{display:flex;gap:6px}\n  .r-car__dots button{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:4px;background:var(--border-strong);opacity:.45;cursor:pointer;transition:width .4s var(--ease-glide),opacity .3s,background .3s}\n  .r-car__dots button::after{content:\"\";position:absolute;inset:-18px -4px}\n  .r-car__dots button[aria-current=true]{width:26px;opacity:1;background:var(--ink)}\n  @media (prefers-reduced-motion:reduce){.r-car__track{scroll-behavior:auto}.r-car__dots button{transition:none}}\n</style>\n"
+    },
+    {
+      "path": "src/rombo/lib/motion.ts",
+      "content": "/** True when the user has enabled reduced motion in their OS or browser settings. */\nexport const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n/** Run a DOM update inside a View Transition when supported and reduced motion is off. */\nexport function withViewTransition(change: () => void): { finished: Promise<unknown>; ready: Promise<unknown> } {\n  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown>; ready: Promise<unknown> } };\n  if (d.startViewTransition && !prefersReducedMotion()) return d.startViewTransition(change);\n  change();\n  return { finished: Promise.resolve(), ready: Promise.resolve() };\n}\n"
+    }
+  ]
+}

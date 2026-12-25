@@ -1,0 +1,37 @@
+---
+/**
+ * Alert: inline status callout with an icon, optional title, and default body slot.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+interface Props {
+  variant?: 'info' | 'success' | 'warning' | 'danger';
+  title?: string;
+  icon?: IconName;
+  class?: string;
+  [key: string]: unknown;
+}
+const { variant = 'info', title, icon, class: cls, ...rest } = Astro.props;
+const defaultIcon: Record<string, IconName> = { info: 'info', success: 'success', warning: 'warning', danger: 'error' };
+const role = variant === 'danger' || variant === 'warning' ? 'alert' : 'status';
+---
+<div class:list={['r-alert', `r-alert--${variant}`, cls]} role={role} {...rest}>
+  <span class="r-alert__ic"><Icon name={icon ?? defaultIcon[variant]} /></span>
+  <div class="r-alert__body">
+    {title && <strong class="r-alert__title">{title}</strong>}
+    <div class="r-alert__text"><slot /></div>
+  </div>
+</div>
+<style is:global>
+  .r-alert { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 14px 16px; border-radius: var(--radius); background: var(--tint); color: var(--on-tint); font-size: 15px; line-height: 1.5; }
+  .r-alert--success { background: color-mix(in oklab, var(--success) 32%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in oklab, var(--success) 65%, var(--border)); }
+  .r-alert--warning { background: color-mix(in oklab, var(--warning) 32%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in oklab, var(--warning) 65%, var(--border)); }
+  .r-alert--danger { background: color-mix(in oklab, var(--danger) 28%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in oklab, var(--danger) 65%, var(--border)); }
+  .r-alert__ic { flex: none; margin-top: 2px; }
+  .r-alert--success .r-alert__ic { color: var(--success-ink); }
+  .r-alert--danger .r-alert__ic { color: var(--danger-ink); }
+  .r-alert__body { display: grid; gap: 2px; min-width: 0; }
+  .r-alert__title { font-weight: 600; }
+  .r-alert__text > p { margin: 0; }
+</style>

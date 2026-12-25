@@ -1,0 +1,70 @@
+{
+  "name": "Dialog",
+  "slug": "dialog",
+  "group": "Feedback",
+  "summary": "Expands from the trigger button and collapses back into it.",
+  "import": "import Dialog from 'rombo/components/Dialog.astro';",
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Heading of the dialog."
+    }
+  ],
+  "slots": [
+    {
+      "name": "trigger",
+      "description": "The button that opens the dialog."
+    },
+    {
+      "name": "default",
+      "description": "The message."
+    },
+    {
+      "name": "actions",
+      "description": "Buttons along the bottom. Give each a data-close value."
+    },
+    {
+      "name": "icon",
+      "description": "Optional icon beside the title."
+    }
+  ],
+  "events": [
+    {
+      "name": "close",
+      "detail": "string",
+      "description": "The data-close value of the button that closed it, or an empty string."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Confirm a delete",
+      "text": "Any element with data-close closes the dialog and sends its value in a close event.",
+      "code": "---\nimport Dialog from 'rombo/components/Dialog.astro';\nimport Button from 'rombo/components/Button.astro';\n---\n<Dialog title=\"Delete this project?\">\n  <Button slot=\"trigger\" variant=\"soft\" icon=\"delete\">Delete project</Button>\n  <p>The project and its three pages will be removed.</p>\n  <Button slot=\"actions\" variant=\"ghost\" data-close=\"cancel\">Cancel</Button>\n  <Button slot=\"actions\" variant=\"primary\" data-close=\"delete\">Delete</Button>\n</Dialog>",
+      "dependencies": [
+        "button"
+      ]
+    }
+  ],
+  "exampleDependencies": [
+    "button"
+  ],
+  "a11y": [
+    "Uses the native dialog element, so focus stays inside while it is open.",
+    "Focus moves to the dialog when it opens. Tab then reaches the buttons.",
+    "Escape closes it, and focus returns to the trigger.",
+    "The title labels the dialog.",
+    "With reduced motion enabled, it opens and closes without scaling."
+  ],
+  "docs": "# Dialog\n\nExpands from the trigger button and collapses back into it.\n\n## Usage\n\n```astro\nimport Dialog from 'rombo/components/Dialog.astro';\n```\n\n## Confirm a delete\n\nAny element with data-close closes the dialog and sends its value in a close event.\n\n```astro\n---\nimport Dialog from 'rombo/components/Dialog.astro';\nimport Button from 'rombo/components/Button.astro';\n---\n<Dialog title=\"Delete this project?\">\n  <Button slot=\"trigger\" variant=\"soft\" icon=\"delete\">Delete project</Button>\n  <p>The project and its three pages will be removed.</p>\n  <Button slot=\"actions\" variant=\"ghost\" data-close=\"cancel\">Cancel</Button>\n  <Button slot=\"actions\" variant=\"primary\" data-close=\"delete\">Delete</Button>\n</Dialog>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| title | `string` |  | Heading of the dialog. |\n\n## Slots\n\n- trigger: The button that opens the dialog.\n- default: The message.\n- actions: Buttons along the bottom. Give each a data-close value.\n- icon: Optional icon beside the title.\n\n## Events\n\n- close (detail: string): The data-close value of the button that closed it, or an empty string.\n\n## Accessibility and motion\n\n- Uses the native dialog element, so focus stays inside while it is open.\n- Focus moves to the dialog when it opens. Tab then reaches the buttons.\n- Escape closes it, and focus returns to the trigger.\n- The title labels the dialog.\n- With reduced motion enabled, it opens and closes without scaling.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Dialog.astro",
+      "content": "---\n/**\n * Dialog: expands from the trigger button and collapses back into it.\n * Put the opening button in the \"trigger\" slot and action buttons in the \"actions\" slot.\n * Any element with data-close inside the dialog closes it and sends its value in a \"close\" event.\n */\ninterface Props { title: string; class?: string; [key: string]: unknown }\nconst { title, class: cls, ...rest } = Astro.props;\nconst id = 'dlg-' + Math.random().toString(36).slice(2, 8);\n---\n<r-dialog class={cls} {...rest}>\n  <span class=\"r-dlg__trigger\"><slot name=\"trigger\" /></span>\n  <dialog class=\"r-dlg\" aria-labelledby={id} tabindex=\"-1\">\n    <slot name=\"icon\" />\n    <h2 id={id}>{title}</h2>\n    <div class=\"r-dlg__body\"><slot /></div>\n    <div class=\"r-dlg__actions\"><slot name=\"actions\" /></div>\n  </dialog>\n</r-dialog>\n<script>\n  import { withViewTransition } from '../lib/motion';\n  class RDialog extends HTMLElement {\n    connectedCallback() {\n      if (this.dataset.ready) return; this.dataset.ready = '1';\n      const go = this.querySelector<HTMLElement>('.r-dlg__trigger > *')!, dlg = this.querySelector('dialog')!;\n      const nm = (el: HTMLElement, on: boolean) => { el.style.viewTransitionName = on ? 'r-dbox' : ''; };\n      go.addEventListener('click', () => { nm(go, true); withViewTransition(() => { nm(go, false); nm(dlg, true); dlg.showModal(); dlg.focus(); }).finished.then(() => nm(dlg, false)); });\n      const close = (value: string) => {\n        if (!dlg.open) return; nm(dlg, true);\n        withViewTransition(() => { nm(dlg, false); dlg.close(); nm(go, true); }).finished.then(() => { nm(go, false); go.focus(); });\n        this.dispatchEvent(new CustomEvent('close', { detail: value, bubbles: true }));\n      };\n      dlg.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-close]'); if (b) close(b.dataset.close || ''); else if (e.target === dlg) close('cancel'); });\n      dlg.addEventListener('cancel', (e) => { e.preventDefault(); close('cancel'); });\n    }\n  }\n  if (!customElements.get('r-dialog')) customElements.define('r-dialog', RDialog);\n</script>\n<style is:global>\n  r-dialog{display:contents}\n  .r-dlg{width:min(440px,calc(100vw - 32px));padding:24px;border:0;border-radius:var(--radius);background:var(--surface);color:var(--ink)}\n  [data-mode=dark] .r-dlg{background:var(--panel)}\n  .r-dlg::backdrop{background:#0008}\n  /* The dialog itself takes focus when it opens, so no button shows a focus ring until you press Tab. */\n  .r-dlg:focus,.r-dlg:focus-visible{outline:none}\n  .r-dlg h2{margin:0 0 8px;font:600 20px/1.25 var(--font-sans)}\n  .r-dlg__body{color:var(--ink-muted)}.r-dlg__body>*{margin:0}\n  .r-dlg__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}\n  ::view-transition-group(r-dbox){animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}\n  ::view-transition-old(r-dbox),::view-transition-new(r-dbox){width:100%;height:100%;object-fit:cover;object-position:top}\n  ::view-transition-old(r-dbox){animation:none;opacity:0}::view-transition-new(r-dbox){animation:none;opacity:1}\n</style>\n"
+    },
+    {
+      "path": "src/rombo/lib/motion.ts",
+      "content": "/** True when the user has enabled reduced motion in their OS or browser settings. */\nexport const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n/** Run a DOM update inside a View Transition when supported and reduced motion is off. */\nexport function withViewTransition(change: () => void): { finished: Promise<unknown>; ready: Promise<unknown> } {\n  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown>; ready: Promise<unknown> } };\n  if (d.startViewTransition && !prefersReducedMotion()) return d.startViewTransition(change);\n  change();\n  return { finished: Promise.resolve(), ready: Promise.resolve() };\n}\n"
+    }
+  ]
+}

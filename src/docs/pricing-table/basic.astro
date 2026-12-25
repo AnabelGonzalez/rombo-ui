@@ -1,0 +1,10 @@
+---
+import PricingTable from 'rombo/components/PricingTable.astro';
+
+const plans = [
+  { name: 'Starter', description: 'For one small site', monthly: 12, features: ['One website', 'Basic components', 'Email support'] },
+  { name: 'Studio', description: 'For freelancers', monthly: 29, features: ['Ten websites', 'Every component', 'Priority support'], featured: true },
+  { name: 'Agency', description: 'For teams', monthly: 79, features: ['Unlimited websites', 'Team seats', 'Custom themes'] },
+];
+---
+<PricingTable plans={plans} yearlyDiscount={0.2} />

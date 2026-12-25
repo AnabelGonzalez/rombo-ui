@@ -1,0 +1,17 @@
+---
+import Input from 'rombo/components/Input.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<form class="r-stack r-gap-3" onsubmit="event.preventDefault()">
+  <Input
+    label="Work email"
+    type="email"
+    placeholder="alex@company.com"
+    required
+    validate
+    errorMessage="Enter a valid work email address."
+  />
+  <div>
+    <Button type="submit" variant="primary">Continue</Button>
+  </div>
+</form>

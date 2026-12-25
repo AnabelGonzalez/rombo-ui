@@ -1,0 +1,10 @@
+---
+import Dialog from 'rombo/components/Dialog.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<Dialog title="Delete this project?">
+  <Button slot="trigger" variant="soft" icon="delete">Delete project</Button>
+  <p>The project and its three pages will be removed.</p>
+  <Button slot="actions" variant="ghost" data-close="cancel">Cancel</Button>
+  <Button slot="actions" variant="primary" data-close="delete">Delete</Button>
+</Dialog>

@@ -1,0 +1,101 @@
+---
+/**
+ * Carousel: swipe or use the arrows. Each child of the default slot is one slide.
+ * Slides snap into place and the active dot stretches.
+ */
+interface Props { label: string; perView?: 1 | 2 | 3; class?: string; [key: string]: unknown }
+const { label, perView = 2, class: cls, ...rest } = Astro.props;
+---
+<r-carousel class:list={['r-car', cls]} style={`--per:${perView}`} {...rest}>
+  <div class="r-car__track" tabindex="0" aria-label={label}><slot /></div>
+  <div class="r-car__nav">
+    <div class="r-car__dots" role="group" aria-label={`Choose a slide in ${label}`}></div>
+    <div class="r-car__arrows">
+      <button type="button" class="r-btn r-btn--icon" data-dir="-1" aria-label="Previous"><span class="r-icon r-i-previous" aria-hidden="true"></span></button>
+      <button type="button" class="r-btn r-btn--icon" data-dir="1" aria-label="Next"><span class="r-icon r-i-next" aria-hidden="true"></span></button>
+    </div>
+  </div>
+</r-carousel>
+<script>
+  import { prefersReducedMotion } from '../lib/motion';
+  class RCarousel extends HTMLElement {
+    private ro?: ResizeObserver;
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const tr = this.querySelector<HTMLElement>('.r-car__track')!, dots = this.querySelector<HTMLElement>('.r-car__dots')!;
+      const sl = [...tr.children] as HTMLElement[];
+      sl.forEach((s, i) => { s.setAttribute('aria-label', `${i + 1} of ${sl.length}`); s.setAttribute('role', 'group'); });
+      const [prev, next] = this.querySelectorAll<HTMLButtonElement>('[data-dir]');
+      const left = (s: HTMLElement) => s.offsetLeft - tr.offsetLeft;
+      let stops: number[] = [];
+      let ds: HTMLButtonElement[] = [];
+
+      const computeStops = () => {
+        const max = Math.max(0, tr.scrollWidth - tr.clientWidth);
+        const list: number[] = [];
+        for (const s of sl) {
+          const x = Math.min(left(s), max);
+          if (!list.length || x - list[list.length - 1] > 8) list.push(x);
+        }
+        return list.length ? list : [0];
+      };
+
+      const now = () => {
+        if (!stops.length) return 0;
+        let k = 0, best = 1e9;
+        stops.forEach((x, i) => { const d = Math.abs(x - tr.scrollLeft); if (d < best) { best = d; k = i; } });
+        return k;
+      };
+
+      const go = (i: number) => {
+        i = Math.max(0, Math.min(stops.length - 1, i));
+        tr.scrollTo({ left: stops[i], behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      };
+
+      const upd = () => {
+        const k = now();
+        ds.forEach((d, i) => d.setAttribute('aria-current', String(i === k)));
+        prev.disabled = k <= 0;
+        next.disabled = k >= stops.length - 1;
+      };
+
+      const rebuild = () => {
+        stops = computeStops();
+        if (ds.length !== stops.length) {
+          dots.innerHTML = stops.map((_, i) => `<button type="button" aria-label="Position ${i + 1} of ${stops.length}"></button>`).join('');
+          ds = [...dots.querySelectorAll<HTMLButtonElement>('button')];
+          ds.forEach((d, i) => d.addEventListener('click', () => go(i)));
+        }
+        upd();
+      };
+
+      tr.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true });
+      prev.addEventListener('click', () => go(now() - 1));
+      next.addEventListener('click', () => go(now() + 1));
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(now() + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(now() - 1); }
+      });
+      rebuild();
+      this.ro = new ResizeObserver(rebuild);
+      this.ro.observe(tr);
+    }
+    disconnectedCallback() {
+      this.ro?.disconnect();
+    }
+  }
+  if (!customElements.get('r-carousel')) customElements.define('r-carousel', RCarousel);
+</script>
+<style is:global>
+  r-carousel{display:grid;gap:14px}
+  .r-car__track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px}
+  .r-car__track::-webkit-scrollbar{display:none}
+  .r-car__track>*{flex:0 0 calc((100% - (var(--per) - 1) * 12px) / var(--per));scroll-snap-align:start;margin:0}
+  @media (max-width:600px){.r-car__track>*{flex-basis:88%}}
+  .r-car__nav{display:flex;align-items:center;justify-content:space-between;gap:12px}.r-car__arrows{display:flex;gap:8px}
+  .r-car__dots{display:flex;gap:6px}
+  .r-car__dots button{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:4px;background:var(--border-strong);opacity:.45;cursor:pointer;transition:width .4s var(--ease-glide),opacity .3s,background .3s}
+  .r-car__dots button::after{content:"";position:absolute;inset:-18px -4px}
+  .r-car__dots button[aria-current=true]{width:26px;opacity:1;background:var(--ink)}
+  @media (prefers-reduced-motion:reduce){.r-car__track{scroll-behavior:auto}.r-car__dots button{transition:none}}
+</style>

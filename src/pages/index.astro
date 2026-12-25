@@ -1,0 +1,379 @@
+---
+import Base from '../layouts/Base.astro';
+import Section from '../components/demo/Section.astro';
+import Art from '../components/demo/Art.astro';
+import Button from '../components/Button.astro';
+import Badge from '../components/Badge.astro';
+import Tabs from '../components/Tabs.astro';
+import Accordion from '../components/Accordion.astro';
+import ExpandCard from '../components/ExpandCard.astro';
+import RollingNumber from '../components/RollingNumber.astro';
+import Toaster from '../components/Toaster.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+import Dialog from '../components/Dialog.astro';
+import Dropdown from '../components/Dropdown.astro';
+import PricingTable from '../components/PricingTable.astro';
+import Navbar from '../components/Navbar.astro';
+import Carousel from '../components/Carousel.astro';
+import StatCard from '../components/StatCard.astro';
+import Icon from '../components/Icon.astro';
+import Table from '../components/Table.astro';
+import Input from '../components/Input.astro';
+import Switch from '../components/Switch.astro';
+import Range from '../components/Range.astro';
+import Steps from '../components/Steps.astro';
+import Alert from '../components/Alert.astro';
+import Drawer from '../components/Drawer.astro';
+import Logo from '../components/docs/Logo.astro';
+import ThemeControls from '../components/docs/ThemeControls.astro';
+import Hero from '../components/Hero.astro';
+import { components as allComponents } from '../site/docs';
+
+const faq = [
+  { q: 'Does it need Tailwind?', a: 'No. The styles are plain CSS with a short list of colour names you can change.' },
+  { q: 'Can I use my own colours?', a: 'Yes. A theme is two pastel colours. Set them once and every component follows.' },
+  { q: 'What if someone turns animations off?', a: 'The components follow that setting and change straight away with no movement.' },
+];
+const plans = [
+  { name: 'Starter', description: 'For one small site', monthly: 12, features: ['One website', 'Basic components', 'Email support'] },
+  { name: 'Studio', description: 'For freelancers', monthly: 29, features: ['Ten websites', 'Every component', 'Priority support'], featured: true },
+  { name: 'Agency', description: 'For teams', monthly: 79, features: ['Unlimited websites', 'Team seats', 'Custom themes'] },
+];
+const quotes = [
+  ['The calmest hour of my week. I book the next one before I leave.', 'Priya S.', 'Weekly member'],
+  ['Warm stones, warm towels, no rush. Exactly what I needed.', 'Tom W.', 'First visit'],
+  ['The breathwork class fixed my sleep in about two weeks.', 'Ana R.', 'Evening class'],
+  ['Booking took a minute and the reminder came right on time.', 'Jules K.', 'Gift voucher'],
+];
+const code = {
+  button: `<Button variant="primary" doneLabel="Saved">\n  Save changes\n</Button>`,
+  badge: `<Badge variant="accent">New</Badge>\n<Badge count>3</Badge>`,
+  tabs: `<Tabs label="Trip plan" items={[\n  { label: 'Plan', slot: 'plan' },\n  { label: 'Costs', slot: 'costs' },\n]}>\n  <ul slot="plan">…</ul>\n  <ul slot="costs">…</ul>\n</Tabs>`,
+  accordion: `<Accordion\n  items={questions}\n  marker="button"\n  icon="plus"\n/>`,
+  card: `<ExpandCard title="Clay" subtitle="Three evenings">\n  <img slot="media" src={clay} alt="" />\n  <p>You take home two bowls.</p>\n</ExpandCard>`,
+  number: `<RollingNumber value={57} prefix="$" />`,
+  toast: `<Toaster />\n\n<script>\n  import { toast } from 'rombo/lib/toast';\n  toast('Draft saved');\n</script>`,
+  dialog: `<Dialog title="Delete this project?">\n  <Button slot="trigger">Delete project</Button>\n  <p>The project will be removed.</p>\n  <Button slot="actions" data-close="cancel">Cancel</Button>\n  <Button slot="actions" variant="primary" data-close="delete">Delete</Button>\n</Dialog>`,
+  dropdown: `<Dropdown label="Account" items={[\n  { label: 'Profile', icon: 'user' },\n  { label: 'Log out', icon: 'logout', divider: true },\n]} />`,
+  pricing: `<PricingTable plans={plans} yearlyDiscount={0.2} />`,
+  navbar: `<Navbar brand="Still Room" links={links}>\n  <Button slot="action" variant="primary">Book</Button>\n</Navbar>`,
+  carousel: `<Carousel label="Testimonials">\n  {quotes.map((q) => <figure>…</figure>)}\n</Carousel>`,
+  stats: `<StatCard label="Revenue" value={4860} prefix="$"\n  trend={12} series={weekly} />`,
+  table: `<Table columns={columns} rows={rows} striped />`,
+  forms: `<Input label="Email" type="email" />\n<Range label="Capacity" min={2} max={16} value={8} />\n<Switch label="Email reminders" checked />`,
+  steps: `<Steps current={1} items={[\n  { label: 'Init CLI' },\n  { label: 'Pick theme' },\n  { label: 'Deploy' },\n]} />`,
+  theme: `<ThemeSwitch themes={['dusk', 'peony', 'stone']} />`,
+};
+const demoCols = [
+  { key: 'name', label: 'Class', sortable: true },
+  { key: 'spots', label: 'Spots', align: 'right' as const, sortable: true },
+  { key: 'price', label: 'Price', align: 'right' as const, sortable: true },
+];
+const demoRows = [
+  { name: 'Wheel throwing', spots: 4, price: '$45' },
+  { name: 'Block printing', spots: 8, price: '$38' },
+  { name: 'Hand weaving', spots: 2, price: '$60' },
+];
+---
+<Base title="Rombo UI: Astro UI component library in plain CSS" description="Build Astro websites with 42 ready-to-use components, smooth animations, and customisable themes. No React or Tailwind required.">
+  <a class="r-skip" href="#main">Skip to main content</a>
+  <nav class="site-nav" aria-label="Primary">
+    <div class="in top">
+      <a class="brand" href="/" aria-label="Rombo UI"><Logo height={44} /></a>
+      <span class="links">
+        <a class="nav-link" href="/docs/">Docs</a>
+        <Button variant="soft" size="sm" icon="github" href="https://github.com/" class="gh-btn" aria-label="GitHub"><span class="gh-label">GitHub</span></Button>
+        <ThemeControls />
+      </span>
+    </div>
+  </nav>
+  <Hero
+    layout="full"
+    tone="primary"
+    class="home-hero"
+    title="Astro UI components in plain CSS"
+    subtitle={`Build Astro websites with ${allComponents.length} ready-to-use components, smooth animations, and customisable themes. No React or Tailwind required.`}
+  >
+    <span slot="eyebrow">MIT Open Source · MCP Ready</span>
+    <Fragment slot="actions">
+      <Button variant="primary" href="/docs/install/">Get started</Button>
+      <Button variant="outline" href="/docs/" class="hero-explore">Explore docs</Button>
+      <Button variant="soft" id="hero-cli" doneLabel="Copied" class="hero-cli" aria-label="Copy install command"><span>$ npx rombo-ui init</span><Icon name="copy" size="sm" /></Button>
+    </Fragment>
+    <div slot="media" class="tiles" id="tiles" aria-hidden="true">{Array.from({ length: 16 }, () => <i></i>)}</div>
+  </Hero>
+  <main id="main">
+    <Section id="button" title="Button" text="Shows progress and success without changing size." code={code.button}>
+      <div class="row"><Button variant="primary" doneLabel="Saved" id="save">Save changes</Button><Button variant="soft">Soft</Button><Button>Outline</Button><Button variant="ghost">Ghost</Button></div>
+      <div class="row"><Button variant="primary" size="sm" icon="add">Small</Button><Button variant="primary" icon="add">Medium</Button><Button variant="primary" size="lg" icon="add">Large</Button></div>
+    </Section>
+    <Section id="badge" title="Badge" text="Short labels and counts. Status badges always carry an icon." code={code.badge}>
+      <div class="row"><Badge>Soft</Badge><Badge variant="filled">Filled</Badge><Badge variant="accent">New</Badge><Badge variant="success" icon="success">Paid</Badge><Badge variant="warning" icon="warning">Due soon</Badge><Badge variant="danger" icon="error">Overdue</Badge><Badge count>3</Badge></div>
+    </Section>
+    <Section id="tabs" title="Tabs" text="The active indicator slides toward the selected tab and the panel transitions from that side." code={code.tabs}>
+      <Tabs label="Trip plan" items={[{ label: 'Plan', slot: 'plan' }, { label: 'Packing', slot: 'packing' }, { label: 'Costs', slot: 'costs' }]}>
+        <ul slot="plan" class="list"><li><span>Friday</span><span>Drive to the coast</span></li><li><span>Saturday</span><span>Lighthouse walk</span></li><li><span>Sunday</span><span>Markets, then home</span></li></ul>
+        <ul slot="packing" class="list"><li><span>Clothes</span><span>Rain jacket, swimmers</span></li><li><span>Kitchen</span><span>Kettle, two mugs</span></li><li><span>Beach</span><span>Towels, sunscreen</span></li></ul>
+        <ul slot="costs" class="list"><li><span>Cabin, two nights</span><span>$320</span></li><li><span>Fuel</span><span>$70</span></li><li><span>Food</span><span>$140</span></li></ul>
+      </Tabs>
+    </Section>
+    <Section id="accordion" title="Accordion" text="Expandable panels in their own cards. Style the toggle as an icon, a round button, or hide it." code={code.accordion} tone="accent">
+      <Accordion items={faq} marker="button" icon="plus" open={0} />
+    </Section>
+    <Section id="card" title="Expanding card" text="Expands into a modal detail view, then collapses back into place." code={code.card}>
+      <div class="cards">
+        <ExpandCard title="Clay" subtitle="Three evenings"><Art slot="media" n={0} /><p>Learn to centre, pull and trim. You take home two bowls after firing.</p></ExpandCard>
+        <ExpandCard title="Print" subtitle="One Saturday"><Art slot="media" n={1} /><p>Carve a block in the morning and print a set of cards after lunch.</p></ExpandCard>
+        <ExpandCard title="Weave" subtitle="Two mornings"><Art slot="media" n={2} /><p>Set up a small loom and finish a wall piece. All yarn is included.</p></ExpandCard>
+      </div>
+    </Section>
+    <Section id="number" title="Rolling number" text="Each digit rolls to its new value. Digits that stay the same do not move." code={code.number} tone="primary">
+      <div class="till r-box">
+        <div class="tt"><h3>Pottery class</h3><p class="d-m">$19 a person</p></div>
+        <div class="step"><Button variant="soft" iconOnly id="less" aria-label="One fewer person"><Icon name="remove" /></Button><RollingNumber value={3} class="qty" /><Button variant="primary" iconOnly id="more" aria-label="One more person"><Icon name="add" /></Button></div>
+        <RollingNumber value={57} prefix="$" class="sum" />
+      </div>
+    </Section>
+    <Section id="toast" title="Toast" text="Messages rise into place and make room for each other. They leave after five seconds." code={code.toast} tone="accent">
+      <div class="toaster-demo"><Toaster position="inline" /><div class="row start"><Button variant="primary" data-toast="0">Save draft</Button><Button data-toast="1">Archive</Button><Button data-toast="2">Upload</Button></div></div>
+    </Section>
+    <Section id="dialog" title="Dialog" text="Expands from the trigger button and collapses back into it." code={code.dialog}>
+      <div class="row">
+        <Dialog title="Delete this project?">
+          <Button slot="trigger" variant="soft" icon="delete">Delete project</Button>
+          <p>The project and its three pages will be removed. You can restore it from the trash for 30 days.</p>
+          <Button slot="actions" variant="ghost" data-close="cancel">Cancel</Button>
+          <Button slot="actions" variant="primary" data-close="delete">Delete</Button>
+        </Dialog>
+      </div>
+    </Section>
+    <Section id="dropdown" title="Dropdown menu" text="Opens with a subtle scale animation and a sliding hover/focus highlight." code={code.dropdown}>
+      <div class="dd-stage"><Dropdown label="Account" items={[{ label: 'Profile', icon: 'user' }, { label: 'Billing', icon: 'payment' }, { label: 'Settings', icon: 'settings', shortcut: '⌘ ,' }, { label: 'Log out', icon: 'logout', divider: true }]} /></div>
+    </Section>
+    <Section id="pricing" title="Pricing table" text="Switch between monthly and yearly. Each price rolls to its new amount." code={code.pricing}>
+      <PricingTable plans={plans} />
+    </Section>
+    <Section id="navbar" title="Navbar" text="Shrinks as you scroll. On narrow screens the links fold into a menu that slides open." code={code.navbar}>
+      <div class="frame r-box"><div class="scr" tabindex="0" aria-label="Scroll the sample page">
+        <Navbar brand="Still Room" links={[{ label: 'Sessions', href: '#navbar' }, { label: 'Classes', href: '#navbar' }, { label: 'About', href: '#navbar' }]} scrollTarget=".scr"><Button slot="action" variant="primary">Book</Button></Navbar>
+        <div class="fill"><h3>Scroll this page</h3><p class="d-m">The header gets smaller and gains a soft shadow. Narrow your window to see the menu.</p>{Array.from({ length: 6 }, () => <div class="ph"></div>)}</div>
+      </div></div>
+    </Section>
+    <Section id="carousel" title="Carousel" text="Swipe or use the arrows. Cards snap into place, and the active dot stretches." code={code.carousel}>
+      <Carousel label="Testimonials">
+        {quotes.map(([q, n, w]) => <figure class="quote r-box"><blockquote>{q}</blockquote><figcaption><span class="av" aria-hidden="true">{n[0]}</span><span>{n}<br /><span class="d-m">{w}</span></span></figcaption></figure>)}
+      </Carousel>
+    </Section>
+    <Section id="stats" title="Stat card" text="Numbers roll to their value, and the trend line draws itself in." code={code.stats}>
+      <div class="stats">
+        <StatCard label="Bookings" value={128} trend={-3} series={[9, 12, 10, 14, 11, 13, 12, 15, 13]} />
+        <StatCard label="Revenue" value={4860} prefix="$" trend={12} series={[30, 32, 31, 36, 35, 40, 39, 44, 47]} />
+        <StatCard label="Return visits" value={62} suffix="%" trend={7} series={[50, 52, 51, 55, 54, 58, 57, 60, 62]} />
+      </div>
+    </Section>
+    <Section id="table" title="Table" text="Responsive data table with client-side column sorting and numeric alignment." code={code.table}>
+      <Table columns={demoCols} rows={demoRows} striped />
+    </Section>
+    <Section id="forms" title="Forms & sliders" text="Accessible inputs, switches, checkboxes, radios, file dropzones, and range sliders." code={code.forms}>
+      <div class="form-demo r-box">
+        <Input label="Work email" type="email" placeholder="alex@studio.com" />
+        <Range label="Workshop seats" min={2} max={16} value={8} suffix=" seats" />
+        <Switch label="Send reminder before class" checked />
+      </div>
+    </Section>
+    <Section id="steps" title="Steps, alerts & drawers" text="Flow indicators, inline status callouts, and native slide-over drawers." code={code.steps} tone="primary">
+      <div class="flow-demo">
+        <div class="r-box flow-card"><Steps current={1} items={[{ label: 'Init CLI' }, { label: 'Pick theme' }, { label: 'Ship' }]} /></div>
+        <Alert variant="success" title="Ready for Cloudflare">Static Astro build with zero framework runtime.</Alert>
+        <div class="row start">
+          <Drawer title="Quick settings">
+            <Button slot="trigger" variant="soft" icon="settings">Open slide-over drawer</Button>
+            <p class="d-m">Drawers use the native dialog element, trap focus, and close cleanly on Escape.</p>
+            <Button slot="actions" variant="primary" data-close="done">Done</Button>
+          </Drawer>
+          <a class="r-btn" href="/docs/">See all {allComponents.length} components</a>
+        </div>
+      </div>
+    </Section>
+    <Section id="theme" title="Theme switch" text="Six built-in themes (five pastels plus neutral stone) with light and dark mode." code={code.theme}>
+      <ThemeSwitch />
+    </Section>
+  </main>
+  <footer class="foot"><div class="in">Rombo UI. Free and open source under the MIT licence. Sample names, prices and figures on this page are made up.</div></footer>
+</Base>
+
+<script>
+  import { toast } from '../lib/toast';
+  import { prefersReducedMotion } from '../lib/motion';
+  // Sticky navbar switches smoothly when scrolling past the hero, plus gentle hero scroll fade and section reveals
+  const nav = document.querySelector<HTMLElement>('.site-nav');
+  const hero = document.querySelector<HTMLElement>('.home-hero');
+  const reduce = prefersReducedMotion();
+  let raf = 0;
+  const syncScroll = () => {
+    raf = 0;
+    if (nav && hero) {
+      const rect = hero.getBoundingClientRect();
+      nav.classList.toggle('is-scrolled', rect.bottom <= nav.offsetHeight + 16);
+      if (!reduce) {
+        const p = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+        hero.style.setProperty('--p', p.toFixed(3));
+      }
+    }
+  };
+  syncScroll();
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(syncScroll); }, { passive: true });
+  window.addEventListener('resize', syncScroll, { passive: true });
+
+  if (!reduce && 'IntersectionObserver' in window) {
+    const sections = document.querySelectorAll<HTMLElement>('main > section');
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+    sections.forEach((s) => { s.classList.add('will-reveal'); io.observe(s); });
+  }
+
+  // Hero copy CLI button
+  const cliBtn = document.getElementById('hero-cli');
+  let cliTimer = 0;
+  cliBtn?.addEventListener('click', () => {
+    navigator.clipboard.writeText('npx rombo-ui init').then(() => {
+      cliBtn.dataset.state = 'done';
+      clearTimeout(cliTimer);
+      cliTimer = window.setTimeout(() => delete cliBtn.dataset.state, 1600);
+    }, () => {});
+  });
+
+  // Hero tiles tuck the corner nearest a moving focus point (4x4 on desktop, 8x2 below 820px).
+  const tiles = document.getElementById('tiles')!;
+  const gridCols = () => (window.innerWidth <= 820 ? 8 : 4);
+  const aim = (x: number, y: number) => {
+    const cols = gridCols();
+    [...tiles.children].forEach((t, n) => {
+      const c = (n % cols) + 0.5, r = Math.floor(n / cols) + 0.5;
+      const k = (y < r ? 0 : 2) + (x < c ? 0 : 1), o = ['42%', '42%', '42%', '42%'];
+      o[[0, 1, 3, 2][k]] = '6%'; (t as HTMLElement).style.borderRadius = o.join(' ');
+    });
+  };
+  const spots = [[2, 2], [3.4, 0.8], [0.7, 1.2], [2.8, 3.3], [1.1, 2.9]]; let sp = 0, held = false; aim(2, 1);
+  if (!prefersReducedMotion()) setInterval(() => {
+    if (!held && !document.hidden) {
+      const cols = gridCols(), rows = 16 / cols;
+      const [sx, sy] = spots[++sp % spots.length];
+      aim((sx / 4) * cols, (sy / 4) * rows);
+    }
+  }, 1900);
+  const point = (e: PointerEvent) => {
+    const b = tiles.getBoundingClientRect(), cols = gridCols(), rows = 16 / cols;
+    held = true;
+    aim(((e.clientX - b.left) / b.width) * cols, ((e.clientY - b.top) / b.height) * rows);
+  };
+  tiles.addEventListener('pointermove', point); tiles.addEventListener('pointerleave', () => (held = false));
+
+  // Busy and done on the save button
+  const save = document.getElementById('save')!;
+  save.addEventListener('click', () => {
+    if (save.dataset.state || save.getAttribute('aria-busy') === 'true') return;
+    save.setAttribute('aria-busy', 'true');
+    setTimeout(() => { save.setAttribute('aria-busy', 'false'); save.dataset.state = 'done'; setTimeout(() => delete save.dataset.state, 1800); }, 900);
+  });
+
+  // Rolling number stepper
+  let q = 3; const qty = document.querySelector('.qty')!, sum = document.querySelector('.sum')!;
+  const less = document.getElementById('less') as HTMLButtonElement, more = document.getElementById('more') as HTMLButtonElement;
+  const set = (n: number) => { q = Math.max(1, Math.min(12, n)); qty.setAttribute('value', String(q)); sum.setAttribute('value', String(q * 19)); less.disabled = q <= 1; more.disabled = q >= 12; };
+  less.addEventListener('click', () => set(q - 1)); more.addEventListener('click', () => set(q + 1));
+
+  // Toasts
+  const msgs: [string, Parameters<typeof toast>[1]][] = [
+    ['Draft saved', { kind: 'success' }],
+    ['Message archived', { kind: 'info', action: { label: 'Undo', onClick: () => toast('Message restored') } }],
+    ['Upload failed', { kind: 'error', action: { label: 'Retry', onClick: () => toast('Upload finished') } }],
+  ];
+  document.querySelectorAll<HTMLElement>('[data-toast]').forEach((b) => b.addEventListener('click', () => toast(...msgs[Number(b.dataset.toast)])));
+</script>
+
+<style>
+  .in{max-width:1100px;margin:auto}
+  .site-nav{position:sticky;top:0;z-index:25;padding:12px max(5vw,20px);background:var(--primary);border-bottom:1px solid transparent;color:var(--on-color);transition:background var(--duration) var(--ease-glide),border-color var(--duration) var(--ease-glide),color var(--duration) var(--ease-glide),box-shadow var(--duration) var(--ease-glide)}
+  .site-nav.is-scrolled{background:var(--page);border-bottom-color:var(--border);color:var(--ink);box-shadow:var(--shadow-soft)}
+  .site-nav.is-scrolled .brand{color:var(--ink)}
+  .site-nav.is-scrolled .brand :global(.r-logo__bg){fill:var(--surface)}
+  .site-nav.is-scrolled .nav-link{color:var(--ink)}
+  .site-nav.is-scrolled .nav-link:hover{background:var(--panel)}
+  .site-nav.is-scrolled :global(.dz-tc .r-btn--ghost){background:transparent;border-color:transparent;color:var(--ink)}
+  .site-nav.is-scrolled :global(.dz-tc .r-btn--ghost:hover){background:var(--panel);border-color:transparent}
+  .site-nav.is-scrolled :global(.dz-theme-btn .dz-dots i){box-shadow:inset 0 0 0 1px rgb(0 0 0 / .18),0 0 0 2px var(--page)}
+  .site-nav.is-scrolled .links > .r-btn{background:var(--tint);border-color:transparent;color:var(--on-tint)}
+  .site-nav.is-scrolled .links > .r-btn:hover{background:color-mix(in oklab,var(--tint) 84%,var(--primary));border-color:transparent}
+  .site-nav.is-scrolled :global(.dz-tc .r-btn--ghost:focus-visible),.site-nav.is-scrolled .links > .r-btn:focus-visible,.site-nav.is-scrolled .nav-link:focus-visible{outline-color:var(--ink)}
+  .top{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:19px}
+  .top .brand{display:inline-flex;align-items:center;color:var(--on-color);text-decoration:none}
+  .top .brand :global(.r-logo__bg){fill:#fff}
+  .top .links{display:flex;align-items:center;gap:8px}
+  .top .nav-link{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:var(--radius);color:var(--on-color);text-decoration:none;font:500 15px/1 var(--font-sans);transition:background var(--duration-fast)}
+  .top .nav-link:hover{background:#17181c14}
+  .top :global(r-theme-controls.dz-tc){gap:8px}
+  .top :global(.dz-tc .r-btn--ghost){min-height:36px;height:36px;width:36px;background:transparent;border-color:transparent;color:var(--on-color)}
+  .top :global(.dz-tc .dz-theme-btn){width:auto;padding:0 8px}
+  .top :global(.dz-tc .r-btn--ghost .r-icon){width:18px;height:18px}
+  .top :global(.dz-tc .r-btn--ghost:hover){background:#17181c14;border-color:transparent}
+  .top :global(.dz-tc .r-btn--ghost:focus-visible),.top > .links > .r-btn:focus-visible,.top .nav-link:focus-visible{outline-color:var(--on-color)}
+  .top :global(.dz-theme-btn .dz-dots i){box-shadow:inset 0 0 0 1px rgb(0 0 0 / .22),0 0 0 2px #fff}
+  .top > .links > .r-btn{background:#fff8;border-color:transparent;color:var(--on-color);font-size:15px}
+  .top > .links > .r-btn:hover{background:#fff;border-color:transparent}
+  .home-hero{width:100%;display:grid;align-items:center}
+  @media (min-width:960px) and (min-aspect-ratio:1/1){.home-hero{min-height:min(calc(100svh - 68px),780px)}}
+  .home-hero :global(.r-hero__in){max-width:1100px;width:100%;opacity:calc(1 - var(--p,0) * .45);translate:0 calc(var(--p,0) * 28px);will-change:opacity,translate}
+  .home-hero :global(.r-hero__actions){width:100%;container-type:inline-size}
+  @container (max-width:520px){.home-hero :global(.hero-explore){display:none}}
+  .home-hero :global(.r-hero__media){overflow:visible;border-radius:0}
+  main > :global(section.will-reveal){opacity:0;translate:0 20px;transition:opacity var(--duration-slow) var(--ease-glide),translate var(--duration-slow) var(--ease-glide)}
+  main > :global(section.will-reveal.is-in){opacity:1;translate:0 0}
+  @media (prefers-reduced-motion:reduce){.home-hero :global(.r-hero__in){opacity:1;translate:none}main > :global(section.will-reveal){opacity:1;translate:none;transition:none}}
+  .hero-cli{font:500 13.5px/1.2 var(--font-mono)}
+  @media (max-width:520px){
+    .site-nav{padding:10px 14px}
+    .top .links{gap:6px}
+    .top :global(r-theme-controls.dz-tc){gap:6px}
+    .top .nav-link{padding:0 8px;font-size:14.5px}
+    .top .gh-label{display:none}
+    .top .gh-btn{width:36px;padding:0}
+    .top .brand :global(svg){height:36px;width:auto}
+    .hero-explore{display:none}
+  }
+  .form-demo{display:grid;gap:14px;padding:20px;border:0}
+  .flow-demo{display:grid;gap:12px}
+  .flow-card{padding:18px;border:0}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1vw,10px);aspect-ratio:1;width:100%;max-width:440px;justify-self:end;touch-action:pan-y}
+  .tiles :global(i){border-radius:42%;background:var(--on-color);transition:border-radius .5s var(--ease-pop)}
+  .tiles :global(i:nth-child(3n+2)){background:#fff}.tiles :global(i:nth-child(7n+4)){background:var(--accent)}
+  @media (max-width:820px){.tiles{grid-template-columns:repeat(8,1fr);aspect-ratio:8/2;max-width:100%;justify-self:stretch;gap:6px}}
+  @media (max-width:480px){.tiles{gap:5px}}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}.row.start{justify-content:flex-start}
+  .list{margin:0;padding:0;list-style:none}.list li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--border)}.list li:first-child{border:0}.list li span:last-child{color:var(--ink-muted)}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  @media (max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+  .till{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t n" "s n";gap:14px 20px;align-items:center;padding:26px;border:0}
+  .tt{grid-area:t}.tt h3{margin:0;font:600 18px var(--font-sans)}.d-m{margin:0;color:var(--ink-muted)}
+  .step{grid-area:s;display:flex;align-items:center;gap:6px}
+  .till :global(.qty){font:500 20px var(--font-sans);min-width:44px;justify-content:center}
+  .till :global(.sum){grid-area:n;justify-self:end;font:600 clamp(60px,9vw,92px) var(--font-sans);letter-spacing:-.02em}
+  @media (max-width:560px){.till{padding:18px;grid-template-areas:"t t" "s n";align-items:end}.till :global(.sum){font-size:52px}}
+  .toaster-demo{display:flex;flex-direction:column;justify-content:flex-end;min-height:252px}.toaster-demo .row{margin-top:8px}
+  .dd-stage{min-height:300px;display:grid;justify-items:center;align-content:start;padding-top:12px}
+  .frame{height:340px;overflow:clip;border:0}.scr{height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .fill{padding:18px;display:grid;gap:12px}.fill h3{margin:0;font:600 26px var(--font-sans)}.ph{height:70px;border-radius:var(--radius);background:var(--panel)}.ph:nth-child(3n){background:var(--tint)}
+  .quote{display:grid;gap:14px;align-content:space-between;padding:22px;min-height:190px;border:0}
+  .quote blockquote{margin:0;font-size:18px;line-height:1.45}
+  .quote figcaption{display:flex;align-items:center;gap:10px;font-size:15px}
+  .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:var(--on-color);font-weight:600;font-size:14px}
+  .quote:nth-child(even) .av{background:var(--accent)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+  .foot{padding:32px max(5vw,20px);color:var(--ink-muted);font-size:14px}
+</style>

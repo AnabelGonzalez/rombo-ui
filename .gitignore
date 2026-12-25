@@ -1,0 +1,16 @@
+# Dependencies & build output
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# OS & environment
+.DS_Store
+.env
+.env.*
+.dev.vars
+
+# Local scratch, internal test sites, and agent config
+generated_images/
+examples/
+.agents/

@@ -1,0 +1,70 @@
+---
+/**
+ * ExpandCard: a card that expands into a modal detail view and collapses back into place.
+ * Put the image in the "media" slot and the body content in the default slot.
+ */
+interface Props { title: string; subtitle?: string; class?: string; [key: string]: unknown }
+const { title, subtitle, class: cls, ...rest } = Astro.props;
+---
+<r-expand-card class:list={['r-xcard', cls]} {...rest}>
+  <button type="button" class="r-xcard__card">
+    <div class="r-xcard__media"><slot name="media" /></div>
+    <span class="r-xcard__text"><strong>{title}</strong>{subtitle && <small>{subtitle}</small>}</span>
+  </button>
+  <dialog class="r-xcard__dialog" aria-label={title}>
+    <div class="r-xcard__big">
+      <div class="r-xcard__media"><slot name="media" /></div>
+      <div class="r-xcard__body"><h2>{title}</h2>{subtitle && <p class="r-xcard__sub">{subtitle}</p>}<slot /><button type="button" class="r-btn r-btn--soft" data-close>Close</button></div>
+      <button type="button" class="r-btn r-btn--ghost r-btn--icon r-xcard__x" data-close aria-label="Close"><span class="r-icon r-i-close" aria-hidden="true"></span></button>
+    </div>
+  </dialog>
+</r-expand-card>
+<script>
+  import { withViewTransition } from '../lib/motion';
+  class RExpandCard extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      const card = this.querySelector<HTMLElement>('.r-xcard__card')!, dlg = this.querySelector('dialog')!;
+      const name = (el: HTMLElement, on: boolean) => {
+        el.style.viewTransitionName = on ? 'r-xbox' : '';
+        el.querySelector<HTMLElement>('.r-xcard__media')!.style.viewTransitionName = on ? 'r-xart' : '';
+      };
+      // Round only the media corners that touch an outer corner of the card or modal.
+      const corners = (el: HTMLElement) => {
+        const m = el.querySelector<HTMLElement>('.r-xcard__media')!.getBoundingClientRect(), b = el.getBoundingClientRect();
+        const r = getComputedStyle(card).borderTopLeftRadius, near = (a: number, c: number) => Math.abs(a - c) < 2;
+        const top = near(m.top, b.top), bottom = near(m.bottom, b.bottom), left = near(m.left, b.left), right = near(m.right, b.right);
+        document.documentElement.style.setProperty('--r-xart-r', [top && left, top && right, bottom && right, bottom && left].map((on) => (on ? r : '0')).join(' '));
+      };
+      const big = dlg.querySelector<HTMLElement>('.r-xcard__big')!;
+      card.addEventListener('click', () => { name(card, true); withViewTransition(() => { name(card, false); name(dlg, true); dlg.showModal(); corners(big); }).finished.then(() => name(dlg, false)); });
+      const shut = () => { if (!dlg.open) return; name(dlg, true); withViewTransition(() => { name(dlg, false); dlg.close(); name(card, true); corners(card); }).finished.then(() => { name(card, false); card.focus(); }); };
+      dlg.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', shut));
+      dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) shut(); });
+    }
+  }
+  if (!customElements.get('r-expand-card')) customElements.define('r-expand-card', RExpandCard);
+</script>
+<style is:global>
+  r-expand-card{display:block}
+  .r-xcard__card{display:block;width:100%;padding:0;border:0;border-radius:var(--radius);overflow:clip;background:none;color:var(--ink);text-align:left;cursor:pointer;transition:translate .4s var(--ease-glide),box-shadow .4s}
+  .r-xcard__card:hover{translate:0 -3px;box-shadow:var(--shadow-soft)}
+  .r-xcard__media{overflow:clip}.r-xcard__card .r-xcard__media{aspect-ratio:1}
+  .r-xcard__media>*{display:block;width:100%;height:100%;object-fit:cover}
+  .r-xcard__text{display:block;padding:12px 14px 14px;background:var(--surface)}
+  .r-xcard__text strong{display:block;font:600 18px/1.3 var(--font-sans)}.r-xcard__text small{display:block;font-size:14px;color:var(--ink-muted)}
+  .r-xcard__dialog{width:min(660px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:var(--radius);background:none;color:var(--ink);overflow:auto}
+  .r-xcard__dialog::backdrop{background:#0008}.r-xcard__dialog:focus{outline:0}
+  .r-xcard__big{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .r-xcard__big .r-xcard__media{min-height:330px}
+  .r-xcard__body{display:grid;gap:12px;align-content:center;justify-items:start;padding:52px 28px 32px;background:var(--surface)}
+  [data-mode=dark] .r-xcard__body{background:var(--panel)}
+  .r-xcard__body h2{margin:0;font:600 26px/1.15 var(--font-sans)}.r-xcard__body p{margin:0;color:var(--ink-muted)}
+  .r-xcard__x{position:absolute;top:6px;right:6px}
+  ::view-transition-group(r-xbox),::view-transition-group(r-xart){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  ::view-transition-group(r-xart){overflow:clip;border-radius:var(--r-xart-r,12px)}
+  ::view-transition-old(r-xbox),::view-transition-new(r-xbox),::view-transition-old(r-xart),::view-transition-new(r-xart){width:100%;height:100%;object-fit:cover;object-position:top}
+  ::view-transition-old(r-xbox),::view-transition-old(r-xart){animation:none;opacity:0}::view-transition-new(r-xbox),::view-transition-new(r-xart){animation:none;opacity:1}
+  @media (max-width:560px){.r-xcard__card{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;background:var(--surface)}.r-xcard__big{grid-template-columns:minmax(0,1fr)}.r-xcard__big .r-xcard__media{min-height:0;aspect-ratio:1}.r-xcard__body{padding:20px}.r-xcard__x{background:var(--surface)}}
+</style>

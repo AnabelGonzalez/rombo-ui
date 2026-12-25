@@ -1,0 +1,70 @@
+---
+/**
+ * FeatureGrid: responsive feature cards with icons and optional bento wide cards.
+ */
+import Icon from './Icon.astro';
+import Badge from './Badge.astro';
+import type { IconName } from '../lib/icons';
+
+interface FeatureItem {
+  title: string;
+  description: string;
+  icon?: IconName;
+  badge?: string;
+  wide?: boolean;
+}
+interface Props {
+  title?: string;
+  subtitle?: string;
+  items?: FeatureItem[];
+  columns?: 2 | 3;
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, subtitle, items = [], columns = 3, class: cls, ...rest } = Astro.props;
+const hasTitle = Astro.slots.has('title');
+const hasSubtitle = Astro.slots.has('subtitle');
+---
+<section class:list={['r-fgrid', cls]} style={`--cols:${columns}`} {...rest}>
+  {(hasTitle || title || hasSubtitle || subtitle) && (
+    <header class="r-fgrid__head">
+      {(hasTitle || title) && <h2>{hasTitle ? <slot name="title" /> : title}</h2>}
+      {(hasSubtitle || subtitle) && <p>{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
+    </header>
+  )}
+  <div class="r-fgrid__list">
+    {items.map((item) => (
+      <article class:list={['r-fgrid__card r-box', item.wide && 'is-wide']}>
+        <div class="r-fgrid__top">
+          {item.icon && <span class="r-fgrid__ic"><Icon name={item.icon} /></span>}
+          {item.badge && <Badge variant="accent">{item.badge}</Badge>}
+        </div>
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </article>
+    ))}
+    <slot />
+  </div>
+</section>
+<style is:global>
+  .r-fgrid { display: grid; gap: 24px; width: 100%; container-type: inline-size; }
+  .r-fgrid__head { display: grid; gap: 8px; max-width: 40rem; }
+  .r-fgrid__head h2 { margin: 0; font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--font-display); letter-spacing: -.02em; }
+  .r-fgrid__head p { margin: 0; font-size: 16px; color: var(--ink-muted); }
+  .r-fgrid__list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; }
+  .r-fgrid__card { display: grid; gap: 10px; align-content: start; padding: 22px; border: 1px solid var(--border); }
+  .r-fgrid__card.is-wide { grid-column: span 2; }
+  .r-fgrid__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .r-fgrid__top:empty { display: none; }
+  .r-fgrid__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); background: var(--tint); color: var(--on-tint); }
+  .r-fgrid__card h3 { margin: 2px 0 0; font: 600 18px/1.3 var(--font-sans); }
+  .r-fgrid__card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-muted); }
+  @container (max-width: 720px) {
+    .r-fgrid__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .r-fgrid__card.is-wide { grid-column: span 2; }
+  }
+  @container (max-width: 480px) {
+    .r-fgrid__list { grid-template-columns: minmax(0, 1fr); }
+    .r-fgrid__card.is-wide { grid-column: span 1; }
+  }
+</style>

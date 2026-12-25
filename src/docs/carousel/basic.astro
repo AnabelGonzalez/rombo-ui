@@ -1,0 +1,23 @@
+---
+import Carousel from 'rombo/components/Carousel.astro';
+
+const quotes = [
+  ['The calmest hour of my week.', 'Priya S.'],
+  ['Warm stones, warm towels, no rush.', 'Tom W.'],
+  ['Booking took a minute.', 'Jules K.'],
+];
+---
+<Carousel label="Testimonials">
+  {quotes.map(([text, name]) => (
+    <figure class="quote r-box">
+      <blockquote>{text}</blockquote>
+      <figcaption>{name}</figcaption>
+    </figure>
+  ))}
+</Carousel>
+
+<style>
+  .quote{margin:0;padding:20px;border:0;height:100%}
+  .quote blockquote{margin:0 0 12px;font-size:18px}
+  .quote figcaption{color:var(--ink-muted)}
+</style>

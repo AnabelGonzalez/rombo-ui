@@ -1,0 +1,18 @@
+---
+import ExpandCard from 'rombo/components/ExpandCard.astro';
+---
+<div class="cards">
+  <ExpandCard title="Clay" subtitle="Three evenings">
+    <div slot="media" class="art" style="--a:var(--primary)"></div>
+    <p>Learn to centre, pull and trim. You take home two bowls after firing.</p>
+  </ExpandCard>
+  <ExpandCard title="Print" subtitle="One Saturday">
+    <div slot="media" class="art" style="--a:var(--accent)"></div>
+    <p>Carve a block in the morning and print a set of cards after lunch.</p>
+  </ExpandCard>
+</div>
+
+<style>
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:100%}
+  .art{aspect-ratio:4/3;background:radial-gradient(circle at 30% 35%,var(--a) 0 22%,transparent 23%),var(--panel)}
+</style>

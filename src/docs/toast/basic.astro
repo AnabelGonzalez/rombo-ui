@@ -1,0 +1,15 @@
+---
+import Toaster from 'rombo/components/Toaster.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<Toaster />
+<Button variant="primary" id="saved">Save draft</Button>
+<Button id="failed">Upload</Button>
+
+<script>
+  import { toast } from 'rombo/lib/toast';
+  document.getElementById('saved')!.addEventListener('click', () => toast('Draft saved', { kind: 'success' }));
+  document.getElementById('failed')!.addEventListener('click', () =>
+    toast('Upload failed', { kind: 'error', action: { label: 'Retry', onClick: () => toast('Upload finished') } }),
+  );
+</script>

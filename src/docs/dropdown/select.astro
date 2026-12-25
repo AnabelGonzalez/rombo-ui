@@ -1,0 +1,23 @@
+---
+import Dropdown from 'rombo/components/Dropdown.astro';
+---
+<div class="pick">
+  <Dropdown label="Sort by" items={[
+    { label: 'Newest', icon: 'time' },
+    { label: 'Price', icon: 'price' },
+    { label: 'Rating', icon: 'rating' },
+  ]} />
+  <p id="sorted">Sorted by newest</p>
+</div>
+
+<script>
+  document.querySelector('.pick')!.addEventListener('select', (e) => {
+    const label = (e as CustomEvent<string>).detail;
+    document.getElementById('sorted')!.textContent = `Sorted by ${label.toLowerCase()}`;
+  });
+</script>
+
+<style>
+  .pick{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+  .pick p{margin:0;color:var(--ink-muted)}
+</style>

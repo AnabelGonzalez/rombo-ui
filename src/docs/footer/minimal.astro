@@ -1,0 +1,17 @@
+---
+import Footer from 'rombo/components/Footer.astro';
+
+const links = [
+  { label: 'Overview', href: '#overview' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'FAQ', href: '#faq' },
+  { label: 'Contact', href: '#contact' },
+];
+---
+<Footer
+  variant="minimal"
+  layout="full"
+  brand="Relay"
+  links={links}
+  copyright="Relay · Interactive concept"
+/>

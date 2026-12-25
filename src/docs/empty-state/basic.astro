@@ -1,0 +1,11 @@
+---
+import EmptyState from 'rombo/components/EmptyState.astro';
+import Button from 'rombo/components/Button.astro';
+---
+<EmptyState
+  icon="calendar"
+  title="No upcoming bookings"
+  description="Reserve a seat in our ceramics, printmaking, or weaving workshops to see them here."
+>
+  <Button slot="action" variant="primary" icon="add">Browse workshops</Button>
+</EmptyState>

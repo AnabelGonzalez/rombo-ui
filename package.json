@@ -1,0 +1,19 @@
+{
+  "name": "rombo-ui",
+  "version": "0.1.0",
+  "description": "Soft, pastel, animated components for Astro.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "rombo-ui": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "npm run registry && astro build",
+    "preview": "astro preview",
+    "registry": "node scripts/build-registry.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  }
+}

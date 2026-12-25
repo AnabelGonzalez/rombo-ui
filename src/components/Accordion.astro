@@ -1,0 +1,57 @@
+---
+/**
+ * Accordion: expandable list where each item sits in its own card.
+ * Only one item stays open at a time unless `multiple` is set.
+ */
+interface Props { items: { q: string; a: string }[]; marker?: 'icon' | 'button' | 'none'; icon?: 'arrow' | 'plus'; open?: number; multiple?: boolean; class?: string; [key: string]: unknown }
+const { items, marker = 'icon', icon = 'arrow', open = -1, multiple = false, class: cls, ...rest } = Astro.props;
+const id = 'acc-' + Math.random().toString(36).slice(2, 8);
+---
+<r-accordion class:list={['r-acc', cls]} data-marker={marker} data-icon={icon} data-multiple={multiple ? '' : undefined} {...rest}>
+  {items.map((it, i) => (
+    <div class:list={['r-acc__item r-box', i === open && 'is-open']}>
+      <button type="button" aria-expanded={String(i === open)} aria-controls={`${id}-${i}`}>
+        <span>{it.q}</span>
+        <span class="r-acc__mk" aria-hidden="true">
+          <svg class="r-acc__arrow" viewBox="0 0 18 18"><path d="M4 6.5l5 5 5-5" /></svg>
+          <svg class="r-acc__plus" viewBox="0 0 18 18"><path d="M4 9h10" /><path class="r-acc__v" d="M9 4v10" /></svg>
+        </span>
+      </button>
+      <div class="r-acc__fold" id={`${id}-${i}`}><div><p>{it.a}</p></div></div>
+    </div>
+  ))}
+</r-accordion>
+<script>
+  class RAccordion extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return; this.dataset.ready = '1';
+      this.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.r-acc__item > button');
+        if (!b) return;
+        const item = b.parentElement!, opening = !item.classList.contains('is-open');
+        for (const it of this.querySelectorAll<HTMLElement>('.r-acc__item')) {
+          const on = it === item ? opening : this.hasAttribute('data-multiple') ? it.classList.contains('is-open') : false;
+          it.classList.toggle('is-open', on);
+          it.querySelector('button')!.setAttribute('aria-expanded', String(on));
+        }
+      });
+    }
+  }
+  if (!customElements.get('r-accordion')) customElements.define('r-accordion', RAccordion);
+</script>
+<style is:global>
+  r-accordion{display:grid;gap:8px}
+  .r-acc__item{transition:border-color .3s}.r-acc__item.is-open{border-color:var(--border-strong)}
+  .r-acc__item>button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:56px;padding:10px 16px;border:0;border-radius:calc(var(--radius) - 1px);background:none;color:var(--ink);text-align:left;font:500 16px/1.4 var(--font-sans);cursor:pointer}
+  .r-acc__mk{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-full);transition:rotate .45s var(--ease-pop)}
+  .r-acc__mk svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .is-open .r-acc__mk{rotate:180deg}
+  [data-icon=arrow] .r-acc__plus,[data-icon=plus] .r-acc__arrow,[data-marker=none] .r-acc__mk{display:none}
+  [data-marker=button] .r-acc__mk{background:var(--primary);color:var(--on-color)}[data-marker=button] .r-acc__mk svg{width:18px;height:18px}
+  .r-acc__v{transition:scale .3s;transform-origin:50% 50%;transform-box:view-box}.is-open .r-acc__v{scale:1 0}
+  .r-acc__fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s var(--ease-glide),visibility .4s}
+  .is-open .r-acc__fold{grid-template-rows:1fr;visibility:visible}.r-acc__fold>div{overflow:hidden}
+  .r-acc__fold p{margin:0;padding:0 16px 16px;color:var(--ink-muted);opacity:0;translate:0 -6px;transition:opacity .25s,translate .4s var(--ease-glide)}
+  .is-open .r-acc__fold p{opacity:1;translate:0 0;transition-delay:.08s}
+  @media (prefers-reduced-motion:reduce){r-accordion *{transition:none!important}}
+</style>

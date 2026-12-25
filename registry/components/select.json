@@ -1,0 +1,55 @@
+{
+  "name": "Select",
+  "slug": "select",
+  "group": "Forms",
+  "summary": "Styled native select dropdown with label, hint, and error state.",
+  "import": "import Select from 'rombo/components/Select.astro';",
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "description": "Visible label linked to the select."
+    },
+    {
+      "name": "options",
+      "type": "(string | { label: string; value: string; disabled?: boolean })[]",
+      "description": "Options to display."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Initially selected value."
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "description": "Helper text under the field."
+    },
+    {
+      "name": "error",
+      "type": "string",
+      "description": "Error message; sets aria-invalid=\"true\"."
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "examples": [
+    {
+      "title": "Basic select",
+      "text": "Pass an array of strings or { label, value } objects.",
+      "code": "---\nimport Select from 'rombo/components/Select.astro';\n---\n<Select\n  label=\"Studio room\"\n  name=\"room\"\n  options={['Ceramics lab', 'Print room', 'Weaving loft']}\n  value=\"Print room\"\n  hint=\"All tools are included.\"\n/>",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "Uses a native select element for full keyboard and mobile picker support."
+  ],
+  "docs": "# Select\n\nStyled native select dropdown with label, hint, and error state.\n\n## Usage\n\n```astro\nimport Select from 'rombo/components/Select.astro';\n```\n\n## Basic select\n\nPass an array of strings or { label, value } objects.\n\n```astro\n---\nimport Select from 'rombo/components/Select.astro';\n---\n<Select\n  label=\"Studio room\"\n  name=\"room\"\n  options={['Ceramics lab', 'Print room', 'Weaving loft']}\n  value=\"Print room\"\n  hint=\"All tools are included.\"\n/>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| label | `string` |  | Visible label linked to the select. |\n| options | `(string \\| { label: string; value: string; disabled?: boolean })[]` |  | Options to display. |\n| value | `string` |  | Initially selected value. |\n| hint | `string` |  | Helper text under the field. |\n| error | `string` |  | Error message; sets aria-invalid=\"true\". |\n\n## Accessibility and motion\n\n- Uses a native select element for full keyboard and mobile picker support.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Select.astro",
+      "content": "---\n/**\n * Select: accessible native select dropdown with optional label, hint, and error message.\n */\ninterface Option { label: string; value: string; disabled?: boolean }\ninterface Props {\n  label?: string;\n  name?: string;\n  options: (string | Option)[];\n  value?: string;\n  hint?: string;\n  error?: string;\n  required?: boolean;\n  disabled?: boolean;\n  id?: string;\n  class?: string;\n  [key: string]: unknown;\n}\nconst {\n  label,\n  name,\n  options,\n  value,\n  hint,\n  error,\n  required,\n  disabled,\n  id = 'sel-' + Math.random().toString(36).slice(2, 8),\n  class: cls,\n  ...rest\n} = Astro.props;\nconst items: Option[] = options.map((o) => (typeof o === 'string' ? { label: o, value: o } : o));\nconst describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;\n---\n<div class:list={['r-field', cls]}>\n  {label && <label class=\"r-label\" for={id}>{label}</label>}\n  <span class=\"r-select-wrap\">\n    <select\n      class=\"r-select\"\n      id={id}\n      name={name}\n      required={required}\n      disabled={disabled}\n      aria-invalid={error ? 'true' : undefined}\n      aria-describedby={describedBy}\n      {...rest}\n    >\n      {items.map((opt) => (\n        <option value={opt.value} selected={value === opt.value} disabled={opt.disabled}>{opt.label}</option>\n      ))}\n    </select>\n  </span>\n  {error && <span class=\"r-error\" id={`${id}-err`}>{error}</span>}\n  {!error && hint && <span class=\"r-hint\" id={`${id}-hint`}>{hint}</span>}\n</div>\n"
+    }
+  ]
+}

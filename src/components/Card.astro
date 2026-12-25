@@ -1,0 +1,44 @@
+---
+/**
+ * Card: reusable surface container with optional media, title, subtitle, default body, and footer actions slot.
+ */
+interface Props {
+  title?: string;
+  subtitle?: string;
+  interactive?: boolean;
+  tone?: 'surface' | 'tint' | 'primary';
+  class?: string;
+  [key: string]: unknown;
+}
+const { title, subtitle, interactive = false, tone = 'surface', class: cls, ...rest } = Astro.props;
+---
+<article class:list={['r-card r-box', tone !== 'surface' && `r-card--${tone}`, interactive && 'is-interactive', cls]} {...rest}>
+  {Astro.slots.has('media') && <div class="r-card__media"><slot name="media" /></div>}
+  <div class="r-card__body">
+    {(title || subtitle) && (
+      <header class="r-card__head">
+        {title && <h3>{title}</h3>}
+        {subtitle && <p class="r-card__sub">{subtitle}</p>}
+      </header>
+    )}
+    <div class="r-card__content"><slot /></div>
+    {Astro.slots.has('actions') && <div class="r-card__actions"><slot name="actions" /></div>}
+  </div>
+</article>
+<style is:global>
+  .r-card { display: grid; align-content: start; overflow: clip; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+  .r-card.is-interactive { box-shadow: var(--shadow-soft); }
+  .r-card--tint { background: var(--tint); color: var(--on-tint); border-color: transparent; }
+  .r-card--primary { background: var(--primary); color: var(--on-color); border-color: transparent; }
+  .r-card__media > * { display: block; width: 100%; height: auto; object-fit: cover; }
+  .r-card__body { display: grid; gap: 12px; padding: 20px; }
+  .r-card__head { display: grid; gap: 4px; }
+  .r-card__head h3 { margin: 0; font: 600 18px/1.3 var(--font-sans); }
+  .r-card__sub { margin: 0; font-size: 14px; color: var(--ink-muted); }
+  .r-card--tint .r-card__sub { color: var(--on-tint); opacity: .8; }
+  .r-card--primary .r-card__sub { color: var(--on-color); opacity: .8; }
+  .r-card__content > p { margin: 0; color: var(--ink-muted); font-size: 15px; line-height: 1.55; }
+  .r-card--tint .r-card__content > p { color: var(--on-tint); opacity: .9; }
+  .r-card--primary .r-card__content > p { color: var(--on-color); opacity: .9; }
+  .r-card__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+</style>

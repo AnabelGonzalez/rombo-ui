@@ -1,0 +1,57 @@
+{
+  "name": "Radio group",
+  "slug": "radio-group",
+  "group": "Forms",
+  "summary": "Accessible fieldset of styled native radio buttons.",
+  "import": "import RadioGroup from 'rombo/components/RadioGroup.astro';",
+  "props": [
+    {
+      "name": "legend",
+      "type": "string",
+      "description": "Group heading rendered as a fieldset legend."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "description": "Shared form field name for all radios."
+    },
+    {
+      "name": "options",
+      "type": "(string | { label: string; value: string; disabled?: boolean })[]",
+      "description": "Radio options."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Initially selected value."
+    },
+    {
+      "name": "direction",
+      "type": "'vertical' | 'horizontal'",
+      "description": "Stack or row layout.",
+      "default": "'vertical'"
+    }
+  ],
+  "slots": [],
+  "events": [],
+  "examples": [
+    {
+      "title": "Vertical group",
+      "text": "Pass direction=\"horizontal\" to lay options out in a row.",
+      "code": "---\nimport RadioGroup from 'rombo/components/RadioGroup.astro';\n---\n<RadioGroup\n  legend=\"Preferred session\"\n  name=\"session\"\n  options={['Morning (9 AM)', 'Afternoon (2 PM)', 'Evening (6 PM)']}\n  value=\"Afternoon (2 PM)\"\n/>",
+      "dependencies": []
+    }
+  ],
+  "exampleDependencies": [],
+  "a11y": [
+    "Groups native radio inputs inside a semantic fieldset and legend.",
+    "Arrow keys move selection within the group."
+  ],
+  "docs": "# Radio group\n\nAccessible fieldset of styled native radio buttons.\n\n## Usage\n\n```astro\nimport RadioGroup from 'rombo/components/RadioGroup.astro';\n```\n\n## Vertical group\n\nPass direction=\"horizontal\" to lay options out in a row.\n\n```astro\n---\nimport RadioGroup from 'rombo/components/RadioGroup.astro';\n---\n<RadioGroup\n  legend=\"Preferred session\"\n  name=\"session\"\n  options={['Morning (9 AM)', 'Afternoon (2 PM)', 'Evening (6 PM)']}\n  value=\"Afternoon (2 PM)\"\n/>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| legend | `string` |  | Group heading rendered as a fieldset legend. |\n| name | `string` |  | Shared form field name for all radios. |\n| options | `(string \\| { label: string; value: string; disabled?: boolean })[]` |  | Radio options. |\n| value | `string` |  | Initially selected value. |\n| direction | `'vertical' \\| 'horizontal'` | `'vertical'` | Stack or row layout. |\n\n## Accessibility and motion\n\n- Groups native radio inputs inside a semantic fieldset and legend.\n- Arrow keys move selection within the group.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/RadioGroup.astro",
+      "content": "---\n/**\n * RadioGroup: accessible fieldset of styled native radio buttons.\n */\ninterface Option { label: string; value: string; disabled?: boolean }\ninterface Props {\n  legend?: string;\n  name: string;\n  options: (string | Option)[];\n  value?: string;\n  direction?: 'vertical' | 'horizontal';\n  class?: string;\n  [key: string]: unknown;\n}\nconst { legend, name, options, value, direction = 'vertical', class: cls, ...rest } = Astro.props;\nconst items: Option[] = options.map((o) => (typeof o === 'string' ? { label: o, value: o } : o));\n---\n<fieldset class:list={['r-rgroup', direction === 'horizontal' && 'is-row', cls]} {...rest}>\n  {legend && <legend class=\"r-label\">{legend}</legend>}\n  <div class=\"r-rgroup__list\">\n    {items.map((opt, i) => (\n      <label class=\"r-choice\">\n        <input\n          class=\"r-radio\"\n          type=\"radio\"\n          name={name}\n          value={opt.value}\n          checked={value !== undefined ? value === opt.value : i === 0}\n          disabled={opt.disabled}\n        />\n        <span>{opt.label}</span>\n      </label>\n    ))}\n  </div>\n</fieldset>\n<style is:global>\n  .r-rgroup { margin: 0; padding: 0; border: 0; display: grid; gap: 6px; }\n  .r-rgroup legend { padding: 0; margin-bottom: 4px; }\n  .r-rgroup__list { display: grid; gap: 2px; }\n  .r-rgroup.is-row .r-rgroup__list { display: flex; flex-wrap: wrap; gap: 8px 20px; }\n</style>\n"
+    }
+  ]
+}

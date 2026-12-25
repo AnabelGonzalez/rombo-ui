@@ -1,0 +1,9 @@
+---
+import Accordion from 'rombo/components/Accordion.astro';
+
+const faq = [
+  { q: 'Does it need Tailwind?', a: 'No. The styles are plain CSS.' },
+  { q: 'Can I use my own colours?', a: 'Yes. A theme is two pastel colours.' },
+];
+---
+<Accordion items={faq} marker="button" icon="plus" />

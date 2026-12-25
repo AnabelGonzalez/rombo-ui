@@ -1,0 +1,16 @@
+---
+/**
+ * Kbd: styled keyboard key or shortcut badge.
+ */
+interface Props {
+  size?: 'sm' | 'md';
+  class?: string;
+  [key: string]: unknown;
+}
+const { size = 'md', class: cls, ...rest } = Astro.props;
+---
+<kbd class:list={['r-kbd', size === 'sm' && 'r-kbd--sm', cls]} {...rest}><slot /></kbd>
+<style is:global>
+  .r-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: 500 12.5px/1 var(--font-mono); white-space: nowrap; }
+  .r-kbd--sm { min-width: 20px; height: 20px; padding: 0 5px; font-size: 11.5px; }
+</style>

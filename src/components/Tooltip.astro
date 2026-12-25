@@ -1,0 +1,26 @@
+---
+/**
+ * Tooltip: lightweight hover and focus hint positioned above or below its trigger.
+ */
+interface Props {
+  text: string;
+  side?: 'top' | 'bottom';
+  class?: string;
+  [key: string]: unknown;
+}
+const { text, side = 'top', class: cls, ...rest } = Astro.props;
+const id = 'tip-' + Math.random().toString(36).slice(2, 8);
+---
+<span class:list={['r-tip', `r-tip--${side}`, cls]} {...rest}>
+  <span class="r-tip__trig" aria-describedby={id}><slot /></span>
+  <span class="r-tip__pop" id={id} role="tooltip">{text}</span>
+</span>
+<style is:global>
+  .r-tip { position: relative; display: inline-flex; align-items: center; }
+  .r-tip__trig { display: inline-flex; }
+  .r-tip__pop { position: absolute; left: 50%; z-index: 40; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--page); font: 500 13px/1.25 var(--font-sans); white-space: nowrap; pointer-events: none; opacity: 0; box-shadow: var(--shadow-soft); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-glide); }
+  .r-tip--top .r-tip__pop { bottom: calc(100% + 8px); transform: translate(-50%, 4px); }
+  .r-tip--bottom .r-tip__pop { top: calc(100% + 8px); transform: translate(-50%, -4px); }
+  .r-tip:hover .r-tip__pop, .r-tip:focus-within .r-tip__pop { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { .r-tip__pop { transition: none !important; } }
+</style>

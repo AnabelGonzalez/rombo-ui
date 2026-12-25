@@ -1,0 +1,448 @@
+---
+import Base from '../layouts/Base.astro';
+import Navbar from '../components/Navbar.astro';
+import Hero from '../components/Hero.astro';
+import StatCard from '../components/StatCard.astro';
+import FeatureGrid from '../components/FeatureGrid.astro';
+import ExpandCard from '../components/ExpandCard.astro';
+import Art from '../components/demo/Art.astro';
+import Table from '../components/Table.astro';
+import Tabs from '../components/Tabs.astro';
+import Segmented from '../components/Segmented.astro';
+import RollingNumber from '../components/RollingNumber.astro';
+import Dropdown from '../components/Dropdown.astro';
+import Dialog from '../components/Dialog.astro';
+import PricingTable from '../components/PricingTable.astro';
+import TestimonialsSection from '../components/TestimonialsSection.astro';
+import FaqSection from '../components/FaqSection.astro';
+import CtaBanner from '../components/CtaBanner.astro';
+import ContactForm from '../components/ContactForm.astro';
+import ThemeSwitch from '../components/ThemeSwitch.astro';
+import Footer from '../components/Footer.astro';
+import Button from '../components/Button.astro';
+import Badge from '../components/Badge.astro';
+import Icon from '../components/Icon.astro';
+import Toaster from '../components/Toaster.astro';
+
+const navLinks = [
+  { label: 'Workshops', href: '#workshops' },
+  { label: 'Schedule', href: '#schedule' },
+  { label: 'Memberships', href: '#pricing' },
+  { label: 'FAQ', href: '#faq' },
+  { label: 'Contact', href: '#contact' },
+];
+
+const features = [
+  {
+    icon: 'dashboard' as const,
+    badge: 'Open daily',
+    title: 'Three sunlit craft rooms',
+    description: 'Dedicated spaces for wheel throwing, relief printmaking, and floor-loom weaving with tools included.',
+    wide: true,
+  },
+  {
+    icon: 'users' as const,
+    title: 'Small groups only',
+    description: 'Every class is capped at eight makers so instructors can spend real time at your bench.',
+  },
+  {
+    icon: 'calendar' as const,
+    title: 'Flexible open studio',
+    description: 'Members drop in seven days a week to finish pieces, glaze work, or practice at their own pace.',
+  },
+  {
+    icon: 'gift' as const,
+    title: 'Materials included',
+    description: 'Clay, kiln firings, inks, paper stocks, and natural yarns are stocked and ready when you arrive.',
+  },
+  {
+    icon: 'theme-light' as const,
+    title: 'Calm, unhurried pace',
+    description: 'No noisy timers or crowded tables. Tea is always on and every session ends with a slow clean-up.',
+  },
+];
+
+const scheduleColumns = [
+  { key: 'class', label: 'Class', sortable: true },
+  { key: 'room', label: 'Studio', sortable: true },
+  { key: 'when', label: 'Day & time', sortable: true },
+  { key: 'spots', label: 'Spots left', align: 'right' as const, sortable: true },
+  { key: 'price', label: 'Price', align: 'right' as const, sortable: true },
+];
+
+const scheduleRows = [
+  { class: 'Wheel throwing basics', room: 'Ceramics lab', when: 'Tue · 6:00 PM', spots: 3, price: '$48' },
+  { class: 'Linocut card printing', room: 'Print room', when: 'Wed · 6:30 PM', spots: 6, price: '$42' },
+  { class: 'Glaze & surface design', room: 'Ceramics lab', when: 'Thu · 5:30 PM', spots: 2, price: '$54' },
+  { class: 'Tabletop loom weaving', room: 'Weaving loft', when: 'Sat · 10:00 AM', spots: 5, price: '$65' },
+  { class: 'Natural indigo dyeing', room: 'Weaving loft', when: 'Sun · 1:00 PM', spots: 4, price: '$58' },
+];
+
+const plans = [
+  {
+    name: 'Drop-in',
+    description: 'For occasional weekend makers',
+    monthly: 24,
+    features: ['Two open-studio visits a month', 'Shared tools and aprons', '10% off workshops'],
+    cta: 'Start Drop-in',
+  },
+  {
+    name: 'Studio',
+    description: 'For regular weekly practice',
+    monthly: 68,
+    features: ['Unlimited open-studio access', 'Dedicated shelf & kiln firing', '20% off all workshops'],
+    featured: true,
+    cta: 'Join Studio',
+  },
+  {
+    name: 'Resident',
+    description: 'For practicing artists & small batches',
+    monthly: 135,
+    features: ['24/7 studio key access', 'Full storage rack & priority kiln', 'Guest passes every month'],
+    cta: 'Apply for Resident',
+  },
+];
+
+const testimonials = [
+  { quote: 'The calmest two hours of my week. I came for one pottery class and signed up for a shelf the same night.', author: 'Priya S.', role: 'Studio member' },
+  { quote: 'Everything is laid out thoughtfully. You walk in, pour tea, and start making without hunting for tools.', author: 'Tom W.', role: 'Printmaking workshop' },
+  { quote: 'My first woven wall piece actually looks gallery-ready. The instructors are patient and generous.', author: 'Ana R.', role: 'Weekend maker' },
+  { quote: 'Booking took a minute and the kiln pickup alert came right on time. Easily my favorite spot in town.', author: 'Jules K.', role: 'Ceramics member' },
+];
+
+const faq = [
+  { q: 'Do I need any prior experience?', a: 'Not at all. Every beginner workshop starts from the basics, and all tools and materials are ready at your table.' },
+  { q: 'How long does kiln firing take?', a: 'Bisque and glaze firings take about 10 to 14 days. We send you a quick message as soon as your pieces are on the pickup shelf.' },
+  { q: 'Can I pause or switch my membership?', a: 'Yes. You can pause for a month or move between tiers anytime from your account with no cancellation fee.' },
+  { q: 'Do you host private group workshops?', a: 'We do. Send us a note in the contact form below with your group size and preferred dates.' },
+];
+
+const footerColumns = [
+  {
+    title: 'Studio',
+    links: [
+      { label: 'Workshops', href: '#workshops' },
+      { label: 'Schedule', href: '#schedule' },
+      { label: 'Memberships', href: '#pricing' },
+    ],
+  },
+  {
+    title: 'Visit',
+    links: [
+      { label: 'FAQ', href: '#faq' },
+      { label: 'Contact', href: '#contact' },
+      { label: 'Rombo UI Docs', href: '/docs/' },
+    ],
+  },
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Components Demo', href: '/' },
+      { label: 'Themes', href: '/docs/themes/' },
+      { label: 'Icons', href: '/docs/icons/' },
+    ],
+  },
+];
+---
+<Base title="Still Room · Rombo UI Showcase" description="A complete studio website built with every Rombo UI block and component.">
+  <Toaster />
+
+  <Navbar brand="Still Room" links={navLinks}>
+    <Button slot="action" variant="primary" size="sm" href="#contact" icon="calendar">Book a class</Button>
+  </Navbar>
+
+  <main class="sh-main">
+    <Hero
+      badge="Autumn classes open"
+      title="A quiet neighborhood studio for clay, print, and weave"
+      subtitle="Small-group workshops and open studio benches in the heart of town. Walk in with zero experience and leave with something made by hand."
+      tone="tint"
+    >
+      <Button slot="actions" variant="primary" href="#schedule" iconEnd="next" iconMotion="nudge">Browse schedule</Button>
+      <Dialog slot="actions" title="Book a 15-minute studio tour" id="tour-dialog">
+        <Button slot="trigger" variant="outline" icon="location">Take a tour</Button>
+        <p>Come walk through the ceramics lab, print room, and weaving loft with one of our instructors. Tours run Thursday and Saturday afternoons.</p>
+        <Button slot="actions" variant="ghost" data-close="cancel">Maybe later</Button>
+        <Button slot="actions" variant="primary" data-close="confirm">Request tour</Button>
+      </Dialog>
+
+      <div slot="media" class="sh-hero-card r-box">
+        <div class="sh-hero-top">
+          <Badge variant="success" icon="success">Kiln firing today</Badge>
+          <Badge count variant="accent">4</Badge>
+        </div>
+        <div class="sh-hero-art">
+          <Art n={0} />
+          <Art n={1} />
+          <Art n={2} />
+        </div>
+        <div class="sh-hero-meta">
+          <span><Icon name="time" size="sm" /> Open Tue–Sun, 9 AM – 8 PM</span>
+          <span><Icon name="location" size="sm" /> 42 Maple Arcade</span>
+        </div>
+      </div>
+    </Hero>
+
+    <section class="sh-sec" aria-label="Studio numbers">
+      <div class="sh-stats">
+        <StatCard label="Weekly makers" value={148} trend={14} series={[92, 104, 110, 118, 125, 132, 140, 148]} />
+        <StatCard label="Pieces fired" value={624} trend={9} series={[410, 445, 470, 510, 540, 580, 600, 624]} />
+        <StatCard label="Avg. class size" value={7} trend={-2} series={[8, 8, 7, 8, 7, 7, 7, 7]} />
+        <StatCard label="Return members" value={86} suffix="%" trend={6} series={[74, 76, 78, 80, 81, 83, 85, 86]} />
+      </div>
+    </section>
+
+    <section class="sh-sec">
+      <FeatureGrid
+        title="Built for unhurried making"
+        subtitle="Thoughtful rooms, stocked shelves, and small tables so you can focus on the craft."
+        items={features}
+      />
+    </section>
+
+    <section class="sh-sec" id="workshops">
+      <header class="sh-head">
+        <div>
+          <h2>Featured workshops</h2>
+          <p>Select any workshop card to read the full syllabus and what you take home.</p>
+        </div>
+        <Badge variant="soft" icon="rating">Beginner friendly</Badge>
+      </header>
+      <div class="sh-cards">
+        <ExpandCard title="Wheel throwing" subtitle="Three Tuesday evenings · $140">
+          <Art slot="media" n={0} />
+          <p>Learn to center stoneware clay, pull clean cylinders, trim foot rings, and glaze your finished pieces. You take home two bowls and a mug after firing.</p>
+        </ExpandCard>
+        <ExpandCard title="Block printing" subtitle="One Saturday · $85">
+          <Art slot="media" n={1} />
+          <p>Sketch a motif, carve a soft linoleum block in the morning, and pull a numbered edition of ten cotton-rag prints and greeting cards after lunch.</p>
+        </ExpandCard>
+        <ExpandCard title="Loom weaving" subtitle="Two Sunday mornings · $120">
+          <Art slot="media" n={2} />
+          <p>Warp a wooden frame loom, explore twill and soumak textures, and finish a woven wall hanging using plant-dyed wool and linen yarns.</p>
+        </ExpandCard>
+      </div>
+    </section>
+
+    <section class="sh-sec" id="schedule">
+      <div class="sh-bar">
+        <div>
+          <h2>This week's schedule</h2>
+          <p>Click any column header to sort by studio, open spots, or price.</p>
+        </div>
+        <Dropdown
+          id="room-filter"
+          label="Quick action"
+          items={[
+            { label: 'Notify when spots open', icon: 'notifications' },
+            { label: 'Download PDF schedule', icon: 'download' },
+            { label: 'Share with a friend', icon: 'share', divider: true },
+          ]}
+        />
+      </div>
+      <Table columns={scheduleColumns} rows={scheduleRows} striped />
+
+      <div class="sh-pass r-box">
+        <div class="sh-pass-copy">
+          <Badge variant="accent">Class packs</Badge>
+          <h3>Save with a multi-class pass</h3>
+          <p class="sh-mute">Pick a pack size to compare the per-class rate.</p>
+        </div>
+        <Segmented id="pack-seg" label="Class pack size" options={['Single', '5-pack', '10-pack']} selected={1} class="sh-pass-seg" />
+        <div class="sh-pass-price">
+          <div class="sh-pass-amt">
+            <RollingNumber id="per-class" value={44} prefix="$" class="sh-big" />
+            <span class="sh-mute">per class</span>
+          </div>
+          <small id="pack-note" class="sh-mute">$220 total · save $20</small>
+        </div>
+        <Button id="buy-pack" variant="primary" doneLabel="Added to bag" icon="bag">Reserve pass</Button>
+      </div>
+    </section>
+
+    <section class="sh-sec">
+      <header class="sh-head">
+        <div>
+          <h2>Inside the rooms</h2>
+          <p>Switch tabs to see what is included in each studio space.</p>
+        </div>
+      </header>
+      <Tabs
+        label="Studio rooms"
+        items={[
+          { label: 'Ceramics lab', slot: 'ceramics' },
+          { label: 'Print room', slot: 'print' },
+          { label: 'Weaving loft', slot: 'weaving' },
+        ]}
+      >
+        <ul slot="ceramics" class="sh-list">
+          <li><span>Wheels</span><span>8 Shimpo Whisper electric wheels</span></li>
+          <li><span>Kilns</span><span>Two Skutt electric kilns (Cone 6)</span></li>
+          <li><span>Glazes</span><span>14 house-mixed satin & matte glazes</span></li>
+        </ul>
+        <ul slot="print" class="sh-list">
+          <li><span>Presses</span><span>Etching press + two tabletop relief presses</span></li>
+          <li><span>Inks</span><span>Water-washable archival relief inks</span></li>
+          <li><span>Paper</span><span>Cotton rag, mulberry, and heavyweight card</span></li>
+        </ul>
+        <ul slot="weaving" class="sh-list">
+          <li><span>Looms</span><span>6 rigid-heddle and 4 four-shaft table looms</span></li>
+          <li><span>Fibers</span><span>Unbleached linen, merino, and plant-dyed wool</span></li>
+          <li><span>Dye vat</span><span>Organic indigo & marigold bath every Sunday</span></li>
+        </ul>
+      </Tabs>
+    </section>
+
+    <section class="sh-sec" id="pricing">
+      <header class="sh-head">
+        <div>
+          <h2>Memberships</h2>
+          <p>Toggle between monthly and yearly billing to see member rates roll live.</p>
+        </div>
+      </header>
+      <PricingTable plans={plans} yearlyDiscount={0.2} />
+    </section>
+
+    <section class="sh-sec">
+      <TestimonialsSection title="From our makers" subtitle="Notes from recent workshops and open-studio members." items={testimonials} />
+    </section>
+
+    <section class="sh-sec" id="faq">
+      <FaqSection title="Questions before you visit" subtitle="Everything you need to know about classes, firing times, and memberships." items={faq}>
+        <Button slot="action" variant="soft" href="#contact" icon="chat">Ask something else</Button>
+      </FaqSection>
+    </section>
+
+    <section class="sh-sec">
+      <CtaBanner
+        badge="Gift vouchers available"
+        title="Give someone two quiet hours at the wheel"
+        subtitle="Digital or letterpress vouchers valid for any workshop or open-studio pass."
+        tone="primary"
+      >
+        <Button slot="actions" variant="primary" href="#contact" icon="gift" iconMotion="pop">Order a voucher</Button>
+        <Button slot="actions" variant="outline" href="#schedule">See upcoming dates</Button>
+      </CtaBanner>
+    </section>
+
+    <section class="sh-sec sh-bottom" id="contact">
+      <ContactForm
+        id="studio-contact"
+        title="Say hello or book a private group"
+        subtitle="We reply within one business day."
+        subjects={['Workshop question', 'Membership inquiry', 'Private group event', 'Gift voucher']}
+      />
+      <div class="sh-theme-box r-box">
+        <Badge variant="soft" icon="theme-light">Live theme switcher</Badge>
+        <h3>Try this page in any Rombo theme</h3>
+        <p class="sh-mute">Every block and component on this page adapts automatically from two pastel tokens.</p>
+        <ThemeSwitch />
+      </div>
+    </section>
+
+    <Footer
+      brand="Still Room"
+      description="A neighborhood craft studio demo built with every block and component in Rombo UI."
+      columns={footerColumns}
+      copyright="Still Room is a fictional showcase for Rombo UI (MIT License)."
+    >
+      <Button slot="extra" variant="soft" size="sm" href="/docs/" icon="external" iconMotion="nudge">Back to Rombo docs</Button>
+    </Footer>
+  </main>
+</Base>
+
+<script>
+  import { toast } from '../lib/toast';
+
+  // Studio tour dialog feedback
+  document.getElementById('tour-dialog')?.addEventListener('close', (e) => {
+    if ((e as CustomEvent<string>).detail === 'confirm') {
+      toast('Tour request sent! Check your inbox for times.', { kind: 'success' });
+    }
+  });
+
+  // Schedule dropdown feedback
+  document.getElementById('room-filter')?.addEventListener('select', (e) => {
+    const label = (e as CustomEvent<string>).detail;
+    toast(`Selected: ${label}`, { kind: 'info' });
+  });
+
+  // Class pass estimator (Segmented + RollingNumber + Button saving state)
+  const packs = [
+    { per: 48, note: '$48 total · pay as you go' },
+    { per: 44, note: '$220 total · save $20' },
+    { per: 39, note: '$390 total · save $90' },
+  ];
+  const perEl = document.getElementById('per-class') as HTMLElement & { value: number };
+  const noteEl = document.getElementById('pack-note')!;
+  document.getElementById('pack-seg')?.addEventListener('change', (e) => {
+    const p = packs[(e as CustomEvent<number>).detail] ?? packs[0];
+    perEl.value = p.per;
+    noteEl.textContent = p.note;
+  });
+
+  const buyBtn = document.getElementById('buy-pack') as HTMLButtonElement | null;
+  buyBtn?.addEventListener('click', () => {
+    if (buyBtn.getAttribute('aria-busy') === 'true' || buyBtn.dataset.state === 'done') return;
+    buyBtn.setAttribute('aria-busy', 'true');
+    setTimeout(() => {
+      buyBtn.setAttribute('aria-busy', 'false');
+      buyBtn.dataset.state = 'done';
+      toast('Class pass added to your bag', { kind: 'success' });
+      setTimeout(() => delete buyBtn.dataset.state, 1800);
+    }, 650);
+  });
+
+  // Contact form feedback
+  document.getElementById('studio-contact')?.addEventListener('submit-form', (e) => {
+    const detail = (e as CustomEvent<Record<string, string>>).detail;
+    toast(`Thanks ${detail.name || 'friend'}, your note is on its way.`, { kind: 'success' });
+  });
+</script>
+
+<style>
+  .sh-main {
+    max-width: 1120px;
+    margin: auto;
+    padding: clamp(20px, 3vw, 36px) clamp(16px, 4vw, 32px) 64px;
+    display: grid;
+    gap: clamp(48px, 7vw, 84px);
+  }
+  .sh-sec { display: grid; gap: 20px; scroll-margin-top: 84px; }
+  .sh-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+  .sh-head h2 { margin: 0 0 6px; font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--font-sans); letter-spacing: -.02em; }
+  .sh-head p, .sh-mute { margin: 0; color: var(--ink-muted); font-size: 16px; }
+  .sh-hero-card { display: grid; gap: 14px; padding: 16px; border: 1px solid var(--border); }
+  .sh-hero-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sh-hero-art { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .sh-hero-art :global(svg) { border-radius: calc(var(--radius) - 4px); }
+  .sh-hero-meta { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: 13.5px; color: var(--ink-muted); }
+  .sh-hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+  .sh-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .sh-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .sh-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+  .sh-bar h2 { margin: 0 0 4px; font: 600 clamp(22px, 3vw, 30px)/1.15 var(--font-sans); letter-spacing: -.02em; }
+  .sh-bar p { margin: 0; color: var(--ink-muted); font-size: 15px; }
+  .sh-pass { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(240px, 1fr) 185px auto; align-items: center; gap: 18px 24px; padding: 22px 24px; border: 1px solid var(--border); }
+  .sh-pass-copy { display: grid; gap: 6px; justify-items: start; }
+  .sh-pass-copy h3 { margin: 0; font: 600 19px/1.25 var(--font-sans); }
+  .sh-pass-copy p { font-size: 14.5px; }
+  .sh-pass :global(.sh-pass-seg) { border: 1px solid var(--border); }
+  .sh-pass-price { display: grid; gap: 2px; justify-items: end; }
+  .sh-pass-amt { display: flex; align-items: baseline; gap: 6px; }
+  .sh-pass-amt :global(.sh-big) { font: 600 36px/1.1 var(--font-sans); letter-spacing: -.02em; }
+  .sh-pass-price small { font-size: 13.5px; }
+  .sh-list { margin: 0; padding: 0; list-style: none; }
+  .sh-list li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .sh-list li:first-child { border-top: 0; }
+  .sh-list li span:last-child { color: var(--ink-muted); text-align: right; }
+  .sh-bottom { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .sh-bottom :global(r-contact-form) { max-width: none; }
+  .sh-theme-box { display: grid; gap: 14px; justify-items: start; padding: clamp(20px, 3vw, 28px); border: 1px solid var(--border); }
+  .sh-theme-box h3 { margin: 0; font: 600 22px/1.2 var(--font-sans); }
+  .sh-theme-box :global(r-theme-switch) { width: 100%; }
+  @media (max-width: 820px) {
+    .sh-cards, .sh-bottom, .sh-pass { grid-template-columns: minmax(0, 1fr); }
+    .sh-pass-price { justify-items: start; }
+  }
+</style>

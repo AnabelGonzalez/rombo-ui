@@ -1,0 +1,114 @@
+---
+/**
+ * Footer: multi-column site footer with brand summary, link columns, optional extra slot, and copyright row.
+ */
+interface LinkItem {
+  label: string;
+  href: string;
+}
+interface Column {
+  title: string;
+  links: LinkItem[];
+}
+interface Props {
+  brand?: string;
+  brandHref?: string;
+  description?: string;
+  columns?: Column[];
+  links?: LinkItem[];
+  copyright?: string;
+  layout?: 'contained' | 'full';
+  variant?: 'columns' | 'minimal' | 'centered';
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  brand,
+  brandHref = '/',
+  description,
+  columns = [],
+  links,
+  copyright,
+  layout = 'contained',
+  variant = 'columns',
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasBrand = Astro.slots.has('brand');
+const hasDescription = Astro.slots.has('description');
+const hasCopyright = Astro.slots.has('copyright');
+const hasExtra = Astro.slots.has('extra');
+const flatLinks = links ?? columns.flatMap((c) => c.links);
+---
+<footer class:list={['r-foot', `r-foot--${variant}`, layout === 'full' ? 'r-foot--full' : 'r-box', cls]} {...rest}>
+  <div class="r-foot__in">
+    {variant === 'columns' ? (
+      <div class="r-foot__top">
+        <div class="r-foot__brand">
+          {hasBrand ? <slot name="brand" /> : brand && <a class="r-foot__logo" href={brandHref}>{brand}</a>}
+          {(hasDescription || description) && <p>{hasDescription ? <slot name="description" /> : description}</p>}
+          {hasExtra && <div class="r-foot__extra"><slot name="extra" /></div>}
+        </div>
+        {columns.length > 0 && (
+          <div class="r-foot__cols">
+            {columns.map((col) => (
+              <nav aria-label={col.title}>
+                <h3>{col.title}</h3>
+                <ul>
+                  {col.links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        )}
+      </div>
+    ) : (
+      <div class="r-foot__simple">
+        <div class="r-foot__brand">
+          {hasBrand ? <slot name="brand" /> : brand && <a class="r-foot__logo" href={brandHref}>{brand}</a>}
+          {(hasDescription || description) && <p>{hasDescription ? <slot name="description" /> : description}</p>}
+        </div>
+        {flatLinks.length > 0 && (
+          <nav class="r-foot__inline" aria-label="Footer">
+            {flatLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+          </nav>
+        )}
+        {hasExtra && <div class="r-foot__extra"><slot name="extra" /></div>}
+      </div>
+    )}
+    {(hasCopyright || copyright) && <div class="r-foot__bot"><p>{hasCopyright ? <slot name="copyright" /> : copyright}</p></div>}
+  </div>
+</footer>
+<style is:global>
+  .r-foot { width: 100%; padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 36px); border: 1px solid var(--border); background: var(--surface); container-type: inline-size; }
+  .r-foot--full { border-radius: 0; border-inline: 0; border-bottom: 0; padding: clamp(36px, 5vw, 56px) clamp(20px, 4vw, 48px); }
+  .r-foot--minimal { padding-block: clamp(20px, 3vw, 28px); }
+  .r-foot__in { display: grid; gap: 28px; width: 100%; }
+  .r-foot--minimal .r-foot__in { gap: 18px; }
+  .r-foot--full .r-foot__in { max-width: var(--container); margin-inline: auto; }
+  .r-foot__top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 2fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .r-foot__simple { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; }
+  .r-foot--centered .r-foot__simple { flex-direction: column; text-align: center; justify-content: center; gap: 14px; }
+  .r-foot--centered .r-foot__brand { justify-items: center; }
+  .r-foot--centered .r-foot__bot { text-align: center; }
+  .r-foot__inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .r-foot--centered .r-foot__inline { justify-content: center; }
+  .r-foot__inline a { color: var(--ink-muted); text-decoration: none; font-size: 14.5px; transition: color var(--duration-fast); }
+  .r-foot__inline a:hover { color: var(--ink); }
+  .r-foot__brand { display: grid; gap: 10px; justify-items: start; }
+  .r-foot__logo { font: 600 18px/1.2 var(--font-sans); color: var(--ink); text-decoration: none; }
+  .r-foot__brand p { margin: 0; max-width: 32ch; font-size: 14.5px; color: var(--ink-muted); }
+  .r-foot__extra { margin-top: 4px; }
+  .r-foot__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 20px; }
+  .r-foot__cols h3 { margin: 0 0 10px; font: 600 13.5px/1.2 var(--font-sans); color: var(--ink); }
+  .r-foot__cols ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .r-foot__cols a { color: var(--ink-muted); text-decoration: none; font-size: 14.5px; transition: color var(--duration-fast); }
+  .r-foot__cols a:hover { color: var(--ink); }
+  .r-foot__bot { padding-top: 20px; border-top: 1px solid var(--border); }
+  .r-foot--minimal .r-foot__bot { padding-top: 16px; }
+  .r-foot__bot p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }
+  @container (max-width: 640px) {
+    .r-foot__top { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .r-foot__cols a, .r-foot__inline a { transition: none !important; } }
+</style>

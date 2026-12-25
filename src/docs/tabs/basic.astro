@@ -1,0 +1,12 @@
+---
+import Tabs from 'rombo/components/Tabs.astro';
+---
+<Tabs label="Trip plan" items={[
+  { label: 'Plan', slot: 'plan' },
+  { label: 'Packing', slot: 'packing' },
+  { label: 'Costs', slot: 'costs' },
+]}>
+  <ul slot="plan"><li>Friday: drive to the coast</li><li>Saturday: lighthouse walk</li></ul>
+  <ul slot="packing"><li>Rain jacket</li><li>Towels and sunscreen</li></ul>
+  <ul slot="costs"><li>Cabin: $320</li><li>Food: $140</li></ul>
+</Tabs>

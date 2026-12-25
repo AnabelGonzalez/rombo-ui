@@ -1,0 +1,71 @@
+{
+  "name": "Drawer",
+  "slug": "drawer",
+  "group": "Feedback",
+  "summary": "Slide-over panel built on the native dialog element.",
+  "import": "import Drawer from 'rombo/components/Drawer.astro';",
+  "props": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Heading shown in the drawer header."
+    },
+    {
+      "name": "side",
+      "type": "'right' | 'left'",
+      "description": "Edge the drawer slides in from.",
+      "default": "'right'"
+    }
+  ],
+  "slots": [
+    {
+      "name": "trigger",
+      "description": "Button that opens the drawer."
+    },
+    {
+      "name": "default",
+      "description": "Scrollable drawer body."
+    },
+    {
+      "name": "actions",
+      "description": "Optional footer buttons with data-close attributes."
+    }
+  ],
+  "events": [
+    {
+      "name": "close",
+      "detail": "string",
+      "description": "Dispatched when closed with the clicked button's data-close value."
+    }
+  ],
+  "examples": [
+    {
+      "title": "Slide-over panel",
+      "text": "Opens from the right by default, or pass side=\"left\".",
+      "code": "---\nimport Drawer from 'rombo/components/Drawer.astro';\nimport Button from 'rombo/components/Button.astro';\nimport Input from 'rombo/components/Input.astro';\n---\n<Drawer title=\"Edit studio profile\">\n  <Button slot=\"trigger\" variant=\"soft\" icon=\"edit\">Open drawer</Button>\n  <Input label=\"Display name\" value=\"Priya Sharma\" />\n  <Button slot=\"actions\" variant=\"ghost\" data-close=\"cancel\">Cancel</Button>\n  <Button slot=\"actions\" variant=\"primary\" data-close=\"save\">Save</Button>\n</Drawer>",
+      "dependencies": [
+        "button",
+        "input"
+      ]
+    }
+  ],
+  "exampleDependencies": [
+    "button",
+    "input"
+  ],
+  "a11y": [
+    "Uses the native dialog element so focus stays trapped while open and Escape closes it.",
+    "With reduced motion enabled, opens and closes without sliding."
+  ],
+  "docs": "# Drawer\n\nSlide-over panel built on the native dialog element.\n\n## Usage\n\n```astro\nimport Drawer from 'rombo/components/Drawer.astro';\n```\n\n## Slide-over panel\n\nOpens from the right by default, or pass side=\"left\".\n\n```astro\n---\nimport Drawer from 'rombo/components/Drawer.astro';\nimport Button from 'rombo/components/Button.astro';\nimport Input from 'rombo/components/Input.astro';\n---\n<Drawer title=\"Edit studio profile\">\n  <Button slot=\"trigger\" variant=\"soft\" icon=\"edit\">Open drawer</Button>\n  <Input label=\"Display name\" value=\"Priya Sharma\" />\n  <Button slot=\"actions\" variant=\"ghost\" data-close=\"cancel\">Cancel</Button>\n  <Button slot=\"actions\" variant=\"primary\" data-close=\"save\">Save</Button>\n</Drawer>\n```\n\n## Props\n\n| Prop | Type | Default | Description |\n| --- | --- | --- | --- |\n| title | `string` |  | Heading shown in the drawer header. |\n| side | `'right' \\| 'left'` | `'right'` | Edge the drawer slides in from. |\n\n## Slots\n\n- trigger: Button that opens the drawer.\n- default: Scrollable drawer body.\n- actions: Optional footer buttons with data-close attributes.\n\n## Events\n\n- close (detail: string): Dispatched when closed with the clicked button's data-close value.\n\n## Accessibility and motion\n\n- Uses the native dialog element so focus stays trapped while open and Escape closes it.\n- With reduced motion enabled, opens and closes without sliding.\n",
+  "files": [
+    {
+      "path": "src/rombo/components/Drawer.astro",
+      "content": "---\n/**\n * Drawer: slide-over panel built on the native <dialog> element.\n * Put the opening button in the \"trigger\" slot and optional footer buttons in the \"actions\" slot.\n */\ninterface Props {\n  title: string;\n  side?: 'right' | 'left';\n  class?: string;\n  [key: string]: unknown;\n}\nconst { title, side = 'right', class: cls, ...rest } = Astro.props;\nconst id = 'drw-' + Math.random().toString(36).slice(2, 8);\n---\n<r-drawer class={cls} {...rest}>\n  <span class=\"r-drw__trigger\"><slot name=\"trigger\" /></span>\n  <dialog class:list={['r-drw', `r-drw--${side}`]} aria-labelledby={id}>\n    <div class=\"r-drw__head\">\n      <h2 id={id}>{title}</h2>\n      <button type=\"button\" class=\"r-btn r-btn--ghost r-btn--icon\" data-close aria-label=\"Close\">\n        <span class=\"r-icon r-i-close\" aria-hidden=\"true\"></span>\n      </button>\n    </div>\n    <div class=\"r-drw__body\"><slot /></div>\n    {Astro.slots.has('actions') && <div class=\"r-drw__actions\"><slot name=\"actions\" /></div>}\n  </dialog>\n</r-drawer>\n<script>\n  import { prefersReducedMotion } from '../lib/motion';\n  class RDrawer extends HTMLElement {\n    connectedCallback() {\n      if (this.dataset.ready) return; this.dataset.ready = '1';\n      const trigger = this.querySelector<HTMLElement>('.r-drw__trigger > *')!;\n      const dlg = this.querySelector<HTMLDialogElement>('dialog')!;\n      const open = () => {\n        dlg.showModal();\n        requestAnimationFrame(() => dlg.classList.add('is-open'));\n      };\n      const close = (value = '') => {\n        if (!dlg.open || dlg.dataset.closing) return;\n        dlg.dataset.closing = '1';\n        dlg.classList.remove('is-open');\n        const done = () => {\n          delete dlg.dataset.closing;\n          if (dlg.open) dlg.close();\n          trigger.focus();\n          this.dispatchEvent(new CustomEvent('close', { detail: value, bubbles: true }));\n        };\n        prefersReducedMotion() ? done() : setTimeout(done, 260);\n      };\n      trigger.addEventListener('click', open);\n      dlg.addEventListener('click', (e) => {\n        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-close]');\n        if (btn) close(btn.dataset.close || '');\n        else if (e.target === dlg) close('cancel');\n      });\n      dlg.addEventListener('cancel', (e) => { e.preventDefault(); close('cancel'); });\n    }\n  }\n  if (!customElements.get('r-drawer')) customElements.define('r-drawer', RDrawer);\n</script>\n<style is:global>\n  r-drawer { display: contents; }\n  .r-drw { position: fixed; inset: 0 0 0 auto; width: min(420px, 92vw); height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--border); background: var(--surface); color: var(--ink); display: grid; grid-template-rows: auto 1fr auto; transform: translateX(100%); transition: transform .28s var(--ease-glide); }\n  .r-drw--left { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid var(--border); transform: translateX(-100%); }\n  .r-drw:not([open]) { display: none; }\n  .r-drw.is-open { transform: translateX(0); }\n  .r-drw::backdrop { background: rgb(17 18 23 / .4); opacity: 0; transition: opacity .24s; }\n  .r-drw.is-open::backdrop { opacity: 1; }\n  .r-drw__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 16px 22px; border-bottom: 1px solid var(--border); }\n  .r-drw__head h2 { margin: 0; font: 600 19px/1.25 var(--font-sans); }\n  .r-drw__body { padding: 20px 22px; overflow: auto; }\n  .r-drw__actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); }\n  @media (prefers-reduced-motion: reduce) { .r-drw, .r-drw::backdrop { transition: none !important; } }\n</style>\n"
+    },
+    {
+      "path": "src/rombo/lib/motion.ts",
+      "content": "/** True when the user has enabled reduced motion in their OS or browser settings. */\nexport const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;\n\n/** Run a DOM update inside a View Transition when supported and reduced motion is off. */\nexport function withViewTransition(change: () => void): { finished: Promise<unknown>; ready: Promise<unknown> } {\n  const d = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<unknown>; ready: Promise<unknown> } };\n  if (d.startViewTransition && !prefersReducedMotion()) return d.startViewTransition(change);\n  change();\n  return { finished: Promise.resolve(), ready: Promise.resolve() };\n}\n"
+    }
+  ]
+}

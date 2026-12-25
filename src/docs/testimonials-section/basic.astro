@@ -1,0 +1,14 @@
+---
+import TestimonialsSection from 'rombo/components/TestimonialsSection.astro';
+
+const items = [
+  { quote: 'The calmest hour of my week. I book the next session before I leave.', author: 'Priya S.', role: 'Weekly member' },
+  { quote: 'Warm stones, warm towels, no rush. Exactly what I needed.', author: 'Tom W.', role: 'First visit' },
+  { quote: 'Booking took a minute and the reminder arrived right on time.', author: 'Jules K.', role: 'Gift voucher' },
+];
+---
+<TestimonialsSection
+  title="Loved by members"
+  subtitle="Notes from recent sessions and workshops."
+  items={items}
+/>

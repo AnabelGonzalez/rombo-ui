@@ -1,0 +1,55 @@
+---
+/**
+ * Select: accessible native select dropdown with optional label, hint, and error message.
+ */
+interface Option { label: string; value: string; disabled?: boolean }
+interface Props {
+  label?: string;
+  name?: string;
+  options: (string | Option)[];
+  value?: string;
+  hint?: string;
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  label,
+  name,
+  options,
+  value,
+  hint,
+  error,
+  required,
+  disabled,
+  id = 'sel-' + Math.random().toString(36).slice(2, 8),
+  class: cls,
+  ...rest
+} = Astro.props;
+const items: Option[] = options.map((o) => (typeof o === 'string' ? { label: o, value: o } : o));
+const describedBy = error ? `${id}-err` : hint ? `${id}-hint` : undefined;
+---
+<div class:list={['r-field', cls]}>
+  {label && <label class="r-label" for={id}>{label}</label>}
+  <span class="r-select-wrap">
+    <select
+      class="r-select"
+      id={id}
+      name={name}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={describedBy}
+      {...rest}
+    >
+      {items.map((opt) => (
+        <option value={opt.value} selected={value === opt.value} disabled={opt.disabled}>{opt.label}</option>
+      ))}
+    </select>
+  </span>
+  {error && <span class="r-error" id={`${id}-err`}>{error}</span>}
+  {!error && hint && <span class="r-hint" id={`${id}-hint`}>{hint}</span>}
+</div>

@@ -1,0 +1,52 @@
+---
+/**
+ * FaqSection: section heading paired with Accordion and an optional action slot.
+ */
+import Accordion from './Accordion.astro';
+
+interface Props {
+  title?: string;
+  subtitle?: string;
+  items: { q: string; a: string }[];
+  marker?: 'icon' | 'button' | 'none';
+  icon?: 'arrow' | 'plus';
+  open?: number;
+  multiple?: boolean;
+  layout?: 'split' | 'stack';
+  class?: string;
+  [key: string]: unknown;
+}
+const {
+  title = 'Frequently asked questions',
+  subtitle,
+  items,
+  marker = 'button',
+  icon = 'plus',
+  open = 0,
+  multiple = false,
+  layout = 'split',
+  class: cls,
+  ...rest
+} = Astro.props;
+const hasTitle = Astro.slots.has('title');
+const hasSubtitle = Astro.slots.has('subtitle');
+---
+<section class:list={['r-faq', layout === 'stack' && 'is-stack', cls]} {...rest}>
+  <div class="r-faq__head">
+    {(hasTitle || title) && <h2>{hasTitle ? <slot name="title" /> : title}</h2>}
+    {(hasSubtitle || subtitle) && <p>{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
+    {Astro.slots.has('action') && <div class="r-faq__act"><slot name="action" /></div>}
+  </div>
+  <Accordion items={items} marker={marker} icon={icon} open={open} multiple={multiple} />
+</section>
+<style is:global>
+  .r-faq { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 48px); align-items: start; width: 100%; container-type: inline-size; }
+  .r-faq.is-stack { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .r-faq__head { display: grid; gap: 10px; justify-items: start; }
+  .r-faq__head h2 { margin: 0; font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+  .r-faq__head p { margin: 0; font-size: 16px; color: var(--ink-muted); max-width: 38ch; }
+  .r-faq__act { margin-top: 6px; }
+  @container (max-width: 680px) {
+    .r-faq { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  }
+</style>

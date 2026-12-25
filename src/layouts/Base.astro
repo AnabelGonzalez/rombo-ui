@@ -1,0 +1,30 @@
+---
+import '../styles/rombo.css';
+interface Props { title: string; description?: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/onest-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      try { const s = JSON.parse(localStorage.getItem('rombo-theme') || 'null'); if (s) { document.documentElement.dataset.theme = s.theme; document.documentElement.dataset.mode = s.mode; } } catch {}
+      if (!document.documentElement.dataset.mode) document.documentElement.dataset.mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    </script>
+  </head>
+  <body class="r-root">
+    <slot />
+  </body>
+</html>
+<style is:global>
+  html{background:var(--page);scroll-behavior:smooth}
+  body{margin:0;min-height:100vh;overflow-x:clip}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
