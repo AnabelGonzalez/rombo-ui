@@ -39,7 +39,7 @@ const prev = pages[at - 1], next = pages[at + 1];
         </div>
       </div>
       <div class="dz-tools">
-        <Button href={repo || 'https://github.com/'} variant="soft" size="sm" icon="github" class="dz-gh">GitHub</Button>
+        <Button href={repo || 'https://github.com/'} variant="outline" size="md" icon="github" target="_blank" rel="noreferrer" class="dz-gh">GitHub</Button>
         <ThemeControls />
       </div>
     </header>
@@ -219,6 +219,7 @@ const prev = pages[at - 1], next = pages[at + 1];
   .dz-search-input::-webkit-search-cancel-button{appearance:none}
   .dz-search kbd{flex:none;font:500 12px/1 var(--font-sans);padding:4px 6px;border-radius:var(--radius-sm);background:var(--panel);color:var(--ink-muted)}
   .dz-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .dz-gh{background:var(--surface);border-color:var(--border-strong)}
   .dz-side{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow:auto;padding:20px 12px 40px max(2vw,16px)}
   .dz-group{margin:18px 0 6px 10px;font:600 13px/1.2 var(--font-sans);color:var(--ink-muted)}
   .dz-side nav:first-child .dz-group{margin-top:0}
