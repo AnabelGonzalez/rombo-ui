@@ -1,6 +1,6 @@
 {
   "name": "rombo-ui",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Soft, pastel, animated components for Astro.",
   "type": "module",
   "license": "MIT",
