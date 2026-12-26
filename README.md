@@ -1,10 +1,10 @@
 # Rombo UI
 
-Clean, modern interfaces for Astro. Animated, accessible components in plain CSS. No React and no Tailwind.
+Clean, modern interfaces for Astro. Animated components in plain CSS. No React and no Tailwind.
 
 [Website](https://romboui.com) · [Docs](https://romboui.com/docs/)
 
-<!-- Add a screenshot or short GIF here -->
+![Rombo UI preview](https://romboui.com/og.png)
 
 ## Install
 
@@ -49,6 +49,22 @@ Connect the MCP server so your assistant can find and add components:
 
 ```
 https://mcp.romboui.com/mcp
+```
+
+**Claude Code:**
+
+```sh
+claude mcp add --transport http rombo-ui https://mcp.romboui.com/mcp
+```
+
+**Cursor** (`.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "rombo-ui": { "url": "https://mcp.romboui.com/mcp" }
+  }
+}
 ```
 
 ## Feedback
