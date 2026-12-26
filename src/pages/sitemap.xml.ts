@@ -6,6 +6,7 @@ export const GET: APIRoute = ({ site }) => {
   const paths = [
     '/',
     '/showcase/',
+    '/privacy/',
     ...guides.map((g) => g.href),
     ...components.map((c) => `/docs/${c.slug}/`),
     '/examples/overprint/',

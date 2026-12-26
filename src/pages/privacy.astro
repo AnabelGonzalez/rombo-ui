@@ -1,0 +1,33 @@
+---
+import Docs from '../layouts/Docs.astro';
+import { repo } from '../site/docs';
+
+const toc = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'website', label: 'Website' },
+  { id: 'mcp', label: 'MCP server' },
+  { id: 'logs', label: 'Infrastructure logs' },
+  { id: 'questions', label: 'Questions' },
+];
+---
+<Docs
+  title="Privacy policy"
+  crumb="Rombo UI"
+  lead="How romboui.com and mcp.romboui.com handle data."
+  toc={toc}
+>
+  <h2 id="overview">Overview</h2>
+  <p><code>romboui.com</code> and <code>mcp.romboui.com</code> are public, read-only services. Neither requires an account or API key, and neither collects personal data, sets tracking cookies, or uses third-party analytics.</p>
+
+  <h2 id="website">Website (<code>romboui.com</code>)</h2>
+  <p>The documentation and showcase site is a static site hosted on Cloudflare. Your selected theme and light or dark mode preferences are stored locally in your browser's <code>localStorage</code> and never leave your device.</p>
+
+  <h2 id="mcp">MCP server (<code>mcp.romboui.com</code>)</h2>
+  <p>The MCP server is a stateless, read-only Cloudflare Worker that serves public component documentation, guides, and source files. It has no database and stores nothing between requests.</p>
+
+  <h2 id="logs">Infrastructure logs</h2>
+  <p>Cloudflare processes standard technical request data (such as IP address, request path, and status code) to provide hosting, security, rate limiting, and operational logs.</p>
+
+  <h2 id="questions">Questions</h2>
+  <p>If you have questions about this policy, open an issue on <a href={`${repo}/issues`} target="_blank" rel="noreferrer">GitHub Issues</a>.</p>
+</Docs>
