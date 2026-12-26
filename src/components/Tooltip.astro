@@ -11,12 +11,27 @@ interface Props {
 const { text, side = 'top', class: cls, ...rest } = Astro.props;
 const id = 'tip-' + Math.random().toString(36).slice(2, 8);
 ---
-<span class:list={['r-tip', `r-tip--${side}`, cls]} {...rest}>
-  <span class="r-tip__trig" aria-describedby={id}><slot /></span>
+<r-tip class:list={['r-tip', `r-tip--${side}`, cls]} data-tip-id={id} {...rest}>
+  <span class="r-tip__trig"><slot /></span>
   <span class="r-tip__pop" id={id} role="tooltip">{text}</span>
-</span>
+</r-tip>
+<script>
+  class RTip extends HTMLElement {
+    connectedCallback() {
+      const id = this.dataset.tipId;
+      const trig = this.querySelector<HTMLElement>('.r-tip__trig');
+      if (!id || !trig) return;
+      const target = trig.querySelector<HTMLElement>('button, a[href], input, select, textarea, [tabindex]') ?? trig;
+      const cur = target.getAttribute('aria-describedby') || '';
+      if (!cur.split(/\s+/).includes(id)) {
+        target.setAttribute('aria-describedby', cur ? `${cur} ${id}` : id);
+      }
+    }
+  }
+  if (!customElements.get('r-tip')) customElements.define('r-tip', RTip);
+</script>
 <style is:global>
-  .r-tip { position: relative; display: inline-flex; align-items: center; }
+  r-tip.r-tip { position: relative; display: inline-flex; align-items: center; }
   .r-tip__trig { display: inline-flex; }
   .r-tip__pop { position: absolute; left: 50%; z-index: 40; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--page); font: 500 13px/1.25 var(--font-sans); white-space: nowrap; pointer-events: none; opacity: 0; box-shadow: var(--shadow-soft); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-glide); }
   .r-tip__pop::after { content: ""; position: absolute; left: 50%; translate: -50% 0; border-inline: 5px solid transparent; }

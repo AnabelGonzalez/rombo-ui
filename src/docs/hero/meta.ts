@@ -43,15 +43,39 @@ export default {
     },
     {
       "name": "tone",
-      "type": "'page' | 'tint' | 'primary'",
-      "description": "Background surface tone.",
-      "default": "'page'"
+      "type": "'surface' | 'page' | 'tint' | 'primary'",
+      "description": "Background surface tone (surface for white/elevated, page to match the page canvas, tint, or primary).",
+      "default": "'surface'"
     },
     {
       "name": "layout",
       "type": "'contained' | 'full'",
       "description": "Contained rounded card hero or edge-to-edge full-width hero band.",
       "default": "'contained'"
+    },
+    {
+      "name": "proportion",
+      "type": "'balanced' | 'wide-copy' | 'wide-media'",
+      "description": "Column proportion when a media slot is provided.",
+      "default": "'balanced'"
+    },
+    {
+      "name": "mediaPosition",
+      "type": "'right' | 'left'",
+      "description": "Places the media slot to the right or left of the copy on desktop.",
+      "default": "'right'"
+    },
+    {
+      "name": "mediaBleed",
+      "type": "boolean",
+      "description": "Stretches the media slot edge-to-edge without corner radius (best with layout=\"full\").",
+      "default": "false"
+    },
+    {
+      "name": "stackActions",
+      "type": "boolean",
+      "description": "Stacks and stretches action buttons to full width on small screens (<= 640px).",
+      "default": "false"
     }
   ],
   "slots": [

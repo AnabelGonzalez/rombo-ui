@@ -12,5 +12,10 @@ dist/
 
 # Local scratch, internal test sites, and agent config
 generated_images/
-examples/
+/examples/
 .agents/
+
+# Generated registry and MCP font assets (rebuilt by npm run registry)
+registry/
+public/registry/
+mcp/assets/

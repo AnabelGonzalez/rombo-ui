@@ -4,11 +4,14 @@ import Code from '../../components/docs/Code.astro';
 import { components } from '../../site/docs';
 
 const toc = [
+  { id: 'skill', label: 'Agent skill (SKILL.md)' },
   { id: 'llms', label: 'llms.txt & markdown docs' },
   { id: 'cli', label: 'CLI workflow' },
   { id: 'rules', label: 'Agent instructions' },
   { id: 'mcp', label: 'MCP server' },
 ];
+
+const skillInstall = `npx skills add AnabelGonzalez/rombo-ui`;
 
 const cli = `npx rombo-ui init
 npx rombo-ui list
@@ -30,7 +33,11 @@ const rules = `# Rombo UI guidelines
 >
   <p>Rombo UI is designed so AI coding agents can discover, install, and compose all {components.length} blocks and components without guessing markup or CSS.</p>
 
-  <h2 id="llms">1. llms.txt &amp; markdown docs</h2>
+  <h2 id="skill">1. Agent skill (SKILL.md)</h2>
+  <p>Install the official Rombo UI agent skill (<a href="https://github.com/AnabelGonzalez/rombo-ui/blob/main/skills/rombo-ui/SKILL.md" target="_blank" rel="noreferrer"><code>skills/rombo-ui/SKILL.md</code></a>) into Claude Code, Cursor, Codex, or Antigravity so your assistant knows setup steps, themes, presets, layout utilities, icon names, and MCP usage out of the box:</p>
+  <Code code={skillInstall} />
+
+  <h2 id="llms">2. llms.txt &amp; markdown docs</h2>
   <p>Rombo UI publishes standard machine-readable documentation endpoints for AI coding assistants:</p>
   <ul class="dz-notes">
     <li><a href="/llms.txt"><code>/llms.txt</code></a>: curated index of every guide, block, and component with links and summaries.</li>
@@ -39,14 +46,14 @@ const rules = `# Rombo UI guidelines
     <li><a href="/registry/index.json"><code>/registry/index.json</code></a> and <a href="/registry/registry.json"><code>/registry/registry.json</code></a>: structured JSON registry for programmatic tooling.</li>
   </ul>
 
-  <h2 id="cli">2. CLI workflow</h2>
+  <h2 id="cli">3. CLI workflow</h2>
   <p>Agents with terminal access can inspect available components and copy files plus all dependencies directly into an Astro project:</p>
   <Code code={cli} />
 
-  <h2 id="rules">3. Agent instructions</h2>
+  <h2 id="rules">4. Agent instructions</h2>
   <p>Add this short block to your project's <code>AGENTS.md</code>, <code>CLAUDE.md</code>, or <code>.cursorrules</code> so your agent prefers Rombo components over hand-rolled HTML:</p>
   <Code code={rules} />
 
-  <h2 id="mcp">4. MCP server</h2>
+  <h2 id="mcp">5. MCP server</h2>
   <p>If your editor supports the Model Context Protocol, connect the read-only <a href="/docs/mcp/">Rombo UI MCP server</a> so your assistant can search components, read docs, and pull files directly without shell access.</p>
 </Docs>

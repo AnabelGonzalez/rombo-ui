@@ -29,7 +29,7 @@ const Tag = href ? 'a' : 'button';
 <Tag class:list={classes} href={href} type={href ? undefined : type} aria-pressed={pressed} {...rest}>
   {doneLabel ? (
     <span class="r-btn__stack">
-      <span>{icon && <Icon name={icon} motion={iconMotion} />}<slot /></span>
+      <span>{icon && <Icon name={icon} motion={iconMotion} />}<slot />{iconEnd && <Icon name={iconEnd} motion={iconMotion} />}</span>
       <span aria-hidden="true"><i class="r-spin"></i></span>
       <span aria-hidden="true"><Icon name="done" />{doneLabel}</span>
     </span>

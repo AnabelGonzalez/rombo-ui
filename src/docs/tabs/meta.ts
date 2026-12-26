@@ -4,7 +4,7 @@ export default {
   "name": "Tabs",
   "slug": "tabs",
   "group": "Navigation",
-  "summary": "The active indicator slides toward the selected tab and the panel transitions from that side.",
+  "summary": "Tabbed content switcher with a sliding active indicator and keyboard navigation.",
   "examples": [
     {
       "file": "basic",

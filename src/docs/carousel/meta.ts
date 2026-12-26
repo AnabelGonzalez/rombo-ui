@@ -4,7 +4,7 @@ export default {
   "name": "Carousel",
   "slug": "carousel",
   "group": "Display",
-  "summary": "Swipe or use the arrows. Cards snap into place, and the active dot stretches.",
+  "summary": "Horizontal card slider with swipe, arrow buttons, and dot indicators.",
   "examples": [
     {
       "file": "basic",

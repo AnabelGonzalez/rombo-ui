@@ -1,0 +1,109 @@
+---
+import 'rombo/styles/rombo.css';
+import BarChartCard from 'rombo/components/BarChartCard.astro';
+import LineChartCard from 'rombo/components/LineChartCard.astro';
+import SectionHeader from 'rombo/components/SectionHeader.astro';
+import Steps from 'rombo/components/Steps.astro';
+import ButtonGroup from 'rombo/components/ButtonGroup.astro';
+import Navbar from 'rombo/components/Navbar.astro';
+import Hero from 'rombo/components/Hero.astro';
+import Button from 'rombo/components/Button.astro';
+import Badge from 'rombo/components/Badge.astro';
+import FaqSection from 'rombo/components/FaqSection.astro';
+import PricingTable from 'rombo/components/PricingTable.astro';
+import Footer from 'rombo/components/Footer.astro';
+const weekdays=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const links=[{label:'Overview',href:'#overview'},{label:'Pricing',href:'#plans'},{label:'FAQ',href:'#faq'}];
+const plans=['Solo','Studio','Warehouse'].map((name,i)=>({
+  name,monthly:[15,45,120][i],featured:i===1,cta:'Try '+name,href:'#sample',
+  description:['For a single storefront','For a growing dispatch team','For multiple locations'][i],
+  features:[['250','1,500','6,000'][i]+' parcels a month',['1 user','5 users','Unlimited users'][i],['Daily digest','Live alerts','Custom routing'][i]]
+}));
+const faq=[
+ {q:'When does a parcel get flagged?',a:'Relay checks the gap between carrier scans against your delivery window. A late scan moves the parcel into your review queue.'},
+ {q:'Can I review a message before it goes out?',a:'Yes. Open a flagged order and draft an update. You decide when to send it.'},
+ {q:'What can I try here?',a:'Use the sample order to draft an update and compare plans. All figures are examples. No messages leave your browser.'}
+];
+---
+<html lang="en" data-theme="lagoon" data-mode="dark">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Relay · Parcel monitoring for online shops</title></head>
+<body id="top" class="r-root r-m-0">
+<Navbar brandHref="#top" brand="◈ Relay" tone="page" links={links} layout="full">
+  <Button size="sm" slot="action" href="#sample">Try demo</Button>
+  <a slot="drawer" href="#sample">Try demo</a>
+</Navbar>
+<main>
+<Hero layout="full" title="Catch delays before customers ask." subtitle="Relay flags parcels that stop moving and turns the last carrier scan into a reply your team can send.">
+  <span slot="eyebrow" class="r-eyebrow">Shipment monitoring for online shops</span>
+  <Button slot="actions" variant="primary" href="#sample" iconEnd="forward">Try the demo</Button>
+  <Button slot="actions" href="#plans">Pricing</Button>
+  <div slot="media" class="r-box r-stack r-gap-3 r-p-4">
+    <div class="r-row r-justify-between"><strong>Parcel #4812</strong><Badge variant="warning">Scan overdue</Badge></div>
+    <svg viewBox="0 0 480 264" width="100%" role="img" aria-label="Sample route from Brisbane to Sydney, delayed at Coffs Harbour">
+      <defs>
+        <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.35" fill="#55747a"/></pattern>
+        <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" stroke="#324048" fill="none"/></pattern>
+      </defs>
+      <rect width="480" height="264" rx="10" fill="#16272e"/>
+      <path d="M0 0H370L363 23 382 34 373 42 394 51 390 59 397 69 380 78 370 101 345 114 338 133 303 152 275 160 262 177 247 187 198 201 184 217 152 227 129 264H0Z" fill="url(#dots)"/>
+      <rect width="480" height="264" fill="url(#grid)"/>
+      <g fill="none" stroke-width="3" stroke-linecap="round">
+        <path d="M349 42Q287 37 249 131" stroke="#93d5d0"/>
+        <path d="M249 131Q220 200 105 222" stroke="#a7bbb9" stroke-dasharray="4 8"/>
+      </g>
+      <g fill="#93d5d0"><circle cx="349" cy="42" r="7"/><circle cx="105" cy="222" r="6"/></g>
+      <g fill="#f8d277"><circle cx="249" cy="131" r="24" opacity=".14"/><circle cx="249" cy="131" r="14" opacity=".26"/><circle cx="249" cy="131" r="7"/></g>
+      <g fill="white" font-size="17" font-weight="500"><text x="252" y="28">Brisbane</text><text x="38" y="211">Sydney</text>
+      <rect x="85" y="108" width="138" height="33" rx="7" fill="#f8d277"/><text x="96" y="130" fill="#18202b">Coffs Harbour</text></g>
+    </svg>
+    <div class="r-row r-justify-between"><small>Last scan · 26 hours ago</small><strong>In transit</strong></div>
+    <Steps items={['Collected','In transit','Delivered']} current={1}/>
+  </div>
+</Hero>
+<section class="r-section--panel r-section--sm" id="overview"><div class="r-container r-stack">
+<SectionHeader eyebrow="Sample store   /   Last 7 days" title="Your dispatch desk">
+<Button slot="actions" href="#sample" variant="soft">View late parcel</Button>
+</SectionHeader>
+<div class="r-grid-3">
+<BarChartCard label="Parcels dispatched" value={428} bars={[48,62,53,71,84,60,50]} labels={weekdays}/>
+<LineChartCard labels={weekdays} label="On time" value={96} suffix="%" series={[89,93,91,94,91,93,96]} dots/>
+<LineChartCard labels={weekdays} label="Awaiting review" value={7} series={[18,12,14,9,8,12,7]}/>
+</div></div></section>
+<section id="sample" class="r-container r-section r-split">
+<div class="r-stack">
+<span class="r-eyebrow" id="demo">Interactive demo</span>
+<SectionHeader title="Keep Mia in the loop." description="Her parcel hasn’t moved in 26 hours. Pick a tone and turn the last scan into a personal update."/>
+</div>
+<div class="r-box r-p-6 r-stack">
+<div class="r-row r-justify-between"><strong>Mia Chen · #4812</strong><Badge variant="warning">Overdue</Badge></div>
+<small class="r-muted">Coffs Harbour → Sydney · Last scan 26 hours ago</small>
+<ButtonGroup fullWidth id="tone" items={['Friendly','Formal']} label="Reply tone"/>
+<p class="r-m-0" id="reply" aria-live="polite">No update drafted yet.</p>
+<Button variant="primary" id="draft">Draft an update</Button><small class="r-muted">Preview only. Nothing is sent.</small></div>
+</section>
+<section id="plans" class="r-section--panel r-section"><div class="r-container r-stack r-gap-6">
+<SectionHeader align="center" eyebrow="Pricing" title="How many parcels do you ship?" description="Prices in AUD. Annual plans are billed upfront."/>
+<PricingTable plans={plans}/></div></section>
+<section class="r-container r-section" id="faq"><FaqSection items={faq} title="Before you ship"/></section>
+</main>
+<Footer brandHref="#top" layout="full" brand="◈ Relay" variant="minimal" columns={[{title:'Product',links}]} copyright="Relay · Interactive concept"/>
+<script>
+const draft=document.querySelector<HTMLButtonElement>('#draft')!;
+let ready=false;
+let formal=false;
+function render(){
+ document.querySelector('#reply')!.textContent=!ready?'No update drafted yet.':formal?
+ 'Dear Mia, your parcel is delayed in Coffs Harbour. We will contact the carrier today and update you tomorrow. We apologise for the delay.':
+ 'Hi Mia, your parcel is taking a little longer than expected to reach Sydney. We’ll check with the team in Coffs Harbour today and get back to you tomorrow.';
+ draft.textContent=ready?'Reset demo':'Draft an update';
+}
+draft.onclick=()=>{ready=!ready;render()};
+document.querySelector('#tone')!.addEventListener('change',event=>{
+ formal=(event as CustomEvent).detail.index===1;
+ render();
+});
+document.querySelectorAll<HTMLAnchorElement>('#plans a').forEach(link=>link.onclick=()=>{
+ document.querySelector('#demo')!.textContent=link.innerText.replace('Try ','')+' plan · Interactive demo';
+});
+</script>
+</body></html>

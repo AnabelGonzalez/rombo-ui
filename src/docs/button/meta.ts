@@ -4,7 +4,7 @@ export default {
   "name": "Button",
   "slug": "button",
   "group": "Actions",
-  "summary": "Starts an action. It can show progress and success without changing size.",
+  "summary": "Interactive button or link with four visual variants, icon slots, and built-in loading and done states.",
   "examples": [
     {
       "file": "variants",

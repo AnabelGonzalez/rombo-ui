@@ -2,13 +2,18 @@ import { prefersReducedMotion } from './motion';
 
 const strip = '<i>' + Array.from({ length: 10 }, (_, n) => `<span>${n}</span>`).join('') + '</i>';
 
-/** Render `value` inside `el` as rolling digits. Digits match from the right so unchanged ones stay still. */
-export function roll(el: HTMLElement, value: number, prefix = '', suffix = '', group = true) {
+/** Render `value` inside `el` as rolling digits. Preserves decimals (e.g. $3.40) without rounding away cents. */
+export function roll(el: HTMLElement, value: number, prefix = '', suffix = '', group = true, decimals?: number) {
   const safe = Number.isFinite(value) ? value : 0;
   const negative = safe < 0;
-  const rounded = Math.round(Math.abs(safe));
-  const text = String(rounded);
-  const formatted = group ? rounded.toLocaleString('en-US') : text;
+  const abs = Math.abs(safe);
+  const rounded2 = Math.round(abs * 100) / 100;
+  const fracLen = decimals !== undefined ? Math.max(0, Math.min(4, decimals)) : Number.isInteger(rounded2) ? 0 : 2;
+  const fixed = abs.toFixed(fracLen);
+  const [intPart, fracPart = ''] = fixed.split('.');
+  const text = intPart + fracPart;
+  const intFormatted = group ? Number(intPart).toLocaleString('en-US') : intPart;
+  const formatted = fracPart ? `${intFormatted}.${fracPart}` : intFormatted;
   const first = el.childElementCount === 0;
   if (first) {
     el.classList.add('r-num');
@@ -47,16 +52,23 @@ export function roll(el: HTMLElement, value: number, prefix = '', suffix = '', g
     b.style.width = '.6em'; b.offsetWidth; b.style.width = '0';
     prefersReducedMotion() ? b.remove() : setTimeout(() => b.remove(), 420);
   }
-  // Sync thousands separators between active digits.
-  el.querySelectorAll('.r-sep').forEach((s) => s.remove());
-  if (group && digits.length > 3) {
-    for (let i = digits.length - 3; i > 0; i -= 3) {
+  // Sync thousands separators and optional decimal point between active digits.
+  el.querySelectorAll('.r-sep, .r-dot').forEach((s) => s.remove());
+  if (group && intPart.length > 3) {
+    for (let i = intPart.length - 3; i > 0; i -= 3) {
       const sep = document.createElement('b');
       sep.className = 'r-sep';
       sep.setAttribute('aria-hidden', 'true');
       sep.textContent = ',';
       el.insertBefore(sep, digits[i]);
     }
+  }
+  if (fracPart.length > 0 && digits[intPart.length]) {
+    const dot = document.createElement('b');
+    dot.className = 'r-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    dot.textContent = '.';
+    el.insertBefore(dot, digits[intPart.length]);
   }
   digits.forEach((b, i) => (b.firstChild as HTMLElement).style.setProperty('--d', text[i]));
   el.setAttribute('aria-label', `${prefix}${negative ? '-' : ''}${formatted}${suffix}`);

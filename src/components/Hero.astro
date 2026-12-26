@@ -8,38 +8,79 @@ interface Props {
   subtitle?: string;
   badge?: string;
   align?: 'left' | 'center';
-  tone?: 'page' | 'tint' | 'primary';
+  tone?: 'surface' | 'page' | 'tint' | 'primary';
   layout?: 'contained' | 'full';
+  proportion?: 'balanced' | 'wide-copy' | 'wide-media';
+  mediaPosition?: 'right' | 'left';
+  mediaBleed?: boolean;
+  stackActions?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { title, subtitle, badge, align = 'left', tone = 'page', layout = 'contained', class: cls, ...rest } = Astro.props;
+const {
+  title,
+  subtitle,
+  badge,
+  align = 'left',
+  tone = 'surface',
+  layout = 'contained',
+  proportion = 'balanced',
+  mediaPosition = 'right',
+  mediaBleed = false,
+  stackActions = false,
+  class: cls,
+  ...rest
+} = Astro.props;
 const hasMedia = Astro.slots.has('media');
 const hasEyebrow = Astro.slots.has('eyebrow');
 const hasTitle = Astro.slots.has('title');
 const hasSubtitle = Astro.slots.has('subtitle');
 const hasExtra = Astro.slots.has('default');
 ---
-<section class:list={['r-hero', `r-hero--${tone}`, layout === 'full' && 'r-hero--full', align === 'center' && 'is-center', hasMedia && 'has-media', cls]} {...rest}>
+<section
+  class:list={[
+    'r-hero',
+    `r-hero--${tone}`,
+    layout === 'full' && 'r-hero--full',
+    align === 'center' && 'is-center',
+    hasMedia && 'has-media',
+    hasMedia && proportion !== 'balanced' && `r-hero--${proportion}`,
+    hasMedia && mediaPosition === 'left' && 'r-hero--media-left',
+    hasMedia && mediaBleed && 'r-hero--bleed',
+    cls,
+  ]}
+  {...rest}
+>
   <div class="r-hero__in">
     <div class="r-hero__copy">
       {hasEyebrow ? <div class="r-hero__eyebrow"><slot name="eyebrow" /></div> : badge && <Badge variant={tone === 'primary' ? 'accent' : tone === 'tint' ? 'filled' : 'soft'} class="r-hero__badge">{badge}</Badge>}
       {(hasTitle || title) && <h1 class="r-hero__title">{hasTitle ? <slot name="title" /> : title}</h1>}
       {(hasSubtitle || subtitle) && <p class="r-hero__sub">{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
-      {Astro.slots.has('actions') && <div class="r-hero__actions"><slot name="actions" /></div>}
+      {Astro.slots.has('actions') && <div class:list={['r-hero__actions r-actions', stackActions && 'r-actions--stack']}><slot name="actions" /></div>}
       {hasExtra && <div class="r-hero__extra"><slot /></div>}
     </div>
     {hasMedia && <div class="r-hero__media"><slot name="media" /></div>}
   </div>
 </section>
 <style is:global>
-  .r-hero { padding: clamp(40px, 7vw, 88px) clamp(20px, 5vw, 48px); border-radius: var(--radius); background: var(--surface); color: var(--ink); container-type: inline-size; }
-  .r-hero--full { border-radius: 0; padding: clamp(32px, 5vw, 60px) max(5vw, 20px) clamp(44px, 7vw, 80px); }
+  .r-hero { padding: clamp(40px, 7vw, 88px) var(--container-px, clamp(16px, 4vw, 32px)); border-radius: var(--radius); background: var(--surface); color: var(--ink); container-type: inline-size; }
+  .r-hero--full { border-radius: 0; padding: clamp(32px, 5vw, 60px) var(--container-px, clamp(16px, 4vw, 32px)) clamp(44px, 7vw, 80px); }
+  .r-hero--page { background: var(--page); color: var(--ink); }
   .r-hero--tint { background: var(--tint); color: var(--on-tint); }
   .r-hero--primary { background: var(--primary); color: var(--on-color); }
-  .r-hero__in { max-width: 1080px; margin: auto; display: grid; gap: clamp(28px, 5vw, 56px); align-items: center; }
-  .r-hero--full .r-hero__in { max-width: var(--container); gap: clamp(32px, 7vw, 88px); }
+  .r-hero__in { max-width: var(--container); margin: auto; display: grid; gap: clamp(28px, 5vw, 56px); align-items: center; }
+  .r-hero--full .r-hero__in { gap: clamp(32px, 6vw, 72px); }
   .r-hero.has-media:not(.is-center) .r-hero__in { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .r-hero.has-media.r-hero--wide-copy:not(.is-center) .r-hero__in { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .r-hero.has-media.r-hero--wide-media:not(.is-center) .r-hero__in { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }
+  .r-hero.has-media.r-hero--media-left:not(.is-center) .r-hero__media { order: -1; }
+  .r-hero--bleed { padding-block: 0; overflow: clip; }
+  .r-hero--bleed .r-hero__in { max-width: none; gap: 0; align-items: stretch; }
+  .r-hero--bleed .r-hero__copy { padding: clamp(40px, 7vw, 88px) var(--container-px, clamp(16px, 4vw, 32px)); align-content: center; max-width: calc(var(--container) / 2); width: 100%; justify-self: end; }
+  .r-hero--bleed.r-hero--media-left .r-hero__copy { justify-self: start; }
+  .r-hero--bleed.is-center .r-hero__copy { justify-self: center; max-width: 44rem; }
+  .r-hero--bleed .r-hero__media { border-radius: 0; height: 100%; min-height: 360px; }
+  .r-hero--bleed .r-hero__media > :is(img, video, picture) { height: 100%; object-fit: cover; }
   .r-hero__copy { display: grid; gap: 16px; justify-items: start; }
   .r-hero.is-center .r-hero__copy { justify-items: center; text-align: center; max-width: 44rem; margin: auto; }
   .r-hero__eyebrow { font: 500 13.5px/1.2 var(--font-sans); opacity: .78; }
@@ -48,7 +89,7 @@ const hasExtra = Astro.slots.has('default');
   .r-hero__sub { margin: 0; max-width: 52ch; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.55; color: var(--ink-muted); }
   .r-hero--primary .r-hero__sub { color: var(--on-color); opacity: .85; }
   .r-hero--tint .r-hero__sub { color: var(--on-tint); opacity: .82; }
-  .r-hero__actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
+  .r-hero__actions { margin-top: 6px; }
   .r-hero.is-center .r-hero__actions { justify-content: center; }
   .r-hero--primary .r-btn { border-color: #17181c45; color: var(--on-color); }
   .r-hero--primary .r-btn:hover { border-color: var(--on-color); background: #17181c12; }
@@ -58,9 +99,16 @@ const hasExtra = Astro.slots.has('default');
   .r-hero--primary .r-btn--soft:hover { background: #fff; border-color: transparent; }
   .r-hero--primary .r-btn--ghost { border-color: transparent; color: var(--on-color); }
   .r-hero--primary .r-btn--ghost:hover { background: #17181c14; border-color: transparent; }
+  .r-hero--tint .r-btn--soft { border-color: transparent; background: var(--surface); color: var(--ink); }
+  .r-hero--tint .r-btn--soft:hover { background: color-mix(in oklab, var(--surface) 88%, var(--primary)); border-color: transparent; }
   .r-hero__media { width: 100%; border-radius: var(--radius); overflow: clip; }
   .r-hero__media > :is(img, video, picture) { display: block; width: 100%; height: auto; }
   @container (max-width: 720px) {
-    .r-hero.has-media:not(.is-center) .r-hero__in { grid-template-columns: minmax(0, 1fr); }
+    .r-hero.has-media:not(.is-center) .r-hero__in,
+    .r-hero.has-media.r-hero--wide-copy:not(.is-center) .r-hero__in,
+    .r-hero.has-media.r-hero--wide-media:not(.is-center) .r-hero__in { grid-template-columns: minmax(0, 1fr); }
+    .r-hero.has-media.r-hero--media-left:not(.is-center) .r-hero__media { order: 0; }
+    .r-hero--bleed .r-hero__copy { max-width: none; justify-self: stretch; }
+    .r-hero--bleed .r-hero__media { min-height: 240px; }
   }
 </style>

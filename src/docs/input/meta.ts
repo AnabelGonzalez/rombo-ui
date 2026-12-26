@@ -29,12 +29,17 @@ export default {
     { "name": "label", "type": "string", "description": "Visible label linked to the input." },
     { "name": "type", "type": "'text' | 'email' | 'password' | 'search' | 'url' | 'number' | 'tel' | 'textarea'", "description": "Input type.", "default": "'text'" },
     { "name": "name", "type": "string", "description": "Form field name." },
+    { "name": "value", "type": "string", "description": "Initial field value." },
     { "name": "placeholder", "type": "string", "description": "Placeholder text." },
+    { "name": "rows", "type": "number", "description": "Visible text lines when type=\"textarea\".", "default": "4" },
+    { "name": "required", "type": "boolean", "description": "Marks the field as required.", "default": "false" },
+    { "name": "disabled", "type": "boolean", "description": "Disables user input.", "default": "false" },
     { "name": "icon", "type": "IconName", "description": "Optional leading icon inside an input group." },
     { "name": "hint", "type": "string", "description": "Helper text shown under the field." },
     { "name": "error", "type": "string", "description": "Static error message; also sets aria-invalid=\"true\"." },
     { "name": "validate", "type": "boolean", "description": "Replaces native browser validation tooltips with inline Rombo error messages on invalid submit.", "default": "false" },
-    { "name": "errorMessage", "type": "string", "description": "Custom message used when validate catches an invalid field (defaults to the browser's validationMessage)." }
+    { "name": "errorMessage", "type": "string", "description": "Custom message used when validate catches an invalid field (defaults to the browser's validationMessage)." },
+    { "name": "id", "type": "string", "description": "Custom HTML id for the input element (auto-generated if omitted)." }
   ],
   "slots": [
     { "name": "action", "description": "Optional inline button (such as Search, Add, or Subscribe) unified inside the input group." }

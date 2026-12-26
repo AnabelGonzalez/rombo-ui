@@ -1,13 +1,19 @@
 ---
 /**
  * RollingNumber: each digit rolls to its new value; unchanged digits stay still.
+ * Preserves decimal places (e.g. $3.40) automatically, or pass `decimals` for fixed precision.
  * Update the value with `el.setAttribute('value', '114')` or `el.value = 114`.
  */
-interface Props { value: number; prefix?: string; suffix?: string; group?: boolean; class?: string; [key: string]: unknown }
-const { value, prefix = '', suffix = '', group = true, class: cls, ...rest } = Astro.props;
-const display = group ? Math.round(value).toLocaleString('en-US') : String(Math.round(value));
+interface Props { value: number; prefix?: string; suffix?: string; group?: boolean; decimals?: number; class?: string; [key: string]: unknown }
+const { value, prefix = '', suffix = '', group = true, decimals, class: cls, ...rest } = Astro.props;
+const abs = Math.abs(value);
+const rounded2 = Math.round(abs * 100) / 100;
+const fracLen = decimals !== undefined ? Math.max(0, Math.min(4, decimals)) : Number.isInteger(rounded2) ? 0 : 2;
+const [intPart, fracPart = ''] = abs.toFixed(fracLen).split('.');
+const intFormatted = group ? Number(intPart).toLocaleString('en-US') : intPart;
+const display = `${value < 0 ? '-' : ''}${fracPart ? `${intFormatted}.${fracPart}` : intFormatted}`;
 ---
-<r-rolling-number class={cls} value={value} data-prefix={prefix} data-suffix={suffix} data-group={group ? '1' : '0'} role="status" {...rest}>{prefix}{display}{suffix}</r-rolling-number>
+<r-rolling-number class={cls} value={value} data-prefix={prefix} data-suffix={suffix} data-group={group ? '1' : '0'} data-decimals={decimals !== undefined ? String(decimals) : undefined} role="status" {...rest}>{prefix}{display}{suffix}</r-rolling-number>
 <script>
   import { roll } from '../lib/roll';
   class RRollingNumber extends HTMLElement {
@@ -16,7 +22,10 @@ const display = group ? Math.round(value).toLocaleString('en-US') : String(Math.
     set value(v: number | string) { this.setAttribute('value', String(v)); }
     connectedCallback() { this.textContent = ''; this.draw(); }
     attributeChangedCallback() { if (this.isConnected && this.querySelector('.r-dig')) this.draw(); }
-    draw() { roll(this, Number(this.getAttribute('value') || 0), this.dataset.prefix, this.dataset.suffix, this.dataset.group !== '0'); }
+    draw() {
+      const dec = this.dataset.decimals !== undefined ? Number(this.dataset.decimals) : undefined;
+      roll(this, Number(this.getAttribute('value') || 0), this.dataset.prefix, this.dataset.suffix, this.dataset.group !== '0', dec);
+    }
   }
   if (!customElements.get('r-rolling-number')) customElements.define('r-rolling-number', RRollingNumber);
 </script>

@@ -68,6 +68,18 @@ export default {
       "type": "'contained' | 'full'",
       "description": "Contained card footer or full-width edge-to-edge site footer.",
       "default": "'contained'"
+    },
+    {
+      "name": "tone",
+      "type": "'surface' | 'page' | 'tint'",
+      "description": "Background surface tone.",
+      "default": "'surface'"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "description": "Shows the outer (or top) border. Set to false to remove it.",
+      "default": "true"
     }
   ],
   "slots": [

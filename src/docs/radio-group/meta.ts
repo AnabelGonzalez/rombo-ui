@@ -13,7 +13,10 @@ export default {
     { "name": "name", "type": "string", "description": "Shared form field name for all radios." },
     { "name": "options", "type": "(string | { label: string; value: string; disabled?: boolean })[]", "description": "Radio options." },
     { "name": "value", "type": "string", "description": "Initially selected value." },
-    { "name": "direction", "type": "'vertical' | 'horizontal'", "description": "Stack or row layout.", "default": "'vertical'" }
+    { "name": "direction", "type": "'vertical' | 'horizontal'", "description": "Stack or row layout.", "default": "'vertical'" },
+    { "name": "required", "type": "boolean", "description": "Requires a selection before form submission.", "default": "false" },
+    { "name": "hint", "type": "string", "description": "Optional helper text below the options." },
+    { "name": "error", "type": "string", "description": "Error message; sets aria-invalid=\"true\"." }
   ],
   "a11y": [
     "Groups native radio inputs inside a semantic fieldset and legend.",

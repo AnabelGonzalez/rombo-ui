@@ -54,6 +54,18 @@ export default {
       "default": "'split'"
     },
     {
+      "name": "marker",
+      "type": "'icon' | 'button' | 'none'",
+      "description": "How each accordion row toggle is styled.",
+      "default": "'button'"
+    },
+    {
+      "name": "icon",
+      "type": "'arrow' | 'plus'",
+      "description": "Which icon the toggle marker uses.",
+      "default": "'plus'"
+    },
+    {
       "name": "open",
       "type": "number",
       "description": "Index of the item that starts open. Use -1 for all closed.",

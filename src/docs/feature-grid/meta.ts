@@ -26,8 +26,8 @@ export default {
     },
     {
       "name": "items",
-      "type": "{ title: string; description: string; icon?: IconName; badge?: string; wide?: boolean }[]",
-      "description": "Feature cards to render."
+      "type": "{ title: string; description: string; icon?: IconName; badge?: string; wide?: boolean; span?: 2 | 3; tone?: 'surface' | 'tint' | 'primary' }[]",
+      "description": "Feature cards to render. Supports span (2 or 3 columns, with grid-auto-flow: dense) and tone ('surface', 'tint', or 'primary') for visual hierarchy. Import IconName from 'rombo/lib/icons' when typing external arrays."
     },
     {
       "name": "columns",

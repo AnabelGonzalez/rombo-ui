@@ -5,7 +5,7 @@ const {site,title,interactive=false}=Astro.props;
 <div class="frame">
   <div class="chrome" aria-hidden="true"><b></b><b></b><b></b><small>{title}</small></div>
   <div class="viewport">
-    <iframe loading="lazy" title={title} src={'/mockup-sites/'+site+'/index.html'} inert={!interactive} tabindex={interactive?0:-1}></iframe>
+    <iframe loading="lazy" title={title} src={'/examples/'+site+'/'} inert={!interactive} tabindex={interactive?0:-1}></iframe>
   </div>
 </div>
 <style>

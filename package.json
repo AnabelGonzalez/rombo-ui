@@ -7,13 +7,21 @@
   "bin": {
     "rombo-ui": "./bin/cli.mjs"
   },
+  "files": [
+    "bin/",
+    "registry/registry.json",
+    "public/fonts/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "dev": "astro dev",
     "build": "npm run registry && astro build",
     "preview": "astro preview",
-    "registry": "node scripts/build-registry.mjs"
+    "registry": "node scripts/build-registry.mjs",
+    "prepack": "npm run registry"
   },
-  "dependencies": {
+  "devDependencies": {
     "astro": "7.4.14"
   }
 }

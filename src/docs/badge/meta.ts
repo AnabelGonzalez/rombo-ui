@@ -4,7 +4,7 @@ export default {
   "name": "Badge",
   "slug": "badge",
   "group": "Display",
-  "summary": "A short label or a count. Status badges always carry an icon, so colour is never the only signal.",
+  "summary": "Compact status badge, tag, chip, or numeric counter with optional icon and semantic variants.",
   "examples": [
     {
       "file": "variants",

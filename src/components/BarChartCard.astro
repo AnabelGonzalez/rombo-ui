@@ -2,8 +2,10 @@
 /**
  * BarChartCard: dashboard metric card with a rolling number, trend badge, and animated vertical bar chart.
  * Hover or focus any bar to inspect its label and value.
+ * Pass `labels` when using numeric `bars`, and `compact` for shorter sparkline-height bars.
  */
 import RollingNumber from './RollingNumber.astro';
+import { formatChartValue } from '../lib/chart';
 
 interface BarPoint {
   label: string;
@@ -16,24 +18,31 @@ interface Props {
   prefix?: string;
   suffix?: string;
   trend?: number;
-  bars: (BarPoint | number)[];
+  bars?: (BarPoint | number)[];
+  data?: (BarPoint | number)[];
+  labels?: string[];
+  compact?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { label, value, prefix = '', suffix = '', trend, bars = [], class: cls, ...rest } = Astro.props;
-const points: BarPoint[] = bars.map((b, i) =>
-  typeof b === 'number' ? { label: String(i + 1), value: b } : b,
+const { label, value, prefix = '', suffix = '', trend, bars = [], data = [], labels = [], compact = false, class: cls, ...rest } = Astro.props;
+const raw = data.length ? data : bars;
+const points: BarPoint[] = raw.map((b, i) =>
+  typeof b === 'number'
+    ? { label: labels[i] ?? String(i + 1), value: b }
+    : { ...b, label: labels[i] ?? b.label },
 );
-const max = Math.max(...points.map((p) => p.value), 1);
-const peakIdx = points.reduce((best, p, i) => (p.value > points[best].value ? i : best), 0);
+const max = Math.max(...points.map((p) => p.value), 0);
+const peakIdx = max > 0 ? points.reduce((best, p, i) => (p.value > points[best].value ? i : best), 0) : -1;
+const showLabels = !compact || labels.length > 0;
 ---
-<r-bar-stat class:list={['r-bstat r-box', cls]} data-prefix={prefix} data-suffix={suffix} {...rest}>
+<r-bar-stat class:list={['r-bstat r-box', compact && 'is-compact', cls]} data-prefix={prefix} data-suffix={suffix} data-label={label} {...rest}>
   <div class="r-bstat__top">
     <span>{label}</span>
     {trend !== undefined && (
-      <span class:list={['r-badge', trend < 0 ? '' : 'r-badge--accent']}>
+      <span class:list={['r-badge r-bstat__trend', trend < 0 ? '' : 'r-badge--accent']}>
         <span class:list={['r-icon r-icon--sm', trend < 0 ? 'r-i-trend-down' : 'r-i-trend-up']} aria-hidden="true"></span>
-        {Math.abs(trend)}%
+        <span class="r-bstat__tval">{Math.abs(trend)}%</span>
         <span class="r-sr">{trend < 0 ? ' down' : ' up'}</span>
       </span>
     )}
@@ -42,74 +51,155 @@ const peakIdx = points.reduce((best, p, i) => (p.value > points[best].value ? i 
     <RollingNumber value={value} prefix={prefix} suffix={suffix} class="r-bstat__num" />
     <span class="r-bstat__pick" aria-live="polite"></span>
   </div>
-  {points.length > 0 && (
-    <div class="r-bstat__chart" style={`--n:${points.length}`} role="list" aria-label={`${label} breakdown`}>
-      {points.map((p, i) => {
-        const pct = Math.max(8, Math.round((p.value / max) * 100));
-        const formatted = `${prefix}${Math.round(p.value).toLocaleString('en-US')}${suffix}`;
-        return (
-          <div class="r-bstat__col" role="listitem">
-            <button
-              type="button"
-              class:list={['r-bstat__bar', i === peakIdx && 'is-peak', p.accent && 'is-accent']}
-              style={`--h:${pct}%;--d:${i * 45}ms`}
-              data-tip={`${p.label}: ${formatted}`}
-              aria-label={`${p.label}: ${formatted}`}
-            >
-              <span class="r-bstat__fill" aria-hidden="true"></span>
-            </button>
-            <span class="r-bstat__lbl" aria-hidden="true">{p.label}</span>
-          </div>
-        );
-      })}
-    </div>
-  )}
+  <div class="r-bstat__chart" style={`--n:${Math.max(points.length, 1)}`} role="list" aria-label={`${label} breakdown`} hidden={points.length === 0}>
+    {points.map((p, i) => {
+      const pct = p.value <= 0 || max <= 0 ? 0 : Math.max(4, Math.round((p.value / max) * 100));
+      const formatted = formatChartValue(p.value, prefix, suffix);
+      return (
+        <div class="r-bstat__col" role="listitem">
+          <button
+            type="button"
+            class:list={['r-bstat__bar', i === peakIdx && 'is-peak', p.accent && 'is-accent']}
+            style={`--h:${pct}%;--d:${i * 45}ms`}
+            data-tip={`${p.label}: ${formatted}`}
+            aria-label={`${p.label}: ${formatted}`}
+          >
+            <span class="r-bstat__fill" aria-hidden="true"></span>
+          </button>
+          {showLabels && <span class="r-bstat__lbl" aria-hidden="true">{p.label}</span>}
+        </div>
+      );
+    })}
+  </div>
 </r-bar-stat>
 <script>
+  import { bindChartTips, formatChartValue, updateTrendBadge } from '../lib/chart';
+
+  type BarInput = { label: string; value: number; accent?: boolean } | number;
+  interface BarUpdate {
+    value?: number;
+    trend?: number;
+    bars?: BarInput[];
+    data?: BarInput[];
+    labels?: string[];
+  }
   class RBarStat extends HTMLElement {
     private io?: IntersectionObserver;
+    private tipsBound = false;
+
     connectedCallback() {
-      if (this.dataset.ready) return; this.dataset.ready = '1';
-      const chart = this.querySelector('.r-bstat__chart');
+      const chart = this.querySelector<HTMLElement>('.r-bstat__chart');
       const pick = this.querySelector<HTMLElement>('.r-bstat__pick');
-      if (chart) {
+      if (chart && !chart.classList.contains('is-on')) {
         const show = () => requestAnimationFrame(() => requestAnimationFrame(() => chart.classList.add('is-on')));
-        this.io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { show(); this.io?.disconnect(); } });
+        this.io = new IntersectionObserver((es) => {
+          if (es.some((e) => e.isIntersecting)) {
+            show();
+            this.io?.disconnect();
+          }
+        });
         this.io.observe(this);
-        if (pick) {
-          const bars = [...chart.querySelectorAll<HTMLButtonElement>('.r-bstat__bar')];
-          const setTip = (text: string) => {
-            pick.textContent = text;
-            pick.classList.toggle('is-on', Boolean(text));
-          };
-          bars.forEach((b) => {
-            b.addEventListener('pointerenter', () => setTip(b.dataset.tip ?? ''));
-            b.addEventListener('focus', () => setTip(b.dataset.tip ?? ''));
-          });
-          chart.addEventListener('pointerleave', () => setTip(''));
-          chart.addEventListener('focusout', (e) => {
-            if (!chart.contains((e as FocusEvent).relatedTarget as Node)) setTip('');
-          });
-        }
+      }
+      if (!this.tipsBound && chart && pick) {
+        this.tipsBound = true;
+        bindChartTips(chart, pick, '.r-bstat__bar');
       }
     }
+
     disconnectedCallback() {
       this.io?.disconnect();
+    }
+
+    setData(next: BarUpdate) {
+      const prefix = this.dataset.prefix ?? '';
+      const suffix = this.dataset.suffix ?? '';
+      if (next.value !== undefined) {
+        this.querySelector('r-rolling-number')?.setAttribute('value', String(next.value));
+      }
+      if (next.trend !== undefined) {
+        updateTrendBadge(this.querySelector<HTMLElement>('.r-bstat__top'), 'r-bstat__trend', 'r-bstat__tval', next.trend);
+      }
+      const hasSeries = next.data !== undefined || next.bars !== undefined;
+      const chart = this.querySelector<HTMLElement>('.r-bstat__chart');
+      if (!hasSeries || !chart) return;
+
+      const pick = this.querySelector<HTMLElement>('.r-bstat__pick');
+      if (pick) {
+        pick.textContent = '';
+        pick.classList.remove('is-on');
+      }
+
+      const raw = next.data ?? next.bars ?? [];
+      if (raw.length === 0) {
+        chart.replaceChildren();
+        chart.hidden = true;
+        return;
+      }
+
+      const pts = raw.map((b, i) =>
+        typeof b === 'number'
+          ? { label: next.labels?.[i] ?? String(i + 1), value: b, accent: false }
+          : { ...b, label: next.labels?.[i] ?? b.label },
+      );
+      const max = Math.max(...pts.map((p) => p.value), 0);
+      const peakIdx = max > 0 ? pts.reduce((best, p, i) => (p.value > pts[best].value ? i : best), 0) : -1;
+      const showLbls = !this.classList.contains('is-compact') || Boolean(next.labels?.length);
+
+      chart.hidden = false;
+      chart.style.setProperty('--n', String(pts.length));
+
+      const frag = document.createDocumentFragment();
+      pts.forEach((p, i) => {
+        const pct = p.value <= 0 || max <= 0 ? 0 : Math.max(4, Math.round((p.value / max) * 100));
+        const fmt = formatChartValue(p.value, prefix, suffix);
+        const tip = `${p.label}: ${fmt}`;
+
+        const col = document.createElement('div');
+        col.className = 'r-bstat__col';
+        col.setAttribute('role', 'listitem');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = ['r-bstat__bar', i === peakIdx && 'is-peak', p.accent && 'is-accent'].filter(Boolean).join(' ');
+        btn.style.setProperty('--h', `${pct}%`);
+        btn.style.setProperty('--d', `${i * 35}ms`);
+        btn.dataset.tip = tip;
+        btn.setAttribute('aria-label', tip);
+
+        const fill = document.createElement('span');
+        fill.className = 'r-bstat__fill';
+        fill.setAttribute('aria-hidden', 'true');
+        btn.appendChild(fill);
+        col.appendChild(btn);
+
+        if (showLbls) {
+          const lbl = document.createElement('span');
+          lbl.className = 'r-bstat__lbl';
+          lbl.setAttribute('aria-hidden', 'true');
+          lbl.textContent = p.label;
+          col.appendChild(lbl);
+        }
+        frag.appendChild(col);
+      });
+      chart.replaceChildren(frag);
     }
   }
   if (!customElements.get('r-bar-stat')) customElements.define('r-bar-stat', RBarStat);
 </script>
 <style is:global>
-  r-bar-stat.r-bstat { display: grid; align-content: start; gap: 8px; padding: 18px; width: 100%; }
+  r-bar-stat.r-bstat { --r-chart-h: 84px; display: grid; align-content: start; gap: 8px; padding: 18px; width: 100%; }
+  r-bar-stat.r-bstat.is-compact { --r-chart-h: 56px; }
   r-bar-stat.r-box { border: 1px solid var(--border); }
-  .r-bstat__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-muted); }
+  .r-bstat__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; font-size: 14px; line-height: 1.2; color: var(--ink-muted); }
   .r-bstat__val { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; }
   .r-bstat__num { font: 600 32px/1.15 var(--font-sans); letter-spacing: -.02em; }
   .r-bstat__pick { position: absolute; right: 0; top: 50%; translate: 0 -50%; font: 500 13px/1.2 var(--font-sans); color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity var(--duration-fast); pointer-events: none; }
   .r-bstat__pick.is-on { opacity: 1; }
   .r-bstat__chart { display: grid; grid-template-columns: repeat(var(--n, 7), minmax(0, 1fr)); gap: 6px; align-items: end; margin-top: 8px; }
+  .r-bstat__chart[hidden] { display: none; }
+  r-bar-stat.is-compact .r-bstat__chart { margin-top: 4px; }
   .r-bstat__col { display: grid; gap: 6px; justify-items: center; }
-  .r-bstat__bar { position: relative; display: flex; align-items: flex-end; width: 100%; height: 84px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+  .r-bstat__bar { position: relative; display: flex; align-items: flex-end; width: 100%; height: var(--r-chart-h); padding: 0; border: 0; background: transparent; cursor: pointer; }
   .r-bstat__fill { display: block; width: 100%; height: var(--h, 40%); border-radius: var(--radius-sm) var(--radius-sm) 2px 2px; background: var(--tint); transform-origin: bottom; transform: scaleY(0); transition: transform .55s var(--ease-glide) var(--d, 0ms), background var(--duration-fast); }
   .r-bstat__chart.is-on .r-bstat__fill { transform: scaleY(1); }
   .r-bstat__bar.is-peak .r-bstat__fill { background: var(--primary); }

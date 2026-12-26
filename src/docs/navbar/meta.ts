@@ -4,7 +4,7 @@ export default {
   "name": "Navbar",
   "slug": "navbar",
   "group": "Navigation",
-  "summary": "Shrinks as you scroll. On narrow screens the links fold into a menu that slides open.",
+  "summary": "Responsive top navigation bar that shrinks on scroll and folds into a mobile drawer.",
   "examples": [
     {
       "file": "basic",
@@ -54,6 +54,12 @@ const links = [
       "type": "'surface' | 'page' | 'tint'",
       "description": "Solid flat background surface (surface by default, page to blend with the page until scrolled, or tint for a pastel bar).",
       "default": "'surface'"
+    },
+    {
+      "name": "bordered",
+      "type": "boolean",
+      "description": "Shows the bottom (or outer) border. Set to false to remove the border across all tones and scroll states.",
+      "default": "true"
     },
     {
       "name": "scrollTarget",

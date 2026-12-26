@@ -3,7 +3,7 @@
  * PricingTable: switch between monthly and yearly; each price rolls to its new amount.
  * Prices are monthly amounts. Yearly shows the monthly price after the discount.
  */
-import Segmented from './Segmented.astro';
+import ButtonGroup from './ButtonGroup.astro';
 import RollingNumber from './RollingNumber.astro';
 import Icon from './Icon.astro';
 interface Plan { name: string; description: string; monthly: number; features: string[]; featured?: boolean; cta?: string; href?: string }
@@ -13,7 +13,7 @@ const { plans, yearlyDiscount = 0.2, currency = '$', period = 'per month', showT
 <r-pricing class={cls} data-discount={yearlyDiscount} data-period={period} {...rest}>
   {showToggle && (
     <div class="r-price__top">
-      <Segmented options={['Monthly', 'Yearly']} label="Billing period" class="r-price__seg" />
+      <ButtonGroup items={['Monthly', 'Yearly']} label="Billing period" fullWidth class="r-price__seg" />
       <span class="r-badge r-badge--accent r-price__save is-off">Save {Math.round(yearlyDiscount * 100)}%</span>
     </div>
   )}
@@ -36,11 +36,12 @@ const { plans, yearlyDiscount = 0.2, currency = '$', period = 'per month', showT
       const off = 1 - Number(this.dataset.discount || 0);
       const basePeriod = this.dataset.period ?? 'per month';
       this.addEventListener('change', (e) => {
-        const yearly = (e as CustomEvent).detail === 1;
+        const yearly = (e as CustomEvent).detail?.index === 1;
         this.querySelector('.r-price__save')?.classList.toggle('is-off', !yearly);
         this.querySelectorAll<HTMLElement>('.r-price__tier').forEach((t) => {
           const m = Number(t.dataset.monthly);
-          t.querySelector('r-rolling-number')!.setAttribute('value', String(yearly ? Math.round(m * off) : m));
+          const next = yearly ? Math.round(m * off * 100) / 100 : m;
+          t.querySelector('r-rolling-number')!.setAttribute('value', String(next));
           const unit = t.querySelector('.r-price__unit');
           if (unit) unit.textContent = yearly ? `${basePeriod}, billed yearly` : basePeriod;
         });

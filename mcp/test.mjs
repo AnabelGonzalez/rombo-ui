@@ -20,7 +20,7 @@ for (const era of ['legacy', 'auto']) {
   );
 
   const all = text(await client.callTool({ name: 'search_components', arguments: { query: '' } }));
-  check(all.split('\n').length === 52, 'an empty search lists all 52 components and blocks');
+  check(all.split('\n').length === 54, 'an empty search lists all 54 components and blocks (including Icon)');
 
   const mediaText = text(await client.callTool({ name: 'search_components', arguments: { query: 'image and text split section' } }));
   const mediaFirstItem = mediaText.split('\n').find((l) => l.startsWith('- '));

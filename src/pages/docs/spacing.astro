@@ -28,16 +28,21 @@ const utilities = [
   ['.r-surface', 'Card surface with 1px --border, --radius corners, and --surface background (alias: .r-box).'],
   ['.r-eyebrow', 'Small uppercase muted label placed above a heading.'],
   ['.r-lead', 'Larger intro paragraph with 58ch max width and muted ink.'],
+  ['.r-display-xl, .r-display-lg, .r-display-md, .r-display-sm', 'Fluid display heading scales using --font-display with balanced wrapping.'],
+  ['.r-leading-tight, .r-leading-snug, .r-leading-normal, .r-leading-relaxed', 'Line-height utilities (1.15, 1.35, 1.6, 1.75).'],
+  ['.r-measure-sm, .r-measure, .r-measure-lg', 'Readable text width caps (42ch, 58ch, 72ch). Also .r-balance and .r-pretty for text-wrap.'],
   ['.r-accent-text', 'Inline italic display accent for mixed typography inside headings (uses --font-display).'],
   ['.r-muted', 'Applies secondary text color (--ink-muted).'],
   ['.r-sr-only', 'Visually hidden text kept accessible for screen readers (alias: .r-sr).'],
 ];
 
 const layoutHelpers = [
-  ['.r-container', 'Centers content at max-width var(--container) (default 1280px) with responsive side padding. Modifiers: .r-container--narrow (760px), .r-container--wide (1440px).'],
+  ['.r-container', 'Centers content at max-width var(--container) (default 1280px) with shared var(--container-px) horizontal padding matching Navbar and full-width Hero. Modifiers: .r-container--narrow (760px), .r-container--wide (1440px).'],
   ['.r-section', 'Responsive vertical section padding. Modifiers: .r-section--sm, .r-section--lg, .r-section--panel, .r-section--tint, .r-section--surface.'],
   ['.r-split', 'Responsive two-column layout (collapses at 768px). Modifiers: .r-split--wide-left, .r-split--wide-right.'],
   ['.r-grid, .r-grid-2, .r-grid-3, .r-grid-4', 'Auto-fit or fixed-column responsive CSS grids (collapse cleanly on smaller screens).'],
+  ['.r-cols-1 .. .r-cols-6', 'Explicit responsive grid column counts. Combine with .r-md-cols-1..4 (<= 1024px) and .r-sm-cols-1..3 (<= 640px) for desktop, tablet, and mobile control.'],
+  ['.r-actions', 'Responsive button group row. Modifiers: .r-actions--stack (stacks full-width at <= 640px), .r-actions--stretch (grows evenly at <= 640px), .r-actions--center, .r-actions--end.'],
   ['.r-stack', 'Vertical CSS grid with default 16px gap (override with .r-gap-*).'],
   ['.r-row', 'Horizontal wrapping flex row, vertically centered, with 12px gap.'],
   ['.r-media', 'Rounded image or video frame with object-fit: cover. Aspect modifiers: .r-media--square, .r-media--4-3, .r-media--4-5, .r-media--16-9.'],

@@ -1,0 +1,6 @@
+---
+export function getStaticPaths() {
+  return ['relay', 'overprint', 'tarn', 'phase'].map(site => ({params: {site}}));
+}
+return Astro.redirect('/examples/' + Astro.params.site + '/');
+---

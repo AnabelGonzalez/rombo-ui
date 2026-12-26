@@ -14,6 +14,7 @@ export default {
 import ExpandCard from 'rombo/components/ExpandCard.astro';
 ---
 <ExpandCard title="Clay" subtitle="Three evenings">
+  <!-- Replace with your own image -->
   <img slot="media" src="/images/clay.jpg" alt="Pottery wheel" />
   <p>Learn to center, pull, and trim. You take home two bowls after firing.</p>
 </ExpandCard>`

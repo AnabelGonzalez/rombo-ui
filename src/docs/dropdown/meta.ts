@@ -4,7 +4,7 @@ export default {
   "name": "Dropdown",
   "slug": "dropdown",
   "group": "Actions",
-  "summary": "A menu with a subtle scale animation and a sliding hover/focus highlight.",
+  "summary": "Accessible dropdown action menu with keyboard navigation, icons, shortcuts, and automatic edge alignment.",
   "examples": [
     {
       "file": "basic",
@@ -41,6 +41,12 @@ import Dropdown from 'rombo/components/Dropdown.astro';
       "name": "items",
       "type": "Item[]",
       "description": "Menu items. Each has label, and can have icon, href, shortcut and divider."
+    },
+    {
+      "name": "align",
+      "type": "'left' | 'right'",
+      "description": "Preferred menu alignment relative to the trigger (flips automatically near screen edges).",
+      "default": "'left'"
     }
   ],
   "events": [

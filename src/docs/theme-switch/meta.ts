@@ -4,7 +4,7 @@ export default {
   "name": "Theme switch",
   "slug": "theme-switch",
   "group": "Actions",
-  "summary": "Pick a color theme and light or dark mode with a radial transition from the click point.",
+  "summary": "Theme and colour-mode selector for switching between built-in palettes and light or dark mode.",
   "examples": [
     {
       "file": "basic",
@@ -22,7 +22,7 @@ export default {
     {
       "name": "themes",
       "type": "string[]",
-      "description": "Themes to offer. Each name must match a data-theme in rombo.css.",
+      "description": "Themes to offer. Accepts built-in theme names (dusk, peony, pistachio, apricot, lagoon, stone) or any custom [data-theme=...] rule defined in your CSS.",
       "default": "['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone']"
     }
   ],

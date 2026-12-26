@@ -28,7 +28,7 @@ const tree = `src/rombo/
   components/   .astro files from src/components
   lib/          helpers from src/lib
   styles/       rombo.css
-public/fonts/   the three Onest .woff2 files + OFL.txt`;
+public/fonts/   all 10 self-hosted .woff2 font files (Onest, Newsreader, IBM Plex Sans) + OFL.txt`;
 const tsconfig = `{
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
@@ -41,11 +41,11 @@ const tsconfig = `{
   <p>Rombo UI copies source files directly into your project so you own and can edit everything. Tested with Astro 7.</p>
 
   <h2 id="init">1. Initialize Rombo UI</h2>
-  <p>Run this in your Astro project directory. It adds <code>rombo.css</code>, the Onest fonts, and the <code>rombo/*</code> path alias in <code>tsconfig.json</code>.</p>
+  <p>Run this in your Astro project directory. It adds <code>rombo.css</code>, all 10 self-hosted font files (Onest, Newsreader, and IBM Plex Sans), and the <code>rombo/*</code> path alias in <code>tsconfig.json</code>.</p>
   <Code code={cliInit} />
 
   <h2 id="add">2. Add components</h2>
-  <p>Pass the names of the blocks and components you want, and the CLI will copy them along with any shared helpers they need. Run <code>npx rombo-ui list</code> to see all available names, or pass <code>--all</code> to add everything.</p>
+  <p>Pass the names of the blocks and components you want, and the CLI will copy them along with any shared helpers they need. Run <code>npx rombo-ui list</code> to see all available names, pass <code>--with-examples</code> to also include components used in the documentation examples, or pass <code>--all</code> to add everything.</p>
   <Code code={cliAdd} />
 
   <h2 id="styles">3. Load the styles</h2>

@@ -19,7 +19,11 @@ const { tone = 'match', position = 'fixed', class: cls, ...rest } = Astro.props;
       window.addEventListener('rombo:toast', this.onToast);
     }
     disconnectedCallback() {
-      if (this.onToast) window.removeEventListener('rombo:toast', this.onToast);
+      if (this.onToast) {
+        window.removeEventListener('rombo:toast', this.onToast);
+        this.onToast = undefined;
+      }
+      delete this.dataset.ready;
     }
     drop(w: HTMLElement & { t?: number }) {
       if (w.dataset.gone) return; w.dataset.gone = '1'; clearTimeout(w.t);

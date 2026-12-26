@@ -5,17 +5,18 @@
  * All panels stay in the DOM (toggled with `hidden`) so scripts and form state persist across tabs.
  */
 interface Props { items: { label: string; slot: string }[]; label: string; selected?: number; class?: string; [key: string]: unknown }
-const { items, label, selected = 0, class: cls, ...rest } = Astro.props;
+const { items = [], label, selected = 0, class: cls, ...rest } = Astro.props;
+const safeSelected = items.length ? Math.max(0, Math.min(items.length - 1, selected)) : 0;
 const id = 'tabs-' + Math.random().toString(36).slice(2, 8);
 const panels = await Promise.all(items.map((it) => Astro.slots.render(it.slot)));
 ---
-<r-tabs class:list={['r-tabs r-box', cls]} data-start={selected} {...rest}>
+<r-tabs class:list={['r-tabs r-box', cls]} data-start={safeSelected} {...rest}>
   <div class="r-seg r-tabs__bar" role="tablist" aria-label={label}>
     {items.map((it, i) => <button type="button" role="tab" id={`${id}-t${i}`} aria-controls={`${id}-p${i}`}>{it.label}</button>)}
   </div>
   <div class="r-tabs__pane">
     {panels.map((html, i) => (
-      <div class="r-tabs__panel" id={`${id}-p${i}`} role="tabpanel" aria-labelledby={`${id}-t${i}`} tabindex="0" hidden={i !== selected} set:html={html} />
+      <div class="r-tabs__panel" id={`${id}-p${i}`} role="tabpanel" aria-labelledby={`${id}-t${i}`} tabindex="0" hidden={i !== safeSelected} set:html={html} />
     ))}
   </div>
 </r-tabs>
@@ -24,12 +25,15 @@ const panels = await Promise.all(items.map((it) => Astro.slots.render(it.slot)))
   import { prefersReducedMotion } from '../lib/motion';
   class RTabs extends HTMLElement {
     private ctrl?: { destroy: () => void };
+    private ac?: AbortController;
     connectedCallback() {
       if (this.dataset.ready) return; this.dataset.ready = '1';
-      const bar = this.querySelector<HTMLElement>('[role=tablist]')!;
-      const pane = this.querySelector<HTMLElement>('.r-tabs__pane')!;
+      const bar = this.querySelector<HTMLElement>('[role=tablist]');
+      const pane = this.querySelector<HTMLElement>('.r-tabs__pane');
+      if (!bar || !pane) return;
       const panels = [...pane.querySelectorAll<HTMLElement>(':scope > .r-tabs__panel')];
-      pane.addEventListener('transitionend', (e) => { if (e.target === pane) pane.style.height = ''; });
+      this.ac = new AbortController();
+      pane.addEventListener('transitionend', (e) => { if (e.target === pane) pane.style.height = ''; }, { signal: this.ac.signal });
       this.ctrl = segment(bar, Number(this.dataset.start || 0), (n, back, first) => {
         const h = pane.offsetHeight;
         pane.style.setProperty('--from', back ? '-6px' : '6px');
@@ -43,6 +47,8 @@ const panels = await Promise.all(items.map((it) => Astro.slots.render(it.slot)))
     }
     disconnectedCallback() {
       this.ctrl?.destroy();
+      this.ac?.abort();
+      delete this.dataset.ready;
     }
   }
   if (!customElements.get('r-tabs')) customElements.define('r-tabs', RTabs);

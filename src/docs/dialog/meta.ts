@@ -4,7 +4,7 @@ export default {
   "name": "Dialog",
   "slug": "dialog",
   "group": "Feedback",
-  "summary": "Expands from the trigger button and collapses back into it.",
+  "summary": "Accessible modal dialog for confirmations, forms, or detail views that expands from its trigger.",
   "examples": [
     {
       "file": "basic",

@@ -17,6 +17,7 @@ export default {
     { "name": "title", "type": "string", "description": "Optional uppercase heading above the logos." },
     { "name": "items", "type": "{ name: string; src?: string; href?: string }[]", "default": "[]", "description": "List of logos or wordmarks to display." },
     { "name": "tone", "type": "'page' | 'surface' | 'tint'", "default": "'surface'", "description": "Background surface style." },
+    { "name": "bordered", "type": "boolean", "default": "true", "description": "Shows the 1px border on surface strips. Set to false to remove it." },
     { "name": "columns", "type": "3 | 4 | 5 | 6", "default": "5", "description": "Number of columns on wide containers." }
   ],
   "slots": [

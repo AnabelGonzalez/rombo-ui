@@ -4,7 +4,7 @@ export default {
   "name": "Toast",
   "slug": "toast",
   "group": "Feedback",
-  "summary": "Messages rise into place and make room for each other. They leave after five seconds.",
+  "summary": "Transient notification toaster that stacks status messages with auto-dismiss and optional undo actions.",
   "examples": [
     {
       "file": "basic",

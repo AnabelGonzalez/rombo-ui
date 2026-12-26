@@ -65,16 +65,25 @@ const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.p
         headers.forEach((h) => { if (h.hasAttribute('aria-sort')) h.setAttribute('aria-sort', h === th ? next : 'none'); });
         const dir = next === 'ascending' ? 1 : -1;
         const rows = [...tbody.querySelectorAll('tr')];
-        const parse = (s: string) => {
-          const clean = s.replace(/[^0-9.-]/g, '');
-          const n = Number(clean);
-          return clean !== '' && Number.isFinite(n) ? n : null;
+        const parseNum = (s: string) => {
+          const trimmed = s.trim();
+          if (!/^[$€£¥+\-\s]*\d[\d,]*(?:\.\d+)?[\s%]*$/.test(trimmed)) return null;
+          const n = Number(trimmed.replace(/[^0-9.-]/g, ''));
+          return Number.isFinite(n) ? n : null;
+        };
+        const parseDate = (s: string) => {
+          const trimmed = s.trim();
+          if (!/[a-zA-Z]{3}|[-/]/.test(trimmed)) return null;
+          const t = Date.parse(trimmed);
+          return Number.isFinite(t) ? t : null;
         };
         rows.sort((a, b) => {
           const av = a.children[col]?.getAttribute('data-val') ?? '';
           const bv = b.children[col]?.getAttribute('data-val') ?? '';
-          const an = parse(av), bn = parse(bv);
+          const an = parseNum(av), bn = parseNum(bv);
           if (an !== null && bn !== null) return (an - bn) * dir;
+          const ad = parseDate(av), bd = parseDate(bv);
+          if (ad !== null && bd !== null) return (ad - bd) * dir;
           return av.localeCompare(bv, undefined, { numeric: true, sensitivity: 'base' }) * dir;
         });
         tbody.append(...rows);

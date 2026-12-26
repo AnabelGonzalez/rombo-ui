@@ -11,7 +11,7 @@ interface Props {
   badge?: string;
   mediaPosition?: 'left' | 'right';
   layout?: 'contained' | 'full';
-  tone?: 'page' | 'tint' | 'primary';
+  tone?: 'surface' | 'page' | 'tint' | 'primary';
   class?: string;
   [key: string]: unknown;
 }
@@ -22,7 +22,7 @@ const {
   badge,
   mediaPosition = 'right',
   layout = 'contained',
-  tone = 'page',
+  tone = 'surface',
   class: cls,
   ...rest
 } = Astro.props;
@@ -50,7 +50,7 @@ const hasMedia = Astro.slots.has('media');
       ) : eyebrow ? (
         <p class="r-eyebrow r-mt__eyebrow">{eyebrow}</p>
       ) : badge ? (
-        <Badge variant={tone === 'primary' ? 'accent' : 'soft'}>{badge}</Badge>
+        <Badge variant={tone === 'primary' ? 'accent' : tone === 'tint' ? 'filled' : 'soft'}>{badge}</Badge>
       ) : null}
       {(hasTitle || title) && <h2 class="r-mt__title">{hasTitle ? <slot name="title" /> : title}</h2>}
       {(hasDesc || description) && <p class="r-mt__desc">{hasDesc ? <slot name="description" /> : description}</p>}
@@ -62,7 +62,8 @@ const hasMedia = Astro.slots.has('media');
 </section>
 <style is:global>
   .r-mt { padding: clamp(32px, 6vw, 72px) clamp(20px, 5vw, 48px); border-radius: var(--radius); background: var(--surface); color: var(--ink); container-type: inline-size; }
-  .r-mt--full { border-radius: 0; padding: var(--section-py, clamp(40px, 7vw, 88px)) max(5vw, 20px); }
+  .r-mt--full { border-radius: 0; padding: var(--section-py, clamp(40px, 7vw, 88px)) var(--container-px, clamp(16px, 4vw, 32px)); }
+  .r-mt--page { background: var(--page); color: var(--ink); }
   .r-mt--tint { background: var(--tint); color: var(--on-tint); }
   .r-mt--primary { background: var(--primary); color: var(--on-color); }
   .r-mt__in { max-width: 1080px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 56px); align-items: center; }
@@ -87,6 +88,8 @@ const hasMedia = Astro.slots.has('media');
   .r-mt--primary .r-btn--soft:hover { background: #fff; border-color: transparent; }
   .r-mt--primary .r-btn--ghost { border-color: transparent; color: var(--on-color); }
   .r-mt--primary .r-btn--ghost:hover { background: #17181c14; border-color: transparent; }
+  .r-mt--tint .r-btn--soft { border-color: transparent; background: var(--surface); color: var(--ink); }
+  .r-mt--tint .r-btn--soft:hover { background: color-mix(in oklab, var(--surface) 88%, var(--primary)); border-color: transparent; }
   @container (max-width: 720px) {
     .r-mt__in { grid-template-columns: minmax(0, 1fr); }
     .r-mt.is-media-left .r-mt__media { order: 0; }

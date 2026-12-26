@@ -1,19 +1,58 @@
 ---
 /**
- * Switch: styled toggle switch built on a native checkbox with role="switch".
+ * Switch: styled toggle switch built on a native checkbox with role="switch" and optional hint or error text.
  */
+import Icon from './Icon.astro';
 interface Props {
   label: string;
   name?: string;
   checked?: boolean;
+  required?: boolean;
   disabled?: boolean;
+  hint?: string;
+  error?: string;
   id?: string;
   class?: string;
   [key: string]: unknown;
 }
-const { label, name, checked, disabled, id, class: cls, ...rest } = Astro.props;
+const {
+  label,
+  name,
+  checked,
+  required,
+  disabled,
+  hint,
+  error,
+  id = (hint || error) ? 'sw-' + Math.random().toString(36).slice(2, 8) : undefined,
+  class: cls,
+  ...rest
+} = Astro.props;
+const describedBy = [hint && !error && `${id}-h`, error && `${id}-e`].filter(Boolean).join(' ') || undefined;
 ---
-<label class:list={['r-choice', cls]}>
-  <input class="r-toggle" type="checkbox" role="switch" id={id} name={name} checked={checked} disabled={disabled} {...rest} />
-  <span>{label}</span>
-</label>
+{(hint || error) ? (
+  <div class:list={['r-field', cls]}>
+    <label class="r-choice">
+      <input
+        class="r-toggle"
+        type="checkbox"
+        role="switch"
+        id={id}
+        name={name}
+        checked={checked}
+        required={required}
+        disabled={disabled}
+        aria-invalid={error ? 'true' : undefined}
+        aria-describedby={describedBy}
+        {...rest}
+      />
+      <span>{label}</span>
+    </label>
+    {hint && !error && <span class="r-hint" id={`${id}-h`}>{hint}</span>}
+    {error && <span class="r-error" id={`${id}-e`}><Icon name="error" size="sm" />{error}</span>}
+  </div>
+) : (
+  <label class:list={['r-choice', cls]}>
+    <input class="r-toggle" type="checkbox" role="switch" id={id} name={name} checked={checked} required={required} disabled={disabled} {...rest} />
+    <span>{label}</span>
+  </label>
+)}

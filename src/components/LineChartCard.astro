@@ -1,83 +1,277 @@
 ---
 /**
- * LineChartCard: a dashboard number that rolls to its value, a trend badge, and a line chart that draws itself in.
- * Pass `dots` to show circular data-point markers along the line.
+ * LineChartCard: a dashboard number that rolls to its value, a trend badge, and an interactive line chart.
+ * Pass `data` ({ label, value }[]) or `series` + `labels`, `dots` for visible markers, and `compact` for sparklines.
+ * Call `el.setData({ value, trend, data })` on the element to update live from client scripts or fetch().
  */
 import RollingNumber from './RollingNumber.astro';
+import { formatChartValue } from '../lib/chart';
+
+interface DataPoint {
+  label: string;
+  value: number;
+}
 interface Props {
   label: string;
   value: number;
   prefix?: string;
   suffix?: string;
   trend?: number;
+  data?: DataPoint[];
   series?: number[];
+  labels?: string[];
   dots?: boolean;
+  compact?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { label, value, prefix = '', suffix = '', trend, series = [], dots = false, class: cls, ...rest } = Astro.props;
+const {
+  label,
+  value,
+  prefix = '',
+  suffix = '',
+  trend,
+  data = [],
+  series = [],
+  labels = [],
+  dots = false,
+  compact = false,
+  class: cls,
+  ...rest
+} = Astro.props;
+
+const points: DataPoint[] = data.length
+  ? data
+  : series.map((v, i) => ({ label: labels[i] ?? String(i + 1), value: v }));
+const axisLabels = data.length ? data.map((d) => d.label) : labels;
 let line = '', area = '';
-let coords: { x: number; y: number }[] = [];
-if (series.length > 1) {
-  const lo = Math.min(...series), hi = Math.max(...series), span = hi - lo || 1;
-  const pts = series.map((v, i) => {
-    const x = 6 + (i / (series.length - 1)) * 188;
-    const y = 48 - ((v - lo) / span) * 38;
-    return [x, y];
+let coords: { x: number; y: number; label: string; tip: string }[] = [];
+if (points.length === 1) {
+  const p = points[0];
+  const fmt = formatChartValue(p.value, prefix, suffix);
+  coords = [{ x: 50, y: 50, label: p.label, tip: `${p.label}: ${fmt}` }];
+} else if (points.length > 1) {
+  const vals = points.map((p) => p.value);
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const pts = points.map((p, i) => {
+    const x = 6 + (i / (points.length - 1)) * 188;
+    const y = 74 - ((p.value - lo) / span) * 62;
+    const fmt = formatChartValue(p.value, prefix, suffix);
+    return { x, y, label: p.label, tip: `${p.label}: ${fmt}` };
   });
-  coords = pts.map(([x, y]) => ({ x: (x / 200) * 100, y: (y / 56) * 100 }));
-  line = 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L');
-  area = line + `L${pts[pts.length - 1][0].toFixed(1)} 56L${pts[0][0].toFixed(1)} 56z`;
+  coords = pts.map((pt) => ({ x: (pt.x / 200) * 100, y: (pt.y / 84) * 100, label: pt.label, tip: pt.tip }));
+  line = 'M' + pts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L');
+  area = line + `L${pts[pts.length - 1].x.toFixed(1)} 84L${pts[0].x.toFixed(1)} 84z`;
 }
+const showAxis = axisLabels.length > 0 || !compact;
 ---
-<r-stat class:list={['r-stat r-box', cls]} {...rest}>
-  <div class="r-stat__lab"><span>{label}</span>{trend !== undefined && (
-    <span class:list={['r-badge', trend < 0 ? '' : 'r-badge--accent']}><span class:list={['r-icon r-icon--sm', trend < 0 ? 'r-i-trend-down' : 'r-i-trend-up']} aria-hidden="true"></span>{Math.abs(trend)}%<span class="r-sr">{trend < 0 ? ' down' : ' up'}</span></span>
-  )}</div>
-  <RollingNumber value={value} prefix={prefix} suffix={suffix} class="r-stat__num" />
-  {line && (
-    <div class="r-stat__plot" aria-hidden="true">
-      <svg class="r-stat__spark" viewBox="0 0 200 56" preserveAspectRatio="none">
+<r-stat
+  class:list={['r-stat r-box', compact && 'is-compact', (dots || points.length === 1) && 'has-dots', cls]}
+  data-prefix={prefix}
+  data-suffix={suffix}
+  data-dots={dots ? '1' : undefined}
+  {...rest}
+>
+  <div class="r-stat__lab">
+    <span>{label}</span>
+    {trend !== undefined && (
+      <span class:list={['r-badge r-stat__trend', trend < 0 ? '' : 'r-badge--accent']}>
+        <span class:list={['r-icon r-icon--sm', trend < 0 ? 'r-i-trend-down' : 'r-i-trend-up']} aria-hidden="true"></span>
+        <span class="r-stat__tval">{Math.abs(trend)}%</span>
+        <span class="r-sr">{trend < 0 ? ' down' : ' up'}</span>
+      </span>
+    )}
+  </div>
+  <div class="r-stat__val">
+    <RollingNumber value={value} prefix={prefix} suffix={suffix} class="r-stat__num" />
+    <span class="r-stat__pick" aria-live="polite"></span>
+  </div>
+  <div class="r-stat__chart" hidden={points.length === 0}>
+    <div class="r-stat__plot">
+      <svg class="r-stat__spark" viewBox="0 0 200 84" preserveAspectRatio="none" aria-hidden="true">
         <path class="r-stat__area" d={area} />
         <path class="r-stat__line" d={line} pathLength="1" />
       </svg>
-      {dots && (
-        <div class="r-stat__dots">
-          {coords.map((pt, i) => (
-            <span class="r-stat__dot" style={`left:${pt.x.toFixed(2)}%;top:${pt.y.toFixed(2)}%;--dd:${220 + i * 70}ms`}></span>
-          ))}
-        </div>
-      )}
+      <div class="r-stat__dots" role="group" aria-label={`${label} data points`}>
+        {coords.map((pt, i) => (
+          <button
+            type="button"
+            class="r-stat__dot"
+            style={`left:${pt.x.toFixed(2)}%;top:${pt.y.toFixed(2)}%;--dd:${220 + i * 60}ms`}
+            data-tip={pt.tip}
+            aria-label={pt.tip}
+          />
+        ))}
+      </div>
     </div>
-  )}
+    <div class="r-stat__axis" style={axisLabels.length > 0 ? `--n:${axisLabels.length}` : undefined} hidden={!showAxis && axisLabels.length === 0} aria-hidden={axisLabels.length === 0 ? 'true' : undefined}>
+      {axisLabels.map((l) => <span>{l}</span>)}
+    </div>
+  </div>
 </r-stat>
 <script>
+  import { bindChartTips, formatChartValue, updateTrendBadge } from '../lib/chart';
+
+  type ChartPoint = { label: string; value: number };
+  interface LineUpdate {
+    value?: number;
+    trend?: number;
+    data?: ChartPoint[];
+    series?: number[];
+    labels?: string[];
+  }
   class RStat extends HTMLElement {
     private io?: IntersectionObserver;
+    private tipsBound = false;
+
     connectedCallback() {
-      const s = this.querySelector('.r-stat__plot'); if (!s) return;
-      const show = () => requestAnimationFrame(() => requestAnimationFrame(() => s.classList.add('is-on')));
-      this.io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { show(); this.io?.disconnect(); } });
-      this.io.observe(this);
+      const plot = this.querySelector<HTMLElement>('.r-stat__plot');
+      if (plot && !plot.classList.contains('is-on')) {
+        const show = () => requestAnimationFrame(() => requestAnimationFrame(() => plot.classList.add('is-on')));
+        this.io = new IntersectionObserver((es) => {
+          if (es.some((e) => e.isIntersecting)) {
+            show();
+            this.io?.disconnect();
+          }
+        });
+        this.io.observe(this);
+      }
+      if (!this.tipsBound) {
+        this.tipsBound = true;
+        bindChartTips(plot, this.querySelector<HTMLElement>('.r-stat__pick'), '.r-stat__dot');
+      }
     }
+
     disconnectedCallback() {
       this.io?.disconnect();
+    }
+
+    setData(next: LineUpdate) {
+      const prefix = this.dataset.prefix ?? '';
+      const suffix = this.dataset.suffix ?? '';
+      if (next.value !== undefined) {
+        this.querySelector('r-rolling-number')?.setAttribute('value', String(next.value));
+      }
+      if (next.trend !== undefined) {
+        updateTrendBadge(this.querySelector<HTMLElement>('.r-stat__lab'), 'r-stat__trend', 'r-stat__tval', next.trend);
+      }
+      const hasSeries = next.data !== undefined || next.series !== undefined;
+      if (!hasSeries) return;
+
+      const pick = this.querySelector<HTMLElement>('.r-stat__pick');
+      if (pick) {
+        pick.textContent = '';
+        pick.classList.remove('is-on');
+      }
+
+      const pts: ChartPoint[] = next.data !== undefined
+        ? next.data
+        : (next.series ?? []).map((v, i) => ({ label: next.labels?.[i] ?? String(i + 1), value: v }));
+
+      const chart = this.querySelector<HTMLElement>('.r-stat__chart');
+      const lineEl = this.querySelector('.r-stat__line');
+      const areaEl = this.querySelector('.r-stat__area');
+      const dotsWrap = this.querySelector<HTMLElement>('.r-stat__dots');
+      const axis = this.querySelector<HTMLElement>('.r-stat__axis');
+
+      if (pts.length === 0) {
+        lineEl?.setAttribute('d', '');
+        areaEl?.setAttribute('d', '');
+        dotsWrap?.replaceChildren();
+        axis?.replaceChildren();
+        if (chart) chart.hidden = true;
+        this.classList.toggle('has-dots', this.dataset.dots === '1');
+        return;
+      }
+
+      if (chart) chart.hidden = false;
+      this.classList.toggle('has-dots', this.dataset.dots === '1' || pts.length === 1);
+
+      let mapped: { xPct: number; yPct: number; label: string; tip: string }[];
+      if (pts.length === 1) {
+        const p = pts[0];
+        const fmt = formatChartValue(p.value, prefix, suffix);
+        lineEl?.setAttribute('d', '');
+        areaEl?.setAttribute('d', '');
+        mapped = [{ xPct: 50, yPct: 50, label: p.label, tip: `${p.label}: ${fmt}` }];
+      } else {
+        const vals = pts.map((p) => p.value);
+        const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+        const coords = pts.map((p, i) => {
+          const x = 6 + (i / (pts.length - 1)) * 188;
+          const y = 74 - ((p.value - lo) / span) * 62;
+          const fmt = formatChartValue(p.value, prefix, suffix);
+          return { x, y, xPct: (x / 200) * 100, yPct: (y / 84) * 100, label: p.label, tip: `${p.label}: ${fmt}` };
+        });
+        const lineD = 'M' + coords.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L');
+        const areaD = lineD + `L${coords[coords.length - 1].x.toFixed(1)} 84L${coords[0].x.toFixed(1)} 84z`;
+        lineEl?.setAttribute('d', lineD);
+        areaEl?.setAttribute('d', areaD);
+        mapped = coords;
+      }
+
+      if (dotsWrap) {
+        const dotFrag = document.createDocumentFragment();
+        mapped.forEach((pt, i) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'r-stat__dot';
+          btn.style.left = `${pt.xPct.toFixed(2)}%`;
+          btn.style.top = `${pt.yPct.toFixed(2)}%`;
+          btn.style.setProperty('--dd', `${i * 40}ms`);
+          btn.dataset.tip = pt.tip;
+          btn.setAttribute('aria-label', pt.tip);
+          dotFrag.appendChild(btn);
+        });
+        dotsWrap.replaceChildren(dotFrag);
+      }
+
+      if (axis) {
+        const axisLabels = next.data !== undefined ? next.data.map((d) => d.label) : (next.labels ?? []);
+        if (axisLabels.length) {
+          axis.hidden = false;
+          axis.style.setProperty('--n', String(axisLabels.length));
+          axis.removeAttribute('aria-hidden');
+          const axisFrag = document.createDocumentFragment();
+          axisLabels.forEach((l) => {
+            const span = document.createElement('span');
+            span.textContent = l;
+            axisFrag.appendChild(span);
+          });
+          axis.replaceChildren(axisFrag);
+        } else {
+          axis.replaceChildren();
+          axis.hidden = this.classList.contains('is-compact');
+          axis.setAttribute('aria-hidden', 'true');
+        }
+      }
     }
   }
   if (!customElements.get('r-stat')) customElements.define('r-stat', RStat);
 </script>
 <style is:global>
-  r-stat{display:grid;gap:6px;padding:18px 18px 0;overflow:clip}
-  r-stat.r-box{border:0}
-  .r-stat__lab{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink-muted)}
-  .r-stat__num{font:600 32px var(--font-sans);letter-spacing:-.02em}
-  .r-stat__plot{position:relative;width:calc(100% + 36px);margin:4px -18px 0;height:56px}
+  r-stat{--r-chart-h:84px;display:grid;align-content:start;gap:8px;padding:18px;width:100%;overflow:clip}
+  r-stat.is-compact{--r-chart-h:56px}
+  r-stat.r-box{border:1px solid var(--border)}
+  .r-stat__lab{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:24px;font-size:14px;line-height:1.2;color:var(--ink-muted)}
+  .r-stat__val{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px}
+  .r-stat__num{font:600 32px/1.15 var(--font-sans);letter-spacing:-.02em}
+  .r-stat__pick{position:absolute;right:0;top:50%;translate:0 -50%;font:500 13px/1.2 var(--font-sans);color:var(--ink-muted);font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;transition:opacity var(--duration-fast);pointer-events:none}
+  .r-stat__pick.is-on{opacity:1}
+  .r-stat__chart{display:grid;gap:6px;margin-top:8px}
+  .r-stat__chart[hidden]{display:none}
+  r-stat.is-compact .r-stat__chart{margin-top:4px}
+  .r-stat__plot{position:relative;width:100%;height:var(--r-chart-h)}
   .r-stat__spark{display:block;width:100%;height:100%}
   .r-stat__line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
   .r-stat__area{fill:var(--primary);opacity:0;transition:opacity .6s .5s}
   .is-on .r-stat__area{opacity:.35}.is-on .r-stat__line{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s var(--ease-glide)}
-  .r-stat__dots{position:absolute;inset:0;pointer-events:none}
-  .r-stat__dot{position:absolute;width:7px;height:7px;translate:-50% -50%;border-radius:var(--radius-full);background:var(--surface);border:2px solid var(--ink);opacity:0;scale:.4;transition:opacity .25s var(--dd,0ms),scale .35s var(--ease-pop) var(--dd,0ms)}
-  .is-on .r-stat__dot{opacity:1;scale:1}
-  @media (prefers-reduced-motion:reduce){.r-stat__line{stroke-dashoffset:0}.r-stat__area{opacity:.35;transition:none}.r-stat__dot{opacity:1;scale:1;transition:none}}
+  .r-stat__dots{position:absolute;inset:0}
+  .r-stat__dot{position:absolute;width:24px;height:24px;padding:0;border:0;background:transparent;translate:-50% -50%;cursor:pointer;display:grid;place-items:center}
+  .r-stat__dot::after{content:"";width:7px;height:7px;border-radius:var(--radius-full);background:var(--surface);border:2px solid var(--ink);opacity:0;scale:.4;transition:opacity .2s var(--dd,0ms),scale .3s var(--ease-pop) var(--dd,0ms),background var(--duration-fast)}
+  r-stat.has-dots .is-on .r-stat__dot::after{opacity:1;scale:1}
+  .r-stat__dot:is(:hover,:focus-visible)::after{opacity:1;scale:1.25;background:var(--primary)}
+  .r-stat__axis{display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:6px;min-height:12px;text-align:center;font:500 12px/1 var(--font-sans);color:var(--ink-muted)}
+  .r-stat__axis[hidden]{display:none}
+  @media (prefers-reduced-motion:reduce){.r-stat__line{stroke-dashoffset:0}.r-stat__area{opacity:.35;transition:none}.r-stat__dot::after{transition:none}r-stat.has-dots .r-stat__dot::after{opacity:1;scale:1}}
 </style>

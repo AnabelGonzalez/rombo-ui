@@ -9,9 +9,11 @@ import type { IconName } from '../lib/icons';
 interface FeatureItem {
   title: string;
   description: string;
-  icon?: IconName;
+  icon?: IconName | (string & {});
   badge?: string;
   wide?: boolean;
+  span?: 2 | 3;
+  tone?: 'surface' | 'tint' | 'primary';
 }
 interface Props {
   title?: string;
@@ -33,16 +35,20 @@ const hasSubtitle = Astro.slots.has('subtitle');
     </header>
   )}
   <div class="r-fgrid__list">
-    {items.map((item) => (
-      <article class:list={['r-fgrid__card r-box', item.wide && 'is-wide']}>
-        <div class="r-fgrid__top">
-          {item.icon && <span class="r-fgrid__ic"><Icon name={item.icon} /></span>}
-          {item.badge && <Badge variant="accent">{item.badge}</Badge>}
-        </div>
-        <h3>{item.title}</h3>
-        <p>{item.description}</p>
-      </article>
-    ))}
+    {items.map((item) => {
+      const span = item.span ?? (item.wide ? 2 : undefined);
+      const tone = item.tone ?? 'surface';
+      return (
+        <article class:list={['r-fgrid__card r-box', span === 2 && 'is-wide', span === 3 && 'is-full', tone !== 'surface' && `r-fgrid__card--${tone}`]}>
+          <div class="r-fgrid__top">
+            {item.icon && <span class="r-fgrid__ic"><Icon name={item.icon as IconName} /></span>}
+            {item.badge && <Badge variant={tone === 'primary' ? 'accent' : 'accent'}>{item.badge}</Badge>}
+          </div>
+          <h3>{item.title}</h3>
+          <p>{item.description}</p>
+        </article>
+      );
+    })}
     <slot />
   </div>
 </section>
@@ -51,9 +57,15 @@ const hasSubtitle = Astro.slots.has('subtitle');
   .r-fgrid__head { display: grid; gap: 8px; max-width: 40rem; }
   .r-fgrid__head h2 { margin: 0; font: 600 clamp(24px, 3.2vw, 34px)/1.15 var(--font-display); letter-spacing: -.02em; }
   .r-fgrid__head p { margin: 0; font-size: 16px; color: var(--ink-muted); }
-  .r-fgrid__list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 12px; }
+  .r-fgrid__list { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-auto-flow: dense; gap: 12px; }
   .r-fgrid__card { display: grid; gap: 10px; align-content: start; padding: 22px; border: 1px solid var(--border); }
   .r-fgrid__card.is-wide { grid-column: span 2; }
+  .r-fgrid__card.is-full { grid-column: 1 / -1; }
+  .r-fgrid__card--tint { background: var(--tint); color: var(--on-tint); border-color: transparent; }
+  .r-fgrid__card--primary { background: var(--primary); color: var(--on-color); border-color: transparent; }
+  .r-fgrid__card--tint p { color: var(--on-tint); opacity: .84; }
+  .r-fgrid__card--primary p { color: var(--on-color); opacity: .85; }
+  .r-fgrid__card--tint .r-fgrid__ic, .r-fgrid__card--primary .r-fgrid__ic { background: color-mix(in oklab, var(--surface) 75%, transparent); color: var(--ink); }
   .r-fgrid__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .r-fgrid__top:empty { display: none; }
   .r-fgrid__ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius); background: var(--tint); color: var(--on-tint); }
@@ -61,10 +73,10 @@ const hasSubtitle = Astro.slots.has('subtitle');
   .r-fgrid__card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-muted); }
   @container (max-width: 720px) {
     .r-fgrid__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .r-fgrid__card.is-wide { grid-column: span 2; }
+    .r-fgrid__card.is-wide, .r-fgrid__card.is-full { grid-column: span 2; }
   }
   @container (max-width: 480px) {
     .r-fgrid__list { grid-template-columns: minmax(0, 1fr); }
-    .r-fgrid__card.is-wide { grid-column: span 1; }
+    .r-fgrid__card.is-wide, .r-fgrid__card.is-full { grid-column: span 1; }
   }
 </style>

@@ -16,7 +16,7 @@ export const GET: APIRoute = () => {
     '- [Themes & presets](/docs/themes/): Six built-in colour themes (`dusk`, `peony`, `pistachio`, `apricot`, `lagoon`, `stone`), light/dark mode, three design presets (`soft`, `editorial`, `technical`), custom themes, and `--radius-btn`.',
     '- [Classes & typography](/docs/spacing/): Typography (`.r-prose`), containers, grids, splits, stacks, alignment helpers, spacing scale, and `.r-scroll-mt` for sticky navbars.',
     '- [Icons](/docs/icons/): Built-in 24px 2px-stroke icon set (`<Icon name="..." />`), hover micro-animations, and media icons (`play`, `pause`, `stop`, `volume`).',
-    '- [For AI agents](/docs/agents/): Guidelines, `/llms.txt`, `/llms-full.txt`, per-component `.md` endpoints, and JSON registry links.',
+    '- [For AI agents](/docs/agents/): Agent skill (`npx skills add AnabelGonzalez/rombo-ui`), guidelines, `/llms.txt`, `/llms-full.txt`, per-component `.md` endpoints, and JSON registry links.',
     '- [MCP server](/docs/mcp/): Read-only Model Context Protocol server setup and tool reference (`search_components`, `get_component_docs`, `get_component_files`, `get_components`, `get_guide`).',
     '',
     '## Quick reference',
@@ -53,7 +53,10 @@ export const GET: APIRoute = () => {
     '- [Registry index](/registry/index.json): Machine-readable list of components and summaries.',
     '- [Registry guides](/registry/guides.json): Structured layout, theme, icon, and setup guides.',
     '- [Full registry](/registry/registry.json): Complete registry including component source files.',
-    ...(repo ? [`- [GitHub repository](${repo}): Full source code for components, docs, CLI, and MCP server.`] : []),
+    ...(repo ? [
+      `- [Agent skill (SKILL.md)](${repo}/blob/main/skills/rombo-ui/SKILL.md): Installable skill for Claude Code, Cursor, Codex, and Antigravity (\`npx skills add AnabelGonzalez/rombo-ui\`).`,
+      `- [GitHub repository](${repo}): Full source code for components, docs, CLI, and MCP server.`,
+    ] : []),
     '',
   );
 

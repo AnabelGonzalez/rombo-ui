@@ -19,6 +19,8 @@ interface Props {
   copyright?: string;
   layout?: 'contained' | 'full';
   variant?: 'columns' | 'minimal' | 'centered';
+  tone?: 'surface' | 'page' | 'tint';
+  bordered?: boolean;
   class?: string;
   [key: string]: unknown;
 }
@@ -31,6 +33,8 @@ const {
   copyright,
   layout = 'contained',
   variant = 'columns',
+  tone = 'surface',
+  bordered = true,
   class: cls,
   ...rest
 } = Astro.props;
@@ -40,7 +44,7 @@ const hasCopyright = Astro.slots.has('copyright');
 const hasExtra = Astro.slots.has('extra');
 const flatLinks = links ?? columns.flatMap((c) => c.links);
 ---
-<footer class:list={['r-foot', `r-foot--${variant}`, layout === 'full' ? 'r-foot--full' : 'r-box', cls]} {...rest}>
+<footer class:list={['r-foot', `r-foot--${variant}`, `r-foot--${tone}`, layout === 'full' ? 'r-foot--full' : 'r-box', !bordered && 'r-foot--borderless', cls]} {...rest}>
   <div class="r-foot__in">
     {variant === 'columns' ? (
       <div class="r-foot__top">
@@ -81,7 +85,10 @@ const flatLinks = links ?? columns.flatMap((c) => c.links);
 </footer>
 <style is:global>
   .r-foot { width: 100%; padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 36px); border: 1px solid var(--border); background: var(--surface); container-type: inline-size; }
-  .r-foot--full { border-radius: 0; border-inline: 0; border-bottom: 0; padding: clamp(36px, 5vw, 56px) clamp(20px, 4vw, 48px); }
+  .r-foot--page { background: var(--page); }
+  .r-foot--tint { background: var(--tint); color: var(--on-tint); }
+  .r-foot--full { border-radius: 0; border-inline: 0; border-bottom: 0; padding: clamp(36px, 5vw, 56px) var(--container-px, clamp(16px, 4vw, 32px)); }
+  .r-foot--borderless { border-color: transparent; }
   .r-foot--minimal { padding-block: clamp(20px, 3vw, 28px); }
   .r-foot__in { display: grid; gap: 28px; width: 100%; }
   .r-foot--minimal .r-foot__in { gap: 18px; }
@@ -93,8 +100,10 @@ const flatLinks = links ?? columns.flatMap((c) => c.links);
   .r-foot--centered .r-foot__bot { text-align: center; }
   .r-foot__inline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
   .r-foot--centered .r-foot__inline { justify-content: center; }
-  .r-foot__inline a { color: var(--ink-muted); text-decoration: none; font-size: 14.5px; transition: color var(--duration-fast); }
-  .r-foot__inline a:hover { color: var(--ink); }
+  .r-foot__inline a,
+  .r-foot__cols a { color: var(--ink-muted); text-decoration: none; font-size: 14.5px; transition: color var(--duration-fast); }
+  .r-foot__inline a:hover,
+  .r-foot__cols a:hover { color: var(--ink); }
   .r-foot__brand { display: grid; gap: 10px; justify-items: start; }
   .r-foot__logo { font: 600 18px/1.2 var(--font-sans); color: var(--ink); text-decoration: none; }
   .r-foot__brand p { margin: 0; max-width: 32ch; font-size: 14.5px; color: var(--ink-muted); }
@@ -102,8 +111,6 @@ const flatLinks = links ?? columns.flatMap((c) => c.links);
   .r-foot__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 20px; }
   .r-foot__cols h3 { margin: 0 0 10px; font: 600 13.5px/1.2 var(--font-sans); color: var(--ink); }
   .r-foot__cols ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  .r-foot__cols a { color: var(--ink-muted); text-decoration: none; font-size: 14.5px; transition: color var(--duration-fast); }
-  .r-foot__cols a:hover { color: var(--ink); }
   .r-foot__bot { padding-top: 20px; border-top: 1px solid var(--border); }
   .r-foot--minimal .r-foot__bot { padding-top: 16px; }
   .r-foot__bot p { margin: 0; font-size: 13.5px; color: var(--ink-muted); }

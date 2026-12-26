@@ -50,7 +50,7 @@ const vscode = `{
   <h2 id="local">Run locally</h2>
   <p>Start the Cloudflare Worker locally from the <code>mcp/</code> directory. Wrangler usually listens on <code>http://localhost:8787/mcp</code>, or prints the next free port (such as <code>8788</code>) if 8787 is busy. Use the exact URL Wrangler prints.</p>
   <Code code={localRun} />
-  <p>The first time an assistant installs Rombo UI into a project, pass <code>include_setup: true</code> to <code>get_components</code> or <code>get_component_files</code> so it receives <code>rombo.css</code>, the <code>tsconfig.json</code> alias, and the three Onest font download URLs.</p>
+  <p>The first time an assistant installs Rombo UI into a project, pass <code>include_setup: true</code> to <code>get_components</code> or <code>get_component_files</code> so it receives <code>rombo.css</code>, the <code>tsconfig.json</code> alias, <code>public/fonts/OFL.txt</code>, and download URLs for the self-hosted fonts (Onest for default <code>soft</code>, plus optional Newsreader for <code>editorial</code> and IBM Plex Sans for <code>technical</code>).</p>
 
   {live && (
     <>
@@ -72,7 +72,7 @@ const vscode = `{
   <Code code={vscode} />
 
   <h2 id="troubleshoot">Verify &amp; troubleshoot</h2>
-  <p>Run the built-in test suite against your running server to verify both MCP protocol versions, all five tools, and all three font downloads:</p>
+  <p>Run the built-in test suite against your running server to verify both MCP protocol versions, all five tools, and font downloads:</p>
   <Code code={localTest} />
   <p>Opening <code>/mcp</code> directly in a browser returns a JSON-RPC <code>Method not allowed</code> message, which is normal (MCP uses HTTP <code>POST</code>). Open the root URL (<code>http://localhost:8787/</code>) to see a plain-text status page.</p>
 </Docs>

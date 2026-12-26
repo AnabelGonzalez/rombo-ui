@@ -1,0 +1,158 @@
+---
+import 'rombo/styles/rombo.css';
+import DatePicker from 'rombo/components/DatePicker.astro';
+import TrackMap from '../../components/demo/TrackMap.astro';
+import Navbar from 'rombo/components/Navbar.astro';
+import Button from 'rombo/components/Button.astro';
+import ButtonGroup from 'rombo/components/ButtonGroup.astro';
+import Divider from 'rombo/components/Divider.astro';
+import SectionHeader from 'rombo/components/SectionHeader.astro';
+import Footer from 'rombo/components/Footer.astro';
+import Range from 'rombo/components/Range.astro';
+import FaqSection from 'rombo/components/FaqSection.astro';
+const links=[{label:'Track notes',href:'#walk'},{label:'What to bring',href:'#questions'}];
+const stages=[
+ {date:'Day 1 · 8 km',title:'Boathouse to Fern Lodge',description:'Meet at the boathouse at 9 am. Leave your overnight bag with the skipper and keep lunch in your daypack. The track stays close to the water until the last bend, where the lodge roof comes into view through the beech trees.'},
+ {date:'Day 2 · 12 km',title:'Fern Lodge to Saddle Hut',description:'The old survey track climbs 500 metres in the first four kilometres. We stop for lunch on the saddle if the wind allows. From here you can see both the boathouse and the jetty where we’ll finish tomorrow.'},
+ {date:'Day 3 · 6 km',title:'Saddle Hut to the jetty',description:'It’s all downhill today. Take your time on the tree roots below the hut, especially after rain. We meet the launch at noon for the ride back across the lake. Expect to be back at the boathouse by 1 pm.'}
+];
+---
+<html lang="en-NZ" data-theme="pistachio" data-preset="editorial" data-mode="light">
+<head><title>Fernwater Track | Tarn & Timber</title><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/></head>
+<body id="top" class="r-root r-m-0">
+<Navbar tone="page" links={links}>
+<span class="r-row r-gap-2" slot="brand">
+<svg width="40" height="36" viewBox="0 0 40 36" fill="currentColor" aria-hidden="true"><path d="M10 5L0 27H20ZM24 0L11 27H37ZM0 30H37L33 33H4Z"/><path d="M17 20L22 10L27 20" fill="none" stroke="var(--page)" stroke-width="2"/></svg>
+Tarn &amp; Timber</span>
+<Button slot="action" href="#plan" variant="primary" size="sm">Plan your walk</Button>
+<Button slot="drawer" href="#plan" variant="primary" block>Plan your walk</Button>
+</Navbar>
+<main>
+<section class="r-container" id="walk">
+<header class="mast">
+<div class="r-stack r-gap-4">
+<span class="r-eyebrow">South Island, New Zealand &nbsp; · &nbsp; Autumn 2027</span>
+<h1>Fernwater Track</h1>
+</div>
+<p class="r-m-0">Three days on foot, then a boat home. We take up to eight walkers and ferry your bags across the lake.</p>
+</header>
+<figure class="r-m-0">
+<div class="map" tabindex="0" role="region" aria-label="Illustrated route, scroll to explore"><TrackMap/></div>
+<figcaption class="r-row r-justify-between r-py-3">
+<small><strong>26 km</strong> &nbsp; / &nbsp; 2 nights &nbsp; / &nbsp; Moderate</small>
+<small class="r-muted">Illustration only · Not for navigation</small>
+</figcaption>
+</figure>
+<Divider/>
+<div class="notes r-py-6">
+<div class="r-stack">
+<ButtonGroup fullWidth id="days" label="Track notes" items={['Day 1','Day 2','Day 3']}/>
+<small class="r-muted">Choose a day to follow the track on the map.</small>
+</div>
+<div aria-live="polite">
+{stages.map((stage,i)=><article data-day={i} hidden={i!==0}>
+<SectionHeader eyebrow={stage.date} title={stage.title} description={stage.description}/>
+</article>)}
+</div>
+</div>
+</section>
+<section id="plan" class="r-section r-container">
+<div class="r-split r-section--tint r-p-6">
+<div class="r-stack r-gap-6">
+<SectionHeader eyebrow="March to May 2027" title="NZ$890 per walker" description="Your guide, both nights in shared twin rooms, meals on the track, bag transfers and the boat ride back are included. You’ll need to make your own way to the boathouse."/>
+<p class="r-m-0">Pick a start date to get a copy of the day by day itinerary with your group’s dates and total cost.</p>
+</div>
+<div class="r-surface r-stack r-gap-6 r-p-6">
+<DatePicker name="arrival" label="Preferred start" value="2027-03-06" min="2027-03-01" max="2027-05-29"/>
+<Range label="Walkers" min={1} max={8} value={2} step={1}/>
+<div class="r-row r-justify-between"><strong>Trip total</strong><output id="cost" aria-live="polite">NZ$1,780</output></div>
+<Button id="save" variant="primary" icon="download">Download itinerary</Button>
+<small id="status" role="status">Sample itinerary only. No booking or payment.</small>
+</div></div></section>
+<section class="r-section--sm r-container" id="questions">
+<FaqSection title="What to bring" items={[
+{q:'What goes in my daypack?',a:'Pack a rain jacket, a warm layer, a water bottle and room for lunch. Wear boots you’ve already walked in. A soft overnight bag goes on the boat.'},
+{q:'How steep is the walk?',a:'The second day has the longest climb, about 500 metres over four kilometres. Expect uneven ground and some loose rock.'},
+{q:'Can I join on my own?',a:'Yes. Solo walkers join a group of up to eight and share a twin room at each lodge.'},
+{q:'What if the weather changes?',a:'The guide can swap the ridge for a sheltered lakeside path. Pack waterproof layers even in fine weather.'}
+]}/></section>
+</main>
+<Footer brandHref="#top" variant="minimal" layout="full" links={links} brand="Tarn & Timber" copyright="Fictional walking company · Demo"/>
+<style>
+.mast,.notes{display:grid;gap:clamp(20px,4vw,60px)}
+.mast{align-items:end;padding-block:clamp(26px,4vw,58px);border-top:1px solid var(--ink)}
+h1{margin:0;font:500 clamp(40px,7.6vw,105px)/.95 var(--font-display);letter-spacing:-.055em}
+.map{overflow:auto;background:#ede9d3}
+.map :global(svg){display:block;width:100%;min-width:740px}
+/* Keep the route at its natural 3:1 ratio, with room for both the masthead and key. */
+@media(min-width:850px){
+ body{--container:clamp(850px,calc(190svh - 146px),1280px)}
+ .mast{grid-template-columns:1.65fr 1fr;padding-block:clamp(12px,calc(15svh - 78px),52px)}
+ .mast h1{font-size:min(7.6vw,12svh,100px)}
+ .notes{grid-template-columns:1fr 2fr;align-items:start}
+}
+@media(max-width:849px) and (max-height:680px){
+ .mast{gap:12px;padding-block:14px}
+ .mast .r-stack,figcaption{gap:6px}
+ .map :global(svg){min-width:clamp(540px,108svh,740px)}
+}
+@media(max-height:560px){
+ .mast p{display:none}
+ .mast h1{font-size:clamp(32px,8svh,46px)}
+ .mast .r-eyebrow{display:none}
+ .mast{display:block;padding-block:10px}
+ .map{max-width:max(480px,calc(300svh - 630px));margin-inline:auto}
+ .map :global(svg){min-width:0}
+}
+</style>
+<script type="application/json" id="route" set:html={JSON.stringify(stages)}></script>
+<script>
+const map=document.querySelector<HTMLElement>('.map')!;
+function selectDay(day:number){
+ document.querySelectorAll<HTMLElement>('[data-day]').forEach((el,i)=>el.hidden=i!==day);
+ map.querySelectorAll('path[data-leg]').forEach((leg,i)=>{
+   leg.setAttribute('opacity',i===day?'1':'.48');
+   leg.setAttribute('stroke-dasharray',i===day?'none':'8 7');
+ });
+ const diagram=map.querySelector('svg')!;
+ map.scrollLeft=diagram.clientWidth*[.265,.525,.775][day]-map.clientWidth/2;
+}
+document.querySelector('#days')!.addEventListener('change',e=>selectDay((e as CustomEvent).detail.index));
+selectDay(0);
+const slider=document.querySelector<HTMLInputElement>('#plan input[type=range]')!;
+const status=document.querySelector('#status')!;
+const key='tarn-walkers';
+function show(){
+ document.querySelector('#cost')!.textContent='NZ$'+(890*Number(slider.value)).toLocaleString('en-NZ');
+ status.textContent='Sample itinerary only. No booking or payment.';
+}
+slider.addEventListener('input',show);
+const arrival=document.querySelector<HTMLInputElement>('[name=arrival]')!;
+document.querySelector('#plan')!.addEventListener('change',show);
+try{
+ const saved=localStorage.getItem(key);
+ if(saved){slider.value=saved;slider.dispatchEvent(new Event('input',{bubbles:true}));status.textContent='Saved group size restored. No booking made.'}
+}catch{}
+document.querySelector('#save')!.addEventListener('click',()=>{
+ if(!arrival.value){
+   status.textContent='Choose a start date to download your itinerary.';
+   document.querySelector<HTMLButtonElement>('#plan [aria-haspopup]')?.focus();
+   return;
+ }
+ const route=JSON.parse(document.querySelector('#route')!.textContent!);
+ const rows=route.map((day:{title:string,date:string,description:string},i:number)=>{
+   const date=new Date(arrival.value+'T12:00:00');
+   date.setDate(date.getDate()+i);
+   return [date.toLocaleDateString('en-NZ'),day.date,day.title,day.description].join(' · ');
+ });
+ const file=new Blob([['Tarn & Timber / Sample itinerary',slider.value+(slider.value==='1'?' walker · ':' walkers · ')+document.querySelector('#cost')!.textContent,...rows,'Bring a rain jacket, boots and a daypack. No booking made.'].join('\n\n')],{type:'text/plain;charset=utf-8'});
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(file);
+ link.download='tarn-and-timber.txt';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+ status.textContent='Itinerary prepared. No booking made.';
+ try{localStorage.setItem(key,slider.value)}catch{}
+});
+</script>
+</body></html>

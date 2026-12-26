@@ -8,13 +8,14 @@ interface Props {
   as?: 'h2' | 'h3' | 'h4';
   interactive?: boolean;
   tone?: 'surface' | 'tint' | 'primary';
+  bordered?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { title, subtitle, as = 'h3', interactive = false, tone = 'surface', class: cls, ...rest } = Astro.props;
+const { title, subtitle, as = 'h3', interactive = false, tone = 'surface', bordered = true, class: cls, ...rest } = Astro.props;
 const Heading = as;
 ---
-<article class:list={['r-card r-box', tone !== 'surface' && `r-card--${tone}`, interactive && 'is-interactive', cls]} {...rest}>
+<article class:list={['r-card r-box', tone !== 'surface' && `r-card--${tone}`, !bordered && 'r-card--borderless', interactive && 'is-interactive', cls]} {...rest}>
   {Astro.slots.has('media') && <div class="r-card__media"><slot name="media" /></div>}
   <div class="r-card__body">
     {(title || subtitle) && (
@@ -32,6 +33,7 @@ const Heading = as;
   .r-card.is-interactive { box-shadow: var(--shadow-soft); }
   .r-card--tint { background: var(--tint); color: var(--on-tint); border-color: transparent; }
   .r-card--primary { background: var(--primary); color: var(--on-color); border-color: transparent; }
+  .r-card--borderless { border-color: transparent; }
   .r-card__media > * { display: block; width: 100%; height: auto; object-fit: cover; }
   .r-card__body { display: grid; gap: 12px; padding: 20px; }
   .r-card__head { display: grid; gap: 4px; }

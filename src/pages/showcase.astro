@@ -8,7 +8,7 @@ import ExpandCard from '../components/ExpandCard.astro';
 import Art from '../components/demo/Art.astro';
 import Table from '../components/Table.astro';
 import Tabs from '../components/Tabs.astro';
-import Segmented from '../components/Segmented.astro';
+import ButtonGroup from '../components/ButtonGroup.astro';
 import RollingNumber from '../components/RollingNumber.astro';
 import Dropdown from '../components/Dropdown.astro';
 import Dialog from '../components/Dialog.astro';
@@ -248,7 +248,7 @@ const footerColumns = [
           <h3>Save with a multi-class pass</h3>
           <p class="sh-mute">Pick a pack size to compare the per-class rate.</p>
         </div>
-        <Segmented id="pack-seg" label="Class pack size" options={['Single', '5-pack', '10-pack']} selected={1} class="sh-pass-seg" />
+        <ButtonGroup id="pack-seg" label="Class pack size" items={['Single', '5-pack', '10-pack']} selected={1} fullWidth class="sh-pass-seg" />
         <div class="sh-pass-price">
           <div class="sh-pass-amt">
             <RollingNumber id="per-class" value={44} prefix="$" class="sh-big" />
@@ -367,7 +367,7 @@ const footerColumns = [
     toast(`Selected: ${label}`, { kind: 'info' });
   });
 
-  // Class pass estimator (Segmented + RollingNumber + Button saving state)
+  // Class pass estimator (ButtonGroup + RollingNumber + Button saving state)
   const packs = [
     { per: 48, note: '$48 total · pay as you go' },
     { per: 44, note: '$220 total · save $20' },
@@ -376,7 +376,7 @@ const footerColumns = [
   const perEl = document.getElementById('per-class') as HTMLElement & { value: number };
   const noteEl = document.getElementById('pack-note')!;
   document.getElementById('pack-seg')?.addEventListener('change', (e) => {
-    const p = packs[(e as CustomEvent<number>).detail] ?? packs[0];
+    const p = packs[(e as CustomEvent<{ index: number }>).detail?.index] ?? packs[0];
     perEl.value = p.per;
     noteEl.textContent = p.note;
   });

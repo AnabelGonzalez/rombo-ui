@@ -14,8 +14,9 @@ export const GET: APIRoute = () => {
     '',
   ];
 
+  const origin = mcpUrl ? new URL(mcpUrl).origin : 'https://romboui.dev';
   for (const g of Object.values(guides)) {
-    lines.push(`# ${g.title}`, '', g.summary, '', g.body, '', '---', '');
+    lines.push(`# ${g.title}`, '', g.summary, '', g.body.replaceAll('{origin}', origin), '', '---', '');
   }
 
   for (const doc of components) {

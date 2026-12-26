@@ -58,24 +58,29 @@ const id = 'dd-' + Math.random().toString(36).slice(2, 8);
         if (prefersReducedMotion()) m.classList.add('is-off');
         else hideTimer = window.setTimeout(() => { if (!m.classList.contains('is-open')) m.classList.add('is-off'); }, 220);
       };
-      b.addEventListener('click', () => (m.classList.contains('is-open') ? shut() : open()));
-      b.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); open(); } });
+      const ac = new AbortController();
+      b.addEventListener('click', () => (m.classList.contains('is-open') ? shut() : open()), { signal: ac.signal });
+      b.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') { e.preventDefault(); open(); } }, { signal: ac.signal });
       its.forEach((t, i) => {
-        t.addEventListener('pointermove', () => { if (at !== i) mark(i); });
+        t.addEventListener('pointermove', () => { if (at !== i) mark(i); }, { signal: ac.signal });
         t.addEventListener('click', () => {
           if (t.tagName === 'BUTTON') this.dispatchEvent(new CustomEvent('select', { detail: t.dataset.label ?? t.textContent?.trim(), bubbles: true }));
           shut();
-        });
+        }, { signal: ac.signal });
       });
       m.addEventListener('keydown', (e) => {
         const k = ({ ArrowDown: (at + 1) % its.length, ArrowUp: (at + its.length - 1) % its.length, Home: 0, End: its.length - 1 } as Record<string, number>)[e.key];
         if (k !== undefined) { e.preventDefault(); mark(k); } else if (e.key === 'Escape' || e.key === 'Tab') { e.preventDefault(); shut(); }
-      });
+      }, { signal: ac.signal });
       this.onDocPointerDown = (e: PointerEvent) => { if (m.classList.contains('is-open') && !this.contains(e.target as Node)) shut(false); };
-      document.addEventListener('pointerdown', this.onDocPointerDown);
+      document.addEventListener('pointerdown', this.onDocPointerDown, { signal: ac.signal });
+      this.cleanup = () => ac.abort();
     }
+    private cleanup?: () => void;
     disconnectedCallback() {
-      if (this.onDocPointerDown) document.removeEventListener('pointerdown', this.onDocPointerDown);
+      this.cleanup?.();
+      this.cleanup = undefined;
+      delete this.dataset.ready;
     }
   }
   if (!customElements.get('r-dropdown')) customElements.define('r-dropdown', RDropdown);

@@ -4,7 +4,7 @@ export default {
   "name": "Rolling number",
   "slug": "rolling-number",
   "group": "Display",
-  "summary": "Each digit rolls to its new value. Digits that stay the same do not move.",
+  "summary": "Animated numeric counter that rolls individual digits to their new value.",
   "examples": [
     {
       "file": "basic",
@@ -64,6 +64,17 @@ import Button from 'rombo/components/Button.astro';
       "type": "string",
       "description": "Text after the number, such as %.",
       "default": "''"
+    },
+    {
+      "name": "group",
+      "type": "boolean",
+      "description": "Formats numbers with thousands separators (for example 1,240). Set to false for years or IDs.",
+      "default": "true"
+    },
+    {
+      "name": "decimals",
+      "type": "number",
+      "description": "Fixed number of decimal places (0 to 4). When omitted, integers show no decimals and fractional values (such as 3.40) automatically show two."
     }
   ],
   "a11y": [

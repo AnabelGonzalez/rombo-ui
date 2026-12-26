@@ -20,6 +20,7 @@ export const order = [
   "file-input",
   "date-picker",
   "button",
+  "button-group",
   "dropdown",
   "theme-switch",
   "card",

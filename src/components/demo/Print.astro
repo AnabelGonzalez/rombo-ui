@@ -1,0 +1,33 @@
+---
+interface Props {kind:number; title:string; nested?:boolean}
+const {kind,title}=Astro.props;
+const [paper,ink,second]=[['#ff5940','#221d21','#ffcabe'],['#ffde67','#172f94','#fff6d9'],['#f2afca','#184b38','#e95628']][kind];
+---
+<svg viewBox="0 0 320 414" width={Astro.props.nested?320:"100%"} height={Astro.props.nested?414:undefined} role="img" aria-label={title}>
+<rect width="320" height="414" fill={paper}/>
+<g fill={ink} font-family="Onest, sans-serif" font-weight="600">
+<text x="16" y="27" font-size="11" letter-spacing="2">OVERPRINT</text>
+<text x="304" y="27" font-size="11" text-anchor="end">BNE / 0{kind+1}</text>
+{kind===0 && <g>
+<circle cx="160" cy="173" r="126" fill={second}/>
+{Array.from({length:18},(_,i)=><ellipse cx="160" cy="110" rx="14" ry="73" transform={`rotate(${i*20} 160 177)`}/>)}
+<circle cx="160" cy="177" r="44" fill={paper}/>
+<circle cx="160" cy="177" r="19"/>
+<text x="12" y="369" font-size="69" letter-spacing="-5">Sun Club</text>
+</g>}
+{kind===1 && <g>
+<text x="13" y="99" font-size="74" letter-spacing="-4">TIDE</text>
+<circle cx="249" cy="146" r="51" fill={second}/>
+{Array.from({length:15},(_,i)=><path d={`M16 ${132+i*15} q72 ${-46+i*7} 144 0 t144 0`} stroke={ink} stroke-width="8" fill="none"/>)}
+</g>}
+{kind===2 && <g>
+{[0,1,2].map(i=><g transform={`translate(${80+i*80} 192)`}>
+<path d="M0 130V-40" stroke={ink} stroke-width="6"/>
+{[0,1,2].map(j=><g transform={`translate(0 ${j*32})`}><path d="M0 32 Q-42 35 -38 -11 Q0 -8 0 32 M0 32 Q42 35 38 -11 Q0 -8 0 32"/></g>)}
+<g transform={`translate(0 ${i===1?-94:-55})`} fill={second}>{[0,60,120].map(a=><ellipse rx="21" ry="49" transform={`rotate(${a})`}/>)}<circle r="14" fill={paper}/></g>
+</g>)}
+<text x="16" y="370" font-size="52" letter-spacing="-3">Still growing</text>
+</g>}
+<path d="M16 383H304" stroke={ink}/><text x="16" y="402" font-size="10" letter-spacing="1.4">RISOGRAPH  /  TWO INKS</text><text x="304" y="402" text-anchor="end" font-size="10">A3</text>
+</g>
+</svg>

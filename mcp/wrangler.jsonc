@@ -5,7 +5,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Serves the site's public folder as static files, so /fonts/onest-latin-400-normal.woff2 can be downloaded.
-  "assets": { "directory": "../public" },
+  // Serves only the self-hosted font files (copied into mcp/assets/fonts/ by npm run registry).
+  "assets": { "directory": "./assets" },
   "observability": { "enabled": true }
 }

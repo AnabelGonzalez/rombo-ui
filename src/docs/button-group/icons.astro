@@ -1,0 +1,15 @@
+---
+import ButtonGroup from 'rombo/components/ButtonGroup.astro';
+---
+<div class="r-stack" style="max-width:360px;width:100%">
+  <ButtonGroup
+    label="Chart view"
+    size="sm"
+    fullWidth
+    items={[
+      { label: 'Line', value: 'line', icon: 'chart-line' },
+      { label: 'Bars', value: 'bars', icon: 'chart-bar' },
+      { label: 'Table', value: 'table', icon: 'dashboard' },
+    ]}
+  />
+</div>

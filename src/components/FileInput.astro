@@ -10,6 +10,8 @@ interface Props {
   accept?: string;
   multiple?: boolean;
   hint?: string;
+  error?: string;
+  required?: boolean;
   disabled?: boolean;
   id?: string;
   class?: string;
@@ -21,6 +23,8 @@ const {
   accept,
   multiple = false,
   hint = 'Click to browse or drop files here',
+  error,
+  required,
   disabled,
   id = 'file-' + Math.random().toString(36).slice(2, 8),
   class: cls,
@@ -29,11 +33,24 @@ const {
 ---
 <r-file-input class:list={['r-field r-file', cls]}>
   <span class="r-label">{label}</span>
-  <label class:list={['r-file__drop r-box', disabled && 'is-disabled']} for={id}>
-    <input class="r-sr" type="file" id={id} name={name} accept={accept} multiple={multiple} disabled={disabled} {...rest} />
+  <label class:list={['r-file__drop r-box', disabled && 'is-disabled', error && 'is-invalid']} for={id}>
+    <input
+      class="r-sr"
+      type="file"
+      id={id}
+      name={name}
+      accept={accept}
+      multiple={multiple}
+      required={required}
+      disabled={disabled}
+      aria-invalid={error ? 'true' : undefined}
+      aria-describedby={error ? `${id}-e` : undefined}
+      {...rest}
+    />
     <span class="r-file__ic"><Icon name="upload" /></span>
     <span class="r-file__name" data-empty={hint}>{hint}</span>
   </label>
+  {error && <span class="r-error" id={`${id}-e`}><Icon name="error" size="sm" />{error}</span>}
 </r-file-input>
 <script>
   class RFileInput extends HTMLElement {
@@ -69,6 +86,7 @@ const {
   .r-file__drop:has(input:focus-visible) { outline: var(--r-focus); outline-offset: 2px; }
   .r-file__drop.has-files { border-style: solid; color: var(--ink); }
   .r-file__drop.is-disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
+  .r-file__drop.is-invalid { border-color: var(--danger-ink); }
   .r-file__ic { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--tint); color: var(--on-tint); }
   .r-file__name { font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

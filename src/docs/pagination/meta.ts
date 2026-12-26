@@ -11,7 +11,8 @@ export default {
   "props": [
     { "name": "current", "type": "number", "description": "Active 1-based page number." },
     { "name": "total", "type": "number", "description": "Total number of pages." },
-    { "name": "baseUrl", "type": "string", "description": "Prefix before each page number.", "default": "'?page='" }
+    { "name": "baseUrl", "type": "string", "description": "Prefix before each page number.", "default": "'?page='" },
+    { "name": "label", "type": "string", "description": "Accessible aria-label for the pagination nav landmark.", "default": "'Pagination'" }
   ],
   "a11y": [
     "Uses a labelled nav landmark and marks the active page with aria-current=\"page\".",

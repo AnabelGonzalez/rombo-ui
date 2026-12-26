@@ -1,7 +1,7 @@
 // Builds the component registry the MCP server reads: one JSON file per component in registry/,
 // plus base.json (styles and setup), index.json (the list) and registry.json (everything in one file).
 // Run with `npm run registry`. It reads src/docs and src/components, so never edit registry/ by hand.
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
 import { order } from '../src/docs/order.ts';
 import { toMarkdown, componentFileOf } from '../src/docs/markdown.ts';
 
@@ -39,14 +39,24 @@ const base = {
     "Import the styles once in the main layout: import 'rombo/styles/rombo.css';",
     'Set a theme on <html>: data-theme="dusk" (or peony, pistachio, apricot, lagoon, stone) and data-mode="light" or "dark". Add class="r-root r-m-0" to <body> (r-m-0 resets default browser body margins for edge-to-edge layouts).',
     // {origin} is filled in by the MCP server with its own address, which also serves the font files.
-    'Fonts (self-hosted, SIL OFL 1.1): download the Onest files (plus Newsreader for editorial or IBM Plex Sans for technical) into public/fonts/, keeping their names: ' +
+    'Fonts (self-hosted, SIL OFL 1.1): download all 10 font files into public/fonts/ (rombo.css declares all three @font-face families, so keeping all 10 prevents Vite missing-asset build warnings). Required default (Onest): ' +
       [400, 500, 600].map((w) => `{origin}/fonts/onest-latin-${w}-normal.woff2`).join(', ') +
-      '. Optional preset fonts: newsreader-latin-{400,500,600}-normal.woff2, newsreader-latin-400-italic.woff2, ibm-plex-sans-latin-{400,500,600}-normal.woff2.',
+      '. Editorial preset (Newsreader): ' +
+      [
+        '{origin}/fonts/newsreader-latin-400-normal.woff2',
+        '{origin}/fonts/newsreader-latin-400-italic.woff2',
+        '{origin}/fonts/newsreader-latin-500-normal.woff2',
+        '{origin}/fonts/newsreader-latin-600-normal.woff2',
+      ].join(', ') +
+      '. Technical preset (IBM Plex Sans): ' +
+      [400, 500, 600].map((w) => `{origin}/fonts/ibm-plex-sans-latin-${w}-normal.woff2`).join(', ') +
+      '.',
   ],
   fonts: [
     ...[400, 500, 600].map((w) => ({
       family: 'Onest',
       weight: w,
+      optional: false,
       path: `public/fonts/onest-latin-${w}-normal.woff2`,
       url: `{origin}/fonts/onest-latin-${w}-normal.woff2`,
     })),
@@ -54,6 +64,7 @@ const base = {
       family: 'Newsreader',
       weight: w,
       preset: 'editorial',
+      optional: true,
       path: `public/fonts/newsreader-latin-${w}-normal.woff2`,
       url: `{origin}/fonts/newsreader-latin-${w}-normal.woff2`,
     })),
@@ -62,6 +73,7 @@ const base = {
       weight: 400,
       style: 'italic',
       preset: 'editorial',
+      optional: true,
       path: 'public/fonts/newsreader-latin-400-italic.woff2',
       url: '{origin}/fonts/newsreader-latin-400-italic.woff2',
     },
@@ -69,6 +81,7 @@ const base = {
       family: 'IBM Plex Sans',
       weight: w,
       preset: 'technical',
+      optional: true,
       path: `public/fonts/ibm-plex-sans-latin-${w}-normal.woff2`,
       url: `{origin}/fonts/ibm-plex-sans-latin-${w}-normal.woff2`,
     })),
@@ -138,11 +151,13 @@ const guides = {
       '- `.r-section`: Responsive vertical padding (`var(--section-py)`). Modifiers: `.r-section--sm`, `.r-section--lg`, `.r-section--panel`, `.r-section--tint`, `.r-section--surface`.',
       '- **Full-bleed vs wrapped blocks**: `Hero` (`layout="full"`), `MediaText` (`layout="full"`), `Navbar` (`layout="full"`), and `Footer` (`layout="full"`) include their own outer padding and internal container. Content blocks (`FaqSection`, `TestimonialsSection`, `FeatureGrid`, `PricingTable`, `ComparisonTable`, `SectionHeader`, `LogoCloud`, `Gallery`, `Timeline`, `ContactForm`, `CtaBanner`) are width-fluid and should be placed inside `<section class="r-section"><div class="r-container">...</div></section>`.',
       '',
-      '### Grids, splits, stacks, and rows',
+      '### Grids, splits, stacks, rows, and button groups',
       '- `.r-split`: Responsive 2-column grid (collapses at 768px). Modifiers: `.r-split--wide-left` (1.35fr / 1fr), `.r-split--wide-right` (1fr / 1.35fr).',
-      '- `.r-grid`: Auto-fit responsive grid (`min(260px, 100%)`). Fixed grids: `.r-grid-2`, `.r-grid-3`, `.r-grid-4` (collapse cleanly on smaller screens).',
+      '- `.r-grid`: Auto-fit responsive grid (`min(260px, 100%)`). Fixed grids: `.r-grid-2`, `.r-grid-3`, `.r-grid-4`.',
+      '- Responsive column controls: `.r-cols-1`..`.r-cols-6` with tablet overrides `.r-md-cols-1`..`.r-md-cols-4` (`<= 1024px`) and mobile overrides `.r-sm-cols-1`..`.r-sm-cols-3` (`<= 640px`).',
       '- `.r-stack`: Vertical CSS grid (`gap: 16px`, override with `.r-gap-*`).',
       '- `.r-row`: Wrapping horizontal flex row (`align-items: center; gap: 12px`).',
+      '- `.r-actions`: Responsive button group row. Modifiers: `.r-actions--stack` (stacks full-width at `<= 640px`), `.r-actions--stretch` (grows evenly at `<= 640px`), `.r-actions--center`, `.r-actions--end`.',
       '- Alignment: `.r-align-center`, `.r-justify-start`, `.r-justify-center`, `.r-justify-end`, `.r-justify-between`, `.r-text-left`, `.r-text-center`, `.r-text-right`.',
       '',
       '### Media and surfaces',
@@ -152,6 +167,8 @@ const guides = {
       '',
       '### Typography',
       '- `.r-prose`: Styles `h1`-`h6`, paragraphs (`max-width: 68ch`), lists, links, blockquotes, inline `code`, `pre`, and `hr`.',
+      '- Display scales: `.r-display-xl`, `.r-display-lg`, `.r-display-md`, `.r-display-sm` (using `--font-display`).',
+      '- Line heights & measure: `.r-leading-tight`, `.r-leading-snug`, `.r-leading-normal`, `.r-leading-relaxed`, `.r-measure-sm` (42ch), `.r-measure` (58ch), `.r-measure-lg` (72ch), `.r-balance`, `.r-pretty`.',
       '- `.r-eyebrow`: Small uppercase muted label above a heading.',
       '- `.r-lead`: Larger intro paragraph (`max-width: 58ch`, muted ink).',
       '- `.r-accent-text`: Inline italic display accent (`font-family: var(--font-display)`).',
@@ -172,7 +189,7 @@ const guides = {
       '- `pistachio`: sage green (`#b9d98c`) and coral (`#f7b6a2`)',
       '- `apricot`: warm peach (`#fbb98b`) and sky blue (`#a5cdf0`)',
       '- `lagoon`: seafoam (`#93d5d0`) and blush (`#f6c0c8`)',
-      '- `stone`: neutral grey (`#d4d6dc`) and mist (`#e6e7eb`)',
+      '- `stone`: neutral grey (`#c6cbd6`) and mist (`#dce0e8`)',
       '',
       '### Light and dark mode (`data-mode`)',
       '- Set `data-mode="light"` or `data-mode="dark"` on `<html>` (or any wrapper).',
@@ -206,7 +223,11 @@ const guides = {
   setup: {
     title: 'Project setup',
     summary: base.summary,
-    body: base.steps.map((s, i) => `${i + 1}. ${s}`).join('\n'),
+    body: [
+      'Call `get_components` or `get_component_files` with `include_setup: true` to fetch `src/rombo/styles/rombo.css` and `public/fonts/OFL.txt` alongside your components, then follow these steps:',
+      '',
+      ...base.steps.slice(1).map((s, i) => `${i + 1}. ${s}`),
+    ].join('\n'),
   },
 };
 
@@ -257,6 +278,27 @@ const icon = {
   files: filesFor('src/components/Icon.astro'),
 };
 
+const aliases = {
+  toaster: 'toast',
+  toasts: 'toast',
+  icons: 'icon',
+  segmented: 'button-group',
+  segmentedcontrol: 'button-group',
+  faq: 'faq-section',
+  testimonials: 'testimonials-section',
+  cta: 'cta-banner',
+  modal: 'dialog',
+  datepicker: 'date-picker',
+  buttongroup: 'button-group',
+  linechart: 'line-chart-card',
+  barchart: 'bar-chart-card',
+  statcard: 'line-chart-card',
+  tag: 'badge',
+  chip: 'badge',
+  stepper: 'steps',
+  wizard: 'steps',
+};
+
 const index = components.map(({ name, slug, group, summary, exampleDependencies }) => ({ name, slug, group, summary, exampleDependencies }));
 for (const dir of ['registry/', 'public/registry/']) {
   const out = new URL(dir, root);
@@ -267,7 +309,13 @@ for (const dir of ['registry/', 'public/registry/']) {
   write('components/icon.json', icon);
   write('base.json', base);
   write('guides.json', guides);
-  write('index.json', { name: 'Rombo UI', version: pkg.version, components: index });
-  write('registry.json', { name: 'Rombo UI', version: pkg.version, base, guides, icon, components });
+  write('index.json', { name: 'Rombo UI', version: pkg.version, aliases, components: index });
+  write('registry.json', { name: 'Rombo UI', version: pkg.version, aliases, base, guides, icon, components });
 }
+// Copy only public/fonts/ into mcp/assets/fonts/ so the MCP Worker serves fonts without exposing site assets.
+const mcpFontsDir = new URL('mcp/assets/fonts/', root);
+rmSync(new URL('mcp/assets/', root), { recursive: true, force: true });
+mkdirSync(mcpFontsDir, { recursive: true });
+cpSync(new URL('public/fonts/', root), mcpFontsDir, { recursive: true });
+
 console.log(`Registry: ${components.length} components written to registry/ and public/registry/`);

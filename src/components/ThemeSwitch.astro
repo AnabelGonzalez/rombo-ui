@@ -3,7 +3,7 @@
  * ThemeSwitch: pick a color theme and light or dark mode with a radial View Transition.
  * Sets data-theme and data-mode on <html> and saves the preference in localStorage.
  */
-import Segmented from './Segmented.astro';
+import ButtonGroup from './ButtonGroup.astro';
 interface Props { themes?: string[]; class?: string; [key: string]: unknown }
 const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], class: cls, ...rest } = Astro.props;
 ---
@@ -16,7 +16,7 @@ const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], c
       </button>
     ))}
   </div>
-  <Segmented options={['Light', 'Dark']} label="Light or dark" />
+  <ButtonGroup items={['Light', 'Dark']} label="Light or dark" fullWidth />
 </r-theme-switch>
 <script>
   import { prefersReducedMotion } from '../lib/motion';
@@ -27,9 +27,9 @@ const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], c
     connectedCallback() {
       if (this.dataset.ready) return; this.dataset.ready = '1';
       const picks = [...this.querySelectorAll<HTMLElement>('[data-pick]')];
-      const seg = this.querySelector<HTMLElement>('r-segmented')!;
+      const seg = this.querySelector<HTMLElement>('r-button-group')!;
       const theme = () => root.dataset.theme || 'dusk';
-      const mode = () => root.dataset.mode || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      const mode = () => root.dataset.mode || 'light';
       const sync = () => {
         picks.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.pick === theme())));
         const want = mode() === 'dark' ? 1 : 0;
@@ -55,19 +55,29 @@ const { themes = ['dusk', 'peony', 'pistachio', 'apricot', 'lagoon', 'stone'], c
       picks.forEach((p) => p.addEventListener('click', (e) => { const [x, y] = at(e); transitionTheme(x, y, p.dataset.pick!, mode()); }));
       let last: [number, number] = [innerWidth / 2, innerHeight / 2];
       seg.addEventListener('pointerdown', (e) => { last = [e.clientX, e.clientY]; });
-      seg.addEventListener('change', (e) => transitionTheme(last[0], last[1], theme(), (e as CustomEvent).detail ? 'dark' : 'light'));
+      seg.addEventListener('change', (e) => transitionTheme(last[0], last[1], theme(), (e as CustomEvent).detail?.index ? 'dark' : 'light'));
       sync();
     }
   }
   if (!customElements.get('r-theme-switch')) customElements.define('r-theme-switch', RThemeSwitch);
 </script>
 <style is:global>
-  r-theme-switch{display:grid;gap:24px;width:100%}
+  r-theme-switch{display:grid;gap:20px;width:100%;container-type:inline-size}
   .r-themes__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,124px),1fr));gap:10px}
   .r-themes__pick{padding:0;overflow:clip;background:none;color:var(--ink);text-align:left;cursor:pointer;box-shadow:var(--shadow-soft);transition:border-color .3s}
   .r-themes__pick[aria-pressed=true]{border-color:var(--border-strong)}
   .r-themes__sw{display:grid;grid-template-columns:3fr 1fr 1fr;height:76px}
   .r-themes__sw i:first-child{background:var(--primary)}.r-themes__sw i:nth-child(2){background:color-mix(in oklab,var(--primary) 68%,#fff)}.r-themes__sw i:last-child{background:var(--accent)}
   .r-themes__name{display:block;padding:10px 12px;background:var(--surface);font:500 16px var(--font-sans)}
+  @container (max-width:360px){
+    r-theme-switch{gap:12px}
+    .r-themes__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .r-themes__sw{height:34px}
+    .r-themes__name{padding:6px 8px;font-size:13.5px}
+  }
+  .r-foot r-theme-switch{gap:12px;max-width:280px}
+  .r-foot .r-themes__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .r-foot .r-themes__sw{height:30px}
+  .r-foot .r-themes__name{padding:6px 8px;font-size:13px}
   html.r-wipe::view-transition-old(root),html.r-wipe::view-transition-new(root){animation:none;mix-blend-mode:normal}
 </style>

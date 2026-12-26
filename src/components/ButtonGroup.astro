@@ -1,0 +1,132 @@
+---
+/**
+ * ButtonGroup: a segmented row of mutually exclusive buttons with a sliding active highlight.
+ * Dispatches a bubbling "change" event with { index, value, label } when selection changes.
+ */
+import Icon from './Icon.astro';
+import type { IconName } from '../lib/icons';
+
+type Item = string | { label: string; value?: string; icon?: IconName; disabled?: boolean };
+
+interface Props {
+  items: Item[];
+  label: string;
+  selected?: number;
+  size?: 'sm' | 'md';
+  fullWidth?: boolean;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const {
+  items,
+  label,
+  selected = 0,
+  size = 'md',
+  fullWidth = false,
+  class: cls,
+  ...rest
+} = Astro.props;
+
+const list = items.map((it) =>
+  typeof it === 'string'
+    ? { label: it, value: it.toLowerCase().replace(/\s+/g, '-'), icon: undefined, disabled: false }
+    : { label: it.label, value: it.value ?? it.label.toLowerCase().replace(/\s+/g, '-'), icon: it.icon, disabled: Boolean(it.disabled) },
+);
+const clampedSelected = list.length ? Math.max(0, Math.min(list.length - 1, selected)) : -1;
+const safeSelected = clampedSelected >= 0 && list[clampedSelected]?.disabled
+  ? list.findIndex((it) => !it.disabled)
+  : clampedSelected;
+---
+<r-button-group
+  class:list={['r-bgroup r-box', size === 'sm' && 'r-bgroup--sm', fullWidth && 'r-bgroup--full', cls]}
+  data-start={safeSelected}
+  {...rest}
+>
+  <div class="r-seg r-bgroup__bar" role="group" aria-label={label}>
+    {list.map((it, i) => (
+      <button
+        type="button"
+        data-value={it.value}
+        aria-pressed={i === safeSelected ? 'true' : 'false'}
+        disabled={it.disabled}
+      >
+        {it.icon && <Icon name={it.icon} size="sm" />}
+        <span>{it.label}</span>
+      </button>
+    ))}
+  </div>
+</r-button-group>
+
+<script>
+  import { segment } from '../lib/segment';
+
+  class RButtonGroup extends HTMLElement {
+    private ctrl?: { pick: (n: number) => void; destroy: () => void; index: number };
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = '1';
+      const bar = this.querySelector<HTMLElement>('.r-bgroup__bar')!;
+      const buttons = [...bar.querySelectorAll<HTMLButtonElement>(':scope > button')];
+      if (!buttons.length) return;
+      const start = Math.max(0, Math.min(buttons.length - 1, Number(this.dataset.start || 0)));
+      this.ctrl = segment(bar, start, (index, _back, first) => {
+        if (first) return;
+        const btn = buttons[index];
+        this.dispatchEvent(
+          new CustomEvent('change', {
+            bubbles: true,
+            detail: { index, value: btn.dataset.value ?? '', label: btn.textContent?.trim() ?? '' },
+          }),
+        );
+      });
+    }
+    disconnectedCallback() {
+      this.ctrl?.destroy();
+      delete this.dataset.ready;
+    }
+  }
+  if (!customElements.get('r-button-group')) customElements.define('r-button-group', RButtonGroup);
+</script>
+
+<style is:global>
+  r-button-group.r-bgroup {
+    display: inline-flex;
+    padding: 4px;
+    background: var(--surface);
+  }
+  r-button-group.r-bgroup--full {
+    display: flex;
+    width: 100%;
+  }
+  .r-bgroup__bar {
+    width: 100%;
+    border-radius: max(4px, calc(var(--radius) - 4px));
+  }
+  .r-bgroup__bar::before {
+    inset: 0;
+    border-radius: max(4px, calc(var(--radius) - 4px));
+  }
+  .r-bgroup__bar > button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .r-bgroup--sm .r-bgroup__bar > button {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .r-bgroup__bar > button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+  .r-bgroup__bar .r-seg__mark {
+    border-radius: max(4px, calc(var(--radius) - 4px));
+  }
+</style>

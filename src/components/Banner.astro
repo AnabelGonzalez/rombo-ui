@@ -8,6 +8,7 @@ import type { IconName } from '../lib/icons';
 interface Props {
   tone?: 'tint' | 'primary' | 'accent' | 'surface';
   layout?: 'full' | 'contained';
+  bordered?: boolean;
   icon?: IconName;
   href?: string;
   actionLabel?: string;
@@ -18,6 +19,7 @@ interface Props {
 const {
   tone = 'tint',
   layout = 'full',
+  bordered = true,
   icon,
   href,
   actionLabel,
@@ -27,7 +29,7 @@ const {
 } = Astro.props;
 const hasActions = Astro.slots.has('actions');
 ---
-<r-banner class:list={['r-banner', `r-banner--${tone}`, `r-banner--${layout}`, cls]} role="region" aria-label="Announcement" {...rest}>
+<r-banner class:list={['r-banner', `r-banner--${tone}`, `r-banner--${layout}`, !bordered && 'r-banner--borderless', cls]} role="region" aria-label="Announcement" {...rest}>
   <div class="r-banner__in">
     <div class="r-banner__main">
       {icon && <span class="r-banner__ic" aria-hidden="true"><Icon name={icon} size="sm" /></span>}
@@ -65,6 +67,7 @@ const hasActions = Astro.slots.has('actions');
   .r-banner--accent { background: var(--accent); color: var(--on-color); }
   .r-banner--surface { background: var(--surface); color: var(--ink); border-bottom: 1px solid var(--border); }
   .r-banner--contained.r-banner--surface { border: 1px solid var(--border); }
+  .r-banner--borderless { border-color: transparent !important; }
   .r-banner__in { position: relative; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 10px clamp(16px, 4vw, 32px); font-size: 14.5px; line-height: 1.45; }
   .r-banner--full .r-banner__in { max-width: var(--container); margin-inline: auto; }
   .r-banner__main { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px; min-width: 0; }

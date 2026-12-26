@@ -3,8 +3,8 @@ import type { ComponentDoc } from '../types';
 export default {
   "name": "Pricing table",
   "slug": "pricing-table",
-  "group": "Display",
-  "summary": "Switch between monthly and yearly. Each price rolls to its new amount.",
+  "group": "Blocks",
+  "summary": "Multi-tier pricing comparison block with optional monthly/yearly billing toggle and rolling prices.",
   "examples": [
     {
       "file": "basic",
@@ -30,6 +30,18 @@ export default {
       "type": "string",
       "description": "Symbol before each price.",
       "default": "'$'"
+    },
+    {
+      "name": "period",
+      "type": "string",
+      "description": "Unit label shown under each price (set to '' to hide).",
+      "default": "'per month'"
+    },
+    {
+      "name": "showToggle",
+      "type": "boolean",
+      "description": "Shows the Monthly/Yearly billing toggle (defaults to true when yearlyDiscount > 0).",
+      "default": "yearlyDiscount > 0"
     }
   ],
   "a11y": [

@@ -125,16 +125,27 @@ const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join
       const pop = this.querySelector<HTMLElement>('.r-dp__pop')!;
       const monthEl = pop.querySelector<HTMLElement>('.r-dp__month')!;
       const grid = pop.querySelector<HTMLElement>('.r-dp__grid')!;
-      const minISO = this.dataset.min || '';
-      const maxISO = this.dataset.max || '';
+      const todayBtn = pop.querySelector<HTMLButtonElement>('[data-today]')!;
       const placeholder = this.dataset.placeholder || 'Select a date';
 
       let selected = parseISO(this.dataset.value || '');
       let view = selected ? new Date(selected.getFullYear(), selected.getMonth(), 1) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
       let hideTimer: number | undefined;
+      const resolveBound = (raw: string) => (raw === 'today' ? toISO(new Date()) : raw);
+      const minISO = () => resolveBound(this.dataset.min || '');
+      const maxISO = () => resolveBound(this.dataset.max || '');
       const todayISO = toISO(new Date());
 
-      const inBounds = (iso: string) => (!minISO || iso >= minISO) && (!maxISO || iso <= maxISO);
+      const inBounds = (iso: string) => {
+        const lo = minISO(), hi = maxISO();
+        return (!lo || iso >= lo) && (!hi || iso <= hi);
+      };
+      const syncToday = () => {
+        const disabledToday = !inBounds(toISO(new Date()));
+        todayBtn.disabled = disabledToday;
+        todayBtn.setAttribute('aria-disabled', String(disabledToday));
+      };
+      syncToday();
 
       const render = (focusISO?: string) => {
         monthEl.textContent = fmtMonth(view);
@@ -181,6 +192,7 @@ const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join
 
       const open = () => {
         clearTimeout(hideTimer);
+        syncToday();
         if (selected) view = new Date(selected.getFullYear(), selected.getMonth(), 1);
         pop.classList.remove('is-right', 'is-off');
         render();
@@ -205,24 +217,25 @@ const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join
         else hideTimer = window.setTimeout(() => { if (!pop.classList.contains('is-open')) pop.classList.add('is-off'); }, 220);
       };
 
-      trigger.addEventListener('click', () => (pop.classList.contains('is-open') ? shut() : open()));
-      pop.querySelector('[data-prev]')!.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); });
-      pop.querySelector('[data-next]')!.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); });
+      const ac = new AbortController();
+      trigger.addEventListener('click', () => (pop.classList.contains('is-open') ? shut() : open()), { signal: ac.signal });
+      pop.querySelector('[data-prev]')!.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); }, { signal: ac.signal });
+      pop.querySelector('[data-next]')!.addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); }, { signal: ac.signal });
       pop.querySelector('[data-today]')!.addEventListener('click', () => {
         const now = new Date();
         if (!inBounds(toISO(now))) return;
         view = new Date(now.getFullYear(), now.getMonth(), 1);
         setValue(now);
         shut();
-      });
-      pop.querySelector('[data-clear]')!.addEventListener('click', () => { setValue(null); shut(); });
+      }, { signal: ac.signal });
+      pop.querySelector('[data-clear]')!.addEventListener('click', () => { setValue(null); shut(); }, { signal: ac.signal });
 
       grid.addEventListener('click', (e) => {
         const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.r-dp__day');
         if (!btn || btn.disabled) return;
         const d = parseISO(btn.dataset.iso || '');
         if (d) { setValue(d); shut(); }
-      });
+      }, { signal: ac.signal });
 
       pop.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') { e.preventDefault(); shut(); return; }
@@ -233,22 +246,35 @@ const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join
           e.preventDefault();
           const d = parseISO(cur)!;
           d.setDate(d.getDate() + delta[e.key]);
-          view = new Date(d.getFullYear(), d.getMonth(), 1);
-          render(toISO(d));
+          let targetISO = toISO(d);
+          if (!inBounds(targetISO)) {
+            const lo = minISO(), hi = maxISO();
+            if (lo && targetISO < lo) targetISO = lo;
+            else if (hi && targetISO > hi) targetISO = hi;
+          }
+          if (!inBounds(targetISO) || targetISO === cur) return;
+          const clamped = parseISO(targetISO)!;
+          view = new Date(clamped.getFullYear(), clamped.getMonth(), 1);
+          render(targetISO);
         }
-      });
+      }, { signal: ac.signal });
 
       this.onDocDown = (e: PointerEvent) => { if (pop.classList.contains('is-open') && !this.contains(e.target as Node)) shut(false); };
-      document.addEventListener('pointerdown', this.onDocDown);
+      document.addEventListener('pointerdown', this.onDocDown, { signal: ac.signal });
+      this.cleanup = () => ac.abort();
     }
+    private cleanup?: () => void;
     disconnectedCallback() {
-      if (this.onDocDown) document.removeEventListener('pointerdown', this.onDocDown);
+      this.cleanup?.();
+      this.cleanup = undefined;
+      this.onDocDown = undefined;
+      delete this.dataset.ready;
     }
   }
   if (!customElements.get('r-datepicker')) customElements.define('r-datepicker', RDatePicker);
 </script>
 <style is:global>
-  r-datepicker.r-dp { position: relative; display: grid; gap: 6px; width: 100%; }
+  r-datepicker.r-dp { position: relative; display: grid; align-content: start; gap: 6px; width: 100%; }
   .r-dp__ctrl { position: relative; }
   .r-dp__req { color: var(--danger-ink); }
   .r-dp__trigger { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; cursor: pointer; }

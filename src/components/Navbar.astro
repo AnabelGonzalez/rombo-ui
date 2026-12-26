@@ -3,12 +3,12 @@
  * Navbar: shrinks as the page scrolls. On narrow screens the links fold into a menu that slides open.
  * Put the main action in the "action" slot. `scrollTarget` is a CSS selector for a scrolling box (default: the page).
  */
-interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; tone?: 'surface' | 'page' | 'tint'; scrollTarget?: string; class?: string; [key: string]: unknown }
-const { brand, brandHref = '/', links, layout = 'full', tone = 'surface', scrollTarget, class: cls, ...rest } = Astro.props;
+interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; tone?: 'surface' | 'page' | 'tint'; bordered?: boolean; scrollTarget?: string; class?: string; [key: string]: unknown }
+const { brand, brandHref = '/', links, layout = 'full', tone = 'surface', bordered = true, scrollTarget, class: cls, ...rest } = Astro.props;
 const hasBrand = Astro.slots.has('brand');
 const hasDrawerExtra = Astro.slots.has('drawer');
 ---
-<r-navbar class:list={['r-nav', `r-nav--${layout}`, `r-nav--${tone}`, cls]} data-scroll={scrollTarget} {...rest}>
+<r-navbar class:list={['r-nav', `r-nav--${layout}`, `r-nav--${tone}`, !bordered && 'r-nav--borderless', cls]} data-scroll={scrollTarget} {...rest}>
   <header class="r-nav__wrap">
     <div class="r-nav__bar">
       {hasBrand ? (
@@ -38,7 +38,8 @@ const hasDrawerExtra = Astro.slots.has('drawer');
       const sel = this.dataset.scroll, box: HTMLElement | Window = (sel && this.closest<HTMLElement>(sel)) || window;
       const y = () => (box === window ? scrollY : (box as HTMLElement).scrollTop);
       const onScroll = () => this.classList.toggle('is-small', y() > 12);
-      box.addEventListener('scroll', onScroll, { passive: true });
+      const ac = new AbortController();
+      box.addEventListener('scroll', onScroll, { passive: true, signal: ac.signal });
       const b = this.querySelector<HTMLButtonElement>('.r-nav__burger')!;
       const drawer = this.querySelector<HTMLElement>('.r-nav__drawer')!;
       const setOpen = (open: boolean, focusToggle = false) => {
@@ -48,23 +49,25 @@ const hasDrawerExtra = Astro.slots.has('drawer');
         if (!open && focusToggle) b.focus();
       };
       setOpen(false);
-      b.addEventListener('click', () => setOpen(!this.classList.contains('is-open')));
+      b.addEventListener('click', () => setOpen(!this.classList.contains('is-open')), { signal: ac.signal });
       drawer.addEventListener('click', (e) => {
         if ((e.target as HTMLElement).closest('a')) setOpen(false);
-      });
+      }, { signal: ac.signal });
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape' && this.classList.contains('is-open')) {
           e.preventDefault();
           setOpen(false, true);
         }
       };
-      document.addEventListener('keydown', onKey);
+      document.addEventListener('keydown', onKey, { signal: ac.signal });
       const ro = new ResizeObserver(() => { if (this.offsetWidth > 560 && this.classList.contains('is-open')) setOpen(false); });
       ro.observe(this);
-      this.cleanup = () => { box.removeEventListener('scroll', onScroll); document.removeEventListener('keydown', onKey); ro.disconnect(); };
+      this.cleanup = () => { ac.abort(); ro.disconnect(); };
     }
     disconnectedCallback() {
       this.cleanup?.();
+      this.cleanup = undefined;
+      delete this.dataset.ready;
     }
   }
   if (!customElements.get('r-navbar')) customElements.define('r-navbar', RNavbar);
@@ -74,10 +77,11 @@ const hasDrawerExtra = Astro.slots.has('drawer');
   r-navbar.r-nav--page{background:var(--page);border-bottom-color:transparent}
   r-navbar.r-nav--page.is-small{background:var(--surface);border-bottom-color:var(--border)}
   r-navbar.r-nav--tint{background:var(--tint);color:var(--on-tint);border-bottom-color:var(--border)}
-  r-navbar.r-nav--contained{max-width:calc(var(--container) - 2 * clamp(16px,4vw,32px));width:calc(100% - 2 * clamp(16px,4vw,32px));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius)}
-  r-navbar.r-nav--floating{top:12px;max-width:var(--container);width:calc(100% - clamp(24px,6vw,48px));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-soft)}
+  r-navbar.r-nav--borderless,r-navbar.r-nav--borderless.is-small{border-color:transparent;border-bottom-color:transparent}
+  r-navbar.r-nav--contained{max-width:calc(var(--container) - 2 * var(--container-px,clamp(16px,4vw,32px)));width:calc(100% - 2 * var(--container-px,clamp(16px,4vw,32px)));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius)}
+  r-navbar.r-nav--floating{top:12px;max-width:calc(var(--container) - 2 * var(--container-px,clamp(16px,4vw,32px)));width:calc(100% - 2 * var(--container-px,clamp(16px,4vw,32px)));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-soft)}
   .r-nav__bar{display:flex;align-items:center;gap:20px;padding:18px;transition:padding .35s var(--ease-glide)}.is-small .r-nav__bar{padding-block:8px}
-  .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px clamp(16px,4vw,32px)}
+  .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px var(--container-px,clamp(16px,4vw,32px))}
   .r-nav--full.is-small .r-nav__bar{padding-block:8px}
   .r-nav--full .r-nav__drawer>div{max-width:var(--container);margin-inline:auto}
   .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transition:font-size .35s var(--ease-glide)}.is-small .r-nav__brand{font-size:16px}

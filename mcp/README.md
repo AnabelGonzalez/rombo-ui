@@ -1,6 +1,6 @@
 # Rombo UI MCP server
 
-A Cloudflare Worker that lets AI assistants search Rombo UI, read the docs and get a component's files. It has three read-only tools: `search_components`, `get_component_docs` and `get_component_files`.
+A Cloudflare Worker that lets AI assistants search Rombo UI, read the docs, fetch layout/theme/icon guides, and get component files. It exposes five read-only tools: `search_components`, `get_component_docs`, `get_component_files`, `get_components`, and `get_guide`.
 
 It needs no database, keys or account for the people who use it. Everything it knows comes from `registry/registry.json`, which is built from `src/docs` and `src/components`.
 
@@ -8,7 +8,7 @@ It needs no database, keys or account for the people who use it. Everything it k
 
 - `src/tools.ts`: search, docs and files as plain functions over the registry.
 - `src/index.ts`: turns those functions into MCP tools with the official SDK (`@modelcontextprotocol/server`) and answers at `/mcp`. A new server is made for each request and nothing is kept between requests.
-- `wrangler.jsonc` also serves the site's `public` folder as static files. That is how people download the Onest fonts, from links the setup steps give them. Static files are free on Cloudflare and do not count as requests.
+- `wrangler.jsonc` also serves `mcp/assets/` as static files (containing only `fonts/`, copied from `public/fonts/` when `npm run registry` runs). That is how people download the self-hosted fonts from the setup links without exposing unrelated docs site assets. Static files are free on Cloudflare and do not count as Worker requests.
 - It speaks both the current protocol (2026-07-28) and the 2025 one, so older assistants work too.
 - `test.mjs`: connects the way an assistant does, in both protocol styles, and checks each tool.
 

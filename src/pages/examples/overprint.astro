@@ -1,0 +1,108 @@
+---
+import 'rombo/styles/rombo.css';
+import Navbar from 'rombo/components/Navbar.astro';
+import SectionHeader from 'rombo/components/SectionHeader.astro';
+import Hero from 'rombo/components/Hero.astro';
+import Button from 'rombo/components/Button.astro';
+import Select from 'rombo/components/Select.astro';
+import Range from 'rombo/components/Range.astro';
+import Input from 'rombo/components/Input.astro';
+import FaqSection from 'rombo/components/FaqSection.astro';
+import Footer from 'rombo/components/Footer.astro';
+import Print from '../../components/demo/Print.astro';
+const links=[{label:'Prints',href:'#work'},{label:'File setup',href:'#setup'}];
+const prints=['Sun Club','Tide','Still growing'];
+const faq=[
+{q:'How do I prepare the artwork?',a:'Send one greyscale PDF for each ink at final size. Use 300 dpi and leave a 10 mm border around the artwork.'},
+{q:'Will the colours line up exactly?',a:'Each colour passes through the machine separately. Allow for up to 2 mm of movement and overlap adjacent colours slightly.'},
+{q:'When can I pick up my prints?',a:'Allow five working days from proof approval. Collect from our West End studio on weekdays between 10 am and 4 pm.'}];
+---
+<html lang="en-AU" data-theme="apricot" data-mode="light">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>Overprint · Risograph studio in Brisbane</title></head>
+<body id="top" class="r-root r-m-0">
+<Navbar links={links}>
+<strong slot="brand" class="r-row r-gap-2"><svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true">{Array.from({length:6},(_,i)=><ellipse cx="17" cy="17" rx="4" ry="17" transform={`rotate(${i*30} 17 17)`}/>)}</svg>OVERPRINT</strong>
+<Button slot="action" href="#quote" size="sm" variant="primary">Get a quote</Button>
+<Button slot="drawer" href="#quote" block variant="primary">Get a quote</Button>
+</Navbar>
+<main>
+<Hero layout="full" tone="primary" title="Small runs. Loud prints." subtitle="Risograph posters for gigs, galleries and kitchen walls. We print 25 to 500 copies, one ink at a time.">
+  <span slot="eyebrow">WEST END &nbsp; / &nbsp; BRISBANE</span>
+  <Button slot="actions" variant="primary" href="#quote">Price my print run</Button>
+  <Button slot="actions" variant="ghost" href="#work">See the prints</Button>
+  <svg slot="media" viewBox="0 0 554 468" width="100%" role="img" aria-label="Overlapping Tide and Sun Club risograph posters">
+   <defs>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".62" numOctaves="3" stitchTiles="stitch"/></filter>
+   </defs>
+   { [1,0].map((kind,i)=><g transform={i?'translate(239 53) rotate(10 140 180)':'translate(41 47) rotate(-11 140 180)'}>
+   <rect x="5" y="9" width="275" height="356" fill="#6b291b" opacity=".2"/>
+   <g transform="scale(.86)"><Print nested kind={kind} title={prints[kind]}/></g>
+   <rect width="275" height="356" filter="url(#paper)" opacity=".26"/>
+   </g>)}
+  </svg>
+</Hero>
+<section class="r-container r-section r-stack r-gap-6" id="work">
+<SectionHeader eyebrow="Studio editions   /   01 to 03" title="Fresh off the press" description="Pick a print to load its paper size and ink count into the calculator."/>
+<div class="r-grid-3 r-gap-6">{prints.map((title,kind)=><figure class="r-m-0 r-stack">
+<Print kind={kind} title={title}/>
+<figcaption class="r-row r-justify-between"><div class="r-stack r-gap-1"><strong>{title}</strong><small class="r-muted">{['A3 · Black + coral','A4 · Blue + yellow','A3 · Green + orange'][kind]}</small></div>
+<Button href="#quote" size="sm" data-paper={kind===1?'A4':'A3'} aria-label={'Price a run like '+title} iconEnd="forward">Price run</Button>
+</figcaption></figure>)}</div>
+</section>
+<section class="r-section r-section--tint" id="quote">
+<div class="r-container r-split">
+<div class="r-stack r-gap-6"><SectionHeader eyebrow="Print calculator" title="What will it cost?" description="Choose your paper, inks and quantity for an instant estimate. Pick up your prints in West End five working days after you approve the proof."/>
+<div class="r-stack r-gap-2">
+{[['Setup per ink','$25'],['A4 per sheet','$0.60'],['A3 per sheet','$1.00']].map(([label,price])=><div class="r-row r-justify-between"><span>{label}</span><strong>{price}</strong></div>)}
+<small>Australian dollars, including paper and GST.</small></div></div>
+<form id="estimate" class="r-box r-p-6 r-stack">
+<div class="r-grid-2"><Select name="size" label="Paper" options={['A4','A3']} value="A3"/><Select name="inks" label="Ink colours" options={['1','2','3']} value="2"/></div>
+<Range name="quantity" min={25} max={500} step={25} value={100} label="Copies"/>
+<div class="r-row r-justify-between"><strong>Estimated total</strong><h2 class="r-m-0"><output aria-live="polite" id="total">$150</output></h2></div>
+<Input label="Project name" name="project" placeholder="Winter gig posters" required validate errorMessage="Give your print run a name."/>
+<Button type="submit" variant="primary" >Save estimate</Button>
+<small role="status" id="status">Saves the latest estimate in this browser. No order is placed.</small>
+<p id="saved" class="r-m-0" hidden></p>
+</form>
+</div></section>
+<section id="setup" class="r-container r-section"><FaqSection title="Ready for the press?" items={faq}/></section>
+</main>
+<Footer brandHref="#top" layout="full" variant="minimal" links={[...links,{label:"Get a quote",href:"#quote"}]} copyright="Overprint · Fictional studio concept"><strong slot="brand">OVERPRINT</strong><span slot="description">West End, Brisbane · Mon to Fri, 10 am to 4 pm</span></Footer>
+<script>
+const form=document.querySelector<HTMLFormElement>('#estimate')!;
+const status=document.querySelector('#status')!;
+function calculate(){
+ const data=new FormData(form);
+ const size=data.get('size'), count=Number(data.get('quantity')), inks=Number(data.get('inks'));
+ const total='$'+(25*inks+count*(size==='A3'?1:.6));
+ document.querySelector('#total')!.textContent=total;
+ return [data.get('project'),size,count+' copies',inks+(inks===1?' ink':' inks'),total+' AUD incl. GST · pickup only'].join('\n');
+}
+document.querySelectorAll<HTMLAnchorElement>('[data-paper]').forEach(link=>link.onclick=()=>{
+ form.querySelector<HTMLSelectElement>('[name=size]')!.value=link.dataset.paper!;
+ form.querySelector<HTMLSelectElement>('[name=inks]')!.value='2';
+ form.dispatchEvent(new Event('input'));
+});
+form.oninput=()=>{calculate();status.textContent='Saves the latest estimate in this browser. No order is placed.'};
+form.onsubmit=e=>{
+ e.preventDefault();
+ const summary=calculate().split('\n').join(' · ');
+ const saved=document.querySelector<HTMLElement>('#saved')!;
+ saved.hidden=false;
+ saved.textContent=summary;
+ try{
+   localStorage.setItem('overprint.latest',summary);
+   status.textContent='Estimate saved in this browser. No order was placed.';
+ }catch{status.textContent='Storage unavailable. Copy the estimate below.'}
+};
+try{
+ const previous=localStorage.getItem('overprint.latest');
+ if(previous){
+   const saved=document.querySelector<HTMLElement>('#saved')!;
+   saved.hidden=false;
+   saved.textContent='Last saved · '+previous;
+ }
+}catch{}
+calculate();
+</script>
+</body></html>

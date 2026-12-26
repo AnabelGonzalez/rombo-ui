@@ -26,7 +26,7 @@ export default {
     { "name": "badge", "type": "string", "description": "Optional badge shown when eyebrow is not set." },
     { "name": "mediaPosition", "type": "'left' | 'right'", "default": "'right'", "description": "Which side the media slot appears on desktop." },
     { "name": "layout", "type": "'contained' | 'full'", "default": "'contained'", "description": "Contained rounded card or edge-to-edge full-width band." },
-    { "name": "tone", "type": "'page' | 'tint' | 'primary'", "default": "'page'", "description": "Background surface tone." }
+    { "name": "tone", "type": "'surface' | 'page' | 'tint' | 'primary'", "default": "'surface'", "description": "Background surface tone (surface for white/elevated, page to match the page canvas, tint, or primary)." }
   ],
   "slots": [
     { "name": "eyebrow", "description": "Custom eyebrow markup above the heading." },

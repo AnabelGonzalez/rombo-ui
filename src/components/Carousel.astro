@@ -29,6 +29,7 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
         if (s.tagName !== 'FIGURE') s.setAttribute('role', 'group');
       });
       const [prev, next] = this.querySelectorAll<HTMLButtonElement>('[data-dir]');
+      const nav = this.querySelector<HTMLElement>('.r-car__nav')!;
       const left = (s: HTMLElement) => s.offsetLeft - tr.offsetLeft;
       let stops: number[] = [];
       let ds: HTMLButtonElement[] = [];
@@ -64,6 +65,7 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
 
       const rebuild = () => {
         stops = computeStops();
+        nav.hidden = stops.length <= 1;
         if (ds.length !== stops.length) {
           dots.innerHTML = stops.map((_, i) => `<button type="button" aria-label="Position ${i + 1} of ${stops.length}"></button>`).join('');
           ds = [...dots.querySelectorAll<HTMLButtonElement>('button')];

@@ -40,6 +40,18 @@ export default {
       "type": "'split' | 'center'",
       "description": "Side-by-side or centered layout.",
       "default": "'split'"
+    },
+    {
+      "name": "layout",
+      "type": "'contained' | 'full'",
+      "description": "Contained rounded card (default) or edge-to-edge full-width band.",
+      "default": "'contained'"
+    },
+    {
+      "name": "stackActions",
+      "type": "boolean",
+      "description": "Stacks and stretches action buttons to full width on small screens (<= 640px).",
+      "default": "false"
     }
   ],
   "slots": [

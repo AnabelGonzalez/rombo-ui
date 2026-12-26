@@ -1,0 +1,140 @@
+---
+import 'rombo/styles/rombo.css';
+import ButtonGroup from 'rombo/components/ButtonGroup.astro';
+import Navbar from 'rombo/components/Navbar.astro';
+import SectionHeader from 'rombo/components/SectionHeader.astro';
+import Button from 'rombo/components/Button.astro';
+import Range from 'rombo/components/Range.astro';
+import VideoPlayer from 'rombo/components/VideoPlayer.astro';
+import ComparisonTable from 'rombo/components/ComparisonTable.astro';
+import MediaText from 'rombo/components/MediaText.astro';
+import Footer from 'rombo/components/Footer.astro';
+const {mediaBase='/mockup'}=Astro.props;
+const links=[{label:'Playground',href:'#synth'},{label:'Visual studio',href:'#motion'}];
+const columns=[{key:'a',label:'Sketch'},{key:'b',label:'Studio',featured:true}];
+const rows=[
+ {feature:'Monthly price',values:{a:'Free',b:'US$9'}},
+ {feature:'Loop length',values:{a:'8 steps',b:'64 steps'}},
+ {feature:'Live tempo control',values:{a:true,b:true}},
+ {feature:'MIDI export',values:{a:false,b:true}},
+ {feature:'Visual export',values:{a:false,b:true}}
+];
+---
+<html lang="en" data-theme="peony" data-mode="dark" data-preset="technical">
+<head><title>Phasekit · A pocket loop studio</title><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/></head>
+<body id="top" class="r-root r-m-0">
+<Navbar brandHref="#top" brand="▥ Phasekit" links={links}>
+<Button slot="action" variant="primary" size="sm" href="#plans">Compare plans</Button>
+<Button slot="drawer" variant="primary" block href="#plans">Compare plans</Button>
+</Navbar>
+<main>
+<section id="synth" class="r-section r-container r-stack r-gap-6">
+<SectionHeader as="h1" eyebrow="Phasekit   /   Browser synthesiser" title="Eight notes. Your loop." description="Pick a sound, press play and tap any note to change the melody."/>
+<div class="r-surface r-p-4 r-stack r-gap-4">
+<div class="r-row r-justify-between">
+<ButtonGroup id="voice" label="Sound" items={['Glass','Reed','Pulse']}/>
+<small id="label" role="status">Ready · A minor</small>
+</div>
+<svg width="100%" viewBox="0 0 1120 240" aria-label="Eight columns show the notes in the loop" role="img">
+<defs><linearGradient id="ink" x2="1" y2="0"><stop stop-color="#fb9fc6"/><stop offset=".52" stop-color="#c7a5ff"/><stop offset="1" stop-color="#90ebce"/></linearGradient>
+<pattern id="grid" width="14" height="12" patternUnits="userSpaceOnUse"><circle cx="7" cy="6" r="1" fill="#544957"/></pattern></defs>
+<rect width="1120" height="240" rx="8" fill="#100f16"/><rect width="1120" height="240" fill="url(#grid)"/>
+{Array.from({length:8},(_,i)=><g data-step={i}><rect x={i*140+2} y="2" width="136" height="236" fill="#ffffff" opacity="0" rx="6"/>
+{Array.from({length:16},(_,j)=><path fill="none" stroke="url(#ink)" stroke-width="2" d={'M'+(i*140)+' 120q70 '+(200-j*24)+' 140 1'}/>)}
+</g>)}
+</svg>
+<div class="r-stack r-gap-2 notes" role="group" aria-label="Loop notes">
+{Array.from({length:8},(_,i)=><Button data-note={i} size="sm" variant="soft">Note</Button>)}
+</div>
+<div class="r-split r-align-center r-gap-6">
+<div class="r-row"><Button variant="primary" id="play">Play loop</Button><Button icon="refresh" id="shuffle">Shuffle</Button><Button id="reset" icon="return" iconOnly aria-label="Reset" title="Reset" variant="ghost"/></div>
+<Range label="Tempo" min={60} max={160} value={100} suffix=" BPM"/>
+</div>
+</div>
+</section>
+<div id="motion" class="r-scroll-mt">
+<MediaText tone="tint" layout="full" mediaPosition="left" eyebrow="Visual studio   /   06 seconds" title="Sound in motion." description="Play your loop above, then start this silent animation. Try a slower tempo and listen for the moment the notes fall in time with the folds.">
+<VideoPlayer slot="media" src={mediaBase+'/phase.webm'} poster={mediaBase+'/wave.webp'} title="Ribbon wave study"/>
+<Button slot="actions" href="#synth">Back to the synth</Button>
+</MediaText>
+</div>
+<section id="plans" class="r-container r-container--narrow r-section--lg r-stack r-gap-6">
+<SectionHeader title="Keep sketching for free" description="Sketch runs in your browser. Studio is a preview of planned export tools and longer loops."/>
+<ComparisonTable columns={columns} rows={rows} caption="Phasekit plan comparison"/>
+<Button href="#synth" variant="primary">Try Sketch</Button>
+</section>
+</main>
+<Footer brandHref="#top" layout="full" variant="centered" brand="▥ Phasekit" links={links} copyright="Phasekit · Interactive concept"/>
+<style>
+  .notes { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  @media (max-width: 580px) {
+    .notes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+</style>
+<script>
+const initial=[0,7,12,3,10,7,15,12];
+let notes=initial.slice(), audio:AudioContext|undefined, timer=0, step=0;
+const play=document.querySelector<HTMLButtonElement>('#play')!;
+const slider=document.querySelector<HTMLInputElement>('#synth input')!;
+const groups=[...document.querySelectorAll<SVGGElement>('[data-step]')];
+const label=document.querySelector('#label')!;
+const scale=[0,3,5,7,10,12,15];
+const names=['A3','C4','D4','E4','G4','A4','C5'];
+const keys=[...document.querySelectorAll<HTMLButtonElement>('[data-note]')];
+let voice:OscillatorType='sine';
+document.querySelector('#voice')!.addEventListener('change',e=>{
+ voice=(['sine','triangle','square'] as OscillatorType[])[(e as CustomEvent).detail.index];
+});
+keys.forEach((key,i)=>key.onclick=()=>{
+ notes[i]=scale[(scale.indexOf(notes[i])+1)%scale.length];
+ draw();
+});
+function draw(){
+ keys.forEach((key,i)=>{
+  key.textContent=names[scale.indexOf(notes[i])];
+  key.setAttribute('aria-label','Step '+(i+1)+', '+key.textContent+', change note');
+ });
+ groups.forEach((g,i)=>g.querySelectorAll('path').forEach((p,j)=>{
+ const points=Array.from({length:71},(_,k)=>{
+ const x=k/70,amp=(60+notes[i]*3)*Math.sin(Math.PI*x);
+ return [i*140+k*2,120+amp*Math.sin(x*Math.PI*(2+notes[i]/6)+j*.21)].join(',');
+ });
+ p.setAttribute('d','M'+points.join('L'));
+ p.setAttribute('stroke',['#ffabcb','#fe96c5','#eaa4ed','#c8a4ff','#afaafa','#9acdeb','#94dfdb','#8de9c7'][i]);
+ }));
+}
+function highlight(n:number){groups.forEach((g,i)=>g.querySelector('rect')!.setAttribute('opacity',i===n?'.17':'0'))}
+function tick(){
+ if(!audio)return;
+ const t=audio.currentTime, osc=audio.createOscillator(), vol=audio.createGain();
+ osc.type=voice;
+ osc.frequency.value=220*2**(notes[step]/12);
+ vol.gain.setValueAtTime(0,t);
+ vol.gain.linearRampToValueAtTime(voice==='square' ? .025 : .08,t+.015);
+ vol.gain.exponentialRampToValueAtTime(.0001,t+.44);
+ osc.connect(vol).connect(audio.destination);
+ osc.start(t);osc.stop(t+.45);
+ highlight(step);step=(step+1)%8;
+ timer=window.setTimeout(tick,30000/Number(slider.value));
+}
+function stop(){
+ clearTimeout(timer);timer=0;step=0;highlight(-1);
+ play.textContent='Play loop';label.textContent='Ready · A minor';
+}
+play.onclick=async()=>{
+ if(timer){stop();return}
+ try{
+ audio??=new AudioContext();await audio.resume();
+ play.textContent='Stop loop';label.textContent='Playing · A minor';tick();
+ }catch{label.textContent='Audio unavailable in this browser.'}
+};
+document.querySelector('#shuffle')!.addEventListener('click',()=>{
+ notes=notes.map(()=>scale[Math.floor(Math.random()*scale.length)]);draw();
+});
+document.querySelector('#reset')!.addEventListener('click',()=>{
+ stop();document.querySelector<HTMLButtonElement>('#voice button')!.click();notes=initial.slice();slider.value='100';slider.dispatchEvent(new Event('input',{bubbles:true}));draw();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+draw();
+</script>
+</body></html>
