@@ -78,13 +78,13 @@ const hasDrawerExtra = Astro.slots.has('drawer');
   r-navbar.r-nav--page.is-small{background:var(--surface);border-bottom-color:var(--border)}
   r-navbar.r-nav--tint{background:var(--tint);color:var(--on-tint);border-bottom-color:var(--border)}
   r-navbar.r-nav--borderless,r-navbar.r-nav--borderless.is-small{border-color:transparent;border-bottom-color:transparent}
+  r-navbar.is-small{box-shadow:var(--shadow-soft)}
   r-navbar.r-nav--contained{max-width:calc(var(--container) - 2 * var(--container-px,clamp(16px,4vw,32px)));width:calc(100% - 2 * var(--container-px,clamp(16px,4vw,32px)));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius)}
   r-navbar.r-nav--floating{top:12px;max-width:calc(var(--container) - 2 * var(--container-px,clamp(16px,4vw,32px)));width:calc(100% - 2 * var(--container-px,clamp(16px,4vw,32px)));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-soft)}
-  .r-nav__bar{display:flex;align-items:center;gap:20px;padding:18px;transition:padding .35s var(--ease-glide)}.is-small .r-nav__bar{padding-block:8px}
+  .r-nav__bar{display:flex;align-items:center;gap:20px;padding:18px}
   .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px var(--container-px,clamp(16px,4vw,32px))}
-  .r-nav--full.is-small .r-nav__bar{padding-block:8px}
   .r-nav--full .r-nav__drawer>div{max-width:var(--container);margin-inline:auto}
-  .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transition:font-size .35s var(--ease-glide)}.is-small .r-nav__brand{font-size:16px}
+  .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transform-origin:left center;transition:transform .3s var(--ease-glide)}.is-small .r-nav__brand{transform:scale(.92)}
   .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:var(--radius-btn,var(--radius));color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}
   .r-nav__burger{display:none;position:relative}.r-nav__burger .r-icon{position:absolute;inset:0;margin:auto;transition:rotate .35s var(--ease-pop),opacity .2s,scale .35s var(--ease-pop)}
   .r-nav__ix{opacity:0;rotate:-90deg;scale:.6}.is-open .r-nav__im{opacity:0;rotate:90deg;scale:.6}.is-open .r-nav__ix{opacity:1;rotate:0deg;scale:1}

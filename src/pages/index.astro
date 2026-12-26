@@ -764,8 +764,14 @@ const miniFaq = [
     top: 0;
     z-index: 30;
     background: color-mix(in oklab, var(--page) 90%, transparent);
+    border-bottom: 1px solid transparent;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .m2-nav.is-small {
+    border-bottom-color: var(--border);
+    box-shadow: var(--shadow-soft);
   }
   .m2-nav__in {
     display: flex;
@@ -773,13 +779,8 @@ const miniFaq = [
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    padding-top: 20px;
-    padding-bottom: 20px;
-    transition: padding 0.28s var(--ease-glide);
-  }
-  .m2-nav.is-small .m2-nav__in {
-    padding-top: 10px;
-    padding-bottom: 10px;
+    padding-top: 16px;
+    padding-bottom: 16px;
   }
   .m2-brand {
     display: inline-flex;
