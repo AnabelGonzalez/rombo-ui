@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "rombo-ui": "./bin/cli.mjs"
+    "rombo-ui": "bin/cli.mjs"
   },
   "files": [
     "bin/",
