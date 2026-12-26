@@ -57,7 +57,7 @@ const { title, subtitle, class: cls, ...rest } = Astro.props;
   .r-xcard__dialog{width:min(660px,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:var(--radius);background:none;color:var(--ink);overflow:auto}
   .r-xcard__dialog::backdrop{background:#0008}.r-xcard__dialog:focus{outline:0}
   .r-xcard__big{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .r-xcard__big .r-xcard__media{min-height:330px}
+  .r-xcard__big .r-xcard__media{width:100%;min-height:330px;aspect-ratio:auto}
   .r-xcard__body{display:grid;gap:12px;align-content:center;justify-items:start;padding:52px 28px 32px;background:var(--surface)}
   [data-mode=dark] .r-xcard__body{background:var(--panel)}
   .r-xcard__body h2{margin:0;font:600 26px/1.15 var(--font-sans)}.r-xcard__body p{margin:0;color:var(--ink-muted)}
