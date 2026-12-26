@@ -62,6 +62,12 @@ const links = [
       "default": "true"
     },
     {
+      "name": "drawerDividers",
+      "type": "boolean",
+      "description": "Shows divider lines above mobile links and the drawer action. Set to false for a plain menu. The outer border is controlled separately by bordered.",
+      "default": "true"
+    },
+    {
       "name": "scrollTarget",
       "type": "string",
       "description": "CSS selector of a scrolling box to watch. Leave it out to watch the page."

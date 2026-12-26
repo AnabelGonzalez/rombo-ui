@@ -3,8 +3,8 @@
  * Navbar: shrinks as the page scrolls. On narrow screens the links fold into a menu that slides open.
  * Put the main action in the "action" slot. `scrollTarget` is a CSS selector for a scrolling box (default: the page).
  */
-interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; tone?: 'surface' | 'page' | 'tint'; bordered?: boolean; scrollTarget?: string; class?: string; [key: string]: unknown }
-const { brand, brandHref = '/', links, layout = 'full', tone = 'surface', bordered = true, scrollTarget, class: cls, ...rest } = Astro.props;
+interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; tone?: 'surface' | 'page' | 'tint'; bordered?: boolean; drawerDividers?: boolean; scrollTarget?: string; class?: string; [key: string]: unknown }
+const { brand, brandHref = '/', links, layout = 'full', tone = 'surface', bordered = true, drawerDividers = true, scrollTarget, class: cls, ...rest } = Astro.props;
 const hasBrand = Astro.slots.has('brand');
 const hasDrawerExtra = Astro.slots.has('drawer');
 ---
@@ -22,7 +22,7 @@ const hasDrawerExtra = Astro.slots.has('drawer');
         <span class="r-icon r-i-menu r-nav__im" aria-hidden="true"></span><span class="r-icon r-i-close r-nav__ix" aria-hidden="true"></span>
       </button>
     </div>
-    <div class="r-nav__drawer" inert>
+    <div class:list={['r-nav__drawer', drawerDividers && 'r-nav__drawer--divided']} inert>
       <div>
         {links.map((l) => <a href={l.href}>{l.label}</a>)}
         {hasDrawerExtra && <div class="r-nav__drawer-act"><slot name="drawer" /></div>}
@@ -83,15 +83,16 @@ const hasDrawerExtra = Astro.slots.has('drawer');
   r-navbar.r-nav--floating{top:12px;max-width:calc(var(--container) - 2 * var(--container-px,clamp(16px,4vw,32px)));width:calc(100% - 2 * var(--container-px,clamp(16px,4vw,32px)));margin-inline:auto;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-soft)}
   .r-nav__bar{display:flex;align-items:center;gap:20px;padding:18px}
   .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px var(--container-px,clamp(16px,4vw,32px))}
-  .r-nav--full .r-nav__drawer>div{max-width:var(--container);margin-inline:auto}
+  .r-nav--full .r-nav__drawer>div{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--container-px,clamp(16px,4vw,32px))}
   .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transform-origin:left center;transition:transform .3s var(--ease-glide)}.is-small .r-nav__brand{transform:scale(.92)}
   .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:var(--radius-btn,var(--radius));color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}
   .r-nav__burger{display:none;position:relative}.r-nav__burger .r-icon{position:absolute;inset:0;margin:auto;transition:rotate .35s var(--ease-pop),opacity .2s,scale .35s var(--ease-pop)}
   .r-nav__ix{opacity:0;rotate:-90deg;scale:.6}.is-open .r-nav__im{opacity:0;rotate:90deg;scale:.6}.is-open .r-nav__ix{opacity:1;rotate:0deg;scale:1}
-  .r-nav__drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease-glide)}.r-nav__drawer>div{overflow:hidden}.is-open .r-nav__drawer{grid-template-rows:1fr}
-  .r-nav__drawer a{display:block;padding:12px 18px;border-top:1px solid var(--border);color:var(--ink);text-decoration:none;font-weight:500;opacity:0;translate:0 -8px;transition:opacity .25s,translate .4s var(--ease-glide)}
-  .r-nav__drawer-act{padding:12px 18px 16px;border-top:1px solid var(--border)}
-  .is-open .r-nav__drawer a{opacity:1;translate:0 0}.is-open .r-nav__drawer a:nth-child(2){transition-delay:.04s}.is-open .r-nav__drawer a:nth-child(3){transition-delay:.08s}.is-open .r-nav__drawer a:nth-child(4){transition-delay:.12s}
+  .r-nav__drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease-glide)}.r-nav__drawer>div{overflow:hidden;padding-inline:18px}.is-open .r-nav__drawer{grid-template-rows:1fr}
+  .r-nav__drawer>div>a{display:block;padding-block:12px;color:var(--ink);text-decoration:none;font-weight:500;opacity:0;translate:0 -8px;transition:opacity .25s,translate .4s var(--ease-glide)}
+  .r-nav__drawer-act{padding-block:12px 16px}
+  .r-nav__drawer--divided>div>*{border-top:1px solid var(--border)}
+  .is-open .r-nav__drawer>div>a{opacity:1;translate:0 0}.is-open .r-nav__drawer>div>a:nth-child(2){transition-delay:.04s}.is-open .r-nav__drawer>div>a:nth-child(3){transition-delay:.08s}.is-open .r-nav__drawer>div>a:nth-child(4){transition-delay:.12s}
   @container (max-width:560px){.r-nav__links,.r-nav__action{display:none}.r-nav__burger{display:inline-flex}}
   @container (min-width:561px){.r-nav__drawer{display:none}}
   @media (prefers-reduced-motion:reduce){r-navbar,r-navbar *{transition:none!important}}
