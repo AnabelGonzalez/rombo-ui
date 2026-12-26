@@ -164,19 +164,19 @@ html{scroll-behavior:smooth}
 
 /* Button */
 .r-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:44px;padding:0 18px;border:1.5px solid var(--border-strong);border-radius:var(--radius-btn,var(--radius));background:transparent;color:var(--ink);font:500 16px/1.2 var(--font-sans);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast)}
-.r-btn:not(:disabled):not([aria-disabled=true]):hover{border-color:var(--ink);background:var(--panel)}
-.r-btn:not(:disabled):not([aria-disabled=true]):active{background:color-mix(in oklab,var(--panel) 78%,var(--primary))}
+.r-btn:where(:not(:disabled):not([aria-disabled=true])):hover{border-color:var(--ink);background:var(--panel)}
+.r-btn:where(:not(:disabled):not([aria-disabled=true])):active{background:color-mix(in oklab,var(--panel) 78%,var(--primary))}
 .r-btn[aria-pressed=true]{border-color:var(--ink)}
 .r-btn:disabled,.r-btn[aria-disabled=true]{opacity:.45;cursor:default;border-color:var(--border);pointer-events:none}
 .r-btn--primary{border-color:transparent;background:var(--primary);color:var(--on-color)}
-.r-btn--primary:not(:disabled):not([aria-disabled=true]):hover{border-color:transparent;background:color-mix(in oklab,var(--primary) 84%,#fff)}
-.r-btn--primary:not(:disabled):not([aria-disabled=true]):active{background:color-mix(in oklab,var(--primary) 88%,var(--ink))}
+.r-btn--primary:where(:not(:disabled):not([aria-disabled=true])):hover{border-color:transparent;background:color-mix(in oklab,var(--primary) 84%,#fff)}
+.r-btn--primary:where(:not(:disabled):not([aria-disabled=true])):active{background:color-mix(in oklab,var(--primary) 88%,var(--ink))}
 .r-btn--soft{border-color:transparent;background:var(--tint);color:var(--on-tint)}
-.r-btn--soft:not(:disabled):not([aria-disabled=true]):hover{border-color:transparent;background:color-mix(in oklab,var(--tint) 84%,var(--primary))}
-.r-btn--soft:not(:disabled):not([aria-disabled=true]):active{background:color-mix(in oklab,var(--tint) 74%,var(--primary))}
+.r-btn--soft:where(:not(:disabled):not([aria-disabled=true])):hover{border-color:transparent;background:color-mix(in oklab,var(--tint) 84%,var(--primary))}
+.r-btn--soft:where(:not(:disabled):not([aria-disabled=true])):active{background:color-mix(in oklab,var(--tint) 74%,var(--primary))}
 .r-btn--ghost{border-color:transparent;background:none}
-.r-btn--ghost:not(:disabled):not([aria-disabled=true]):hover{border-color:transparent;background:var(--panel)}
-.r-btn--ghost:not(:disabled):not([aria-disabled=true]):active{background:color-mix(in oklab,var(--panel) 78%,var(--primary))}
+.r-btn--ghost:where(:not(:disabled):not([aria-disabled=true])):hover{border-color:transparent;background:var(--panel)}
+.r-btn--ghost:where(:not(:disabled):not([aria-disabled=true])):active{background:color-mix(in oklab,var(--panel) 78%,var(--primary))}
 .r-btn--sm{min-height:36px;padding:0 14px;font-size:14px}
 .r-btn--lg{min-height:52px;padding:0 22px;font-size:18px}
 .r-btn--icon{width:44px;padding:0}
