@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.AnabelGonzalez/rombo-ui",
+  "title": "Rombo UI",
+  "description": "Search Rombo UI Astro components, read docs and guides, and fetch component source files.",
+  "repository": {
+    "url": "https://github.com/AnabelGonzalez/rombo-ui",
+    "source": "github"
+  },
+  "version": "0.1.2",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.romboui.com/mcp"
+    }
+  ]
+}
