@@ -29,7 +29,7 @@ import { components } from '../../site/docs';
 </Docs>
 
 <style>
-  .dz-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .dz-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
   .dz-card{display:grid;align-content:start;gap:4px;padding:16px;border-radius:var(--radius);background:var(--surface);color:var(--ink);text-decoration:none;transition:border-color var(--duration-fast),translate var(--duration) var(--ease-glide)}
   .dz-card:hover{border-color:var(--border-strong);translate:0 -2px}
   .dz-card strong{font-weight:600}
