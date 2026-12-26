@@ -294,7 +294,7 @@ const miniFaq = [
             </div>
             <div class="m2-demo-meta">
               <a href="/docs/toast/">Toast notifications</a>
-              <p>Stacking status messages with auto-dismiss and optional undo actions.</p>
+              <p>Stacking status messages with auto-dismiss and undo.</p>
             </div>
           </div>
 
@@ -326,7 +326,7 @@ const miniFaq = [
             </div>
             <div class="m2-demo-meta">
               <a href="/docs/dropdown/">Dropdown menu</a>
-              <p>Keyboard-navigable menu that aligns automatically near screen edges.</p>
+              <p>Keyboard-navigable menu that stays inside screen edges.</p>
             </div>
           </div>
 
@@ -359,7 +359,7 @@ const miniFaq = [
             </div>
             <div class="m2-demo-meta">
               <a href="/docs/date-picker/">Date picker</a>
-              <p>Accessible calendar popover with arrow-key navigation and FormData support.</p>
+              <p>Calendar popover with keyboard navigation and FormData support.</p>
             </div>
           </div>
         </div>
@@ -1201,9 +1201,10 @@ const miniFaq = [
   .m2-demo-card {
     background: var(--surface);
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 16px;
   }
   .m2-demo-card--overlay {
     overflow: visible;
@@ -1225,7 +1226,7 @@ const miniFaq = [
   }
   .m2-demo-stage--pad {
     padding: 14px;
-    align-items: stretch;
+    align-items: center;
   }
   .m2-demo-stage--pad > *,
   .m2-demo-stage--center-pad > * {
