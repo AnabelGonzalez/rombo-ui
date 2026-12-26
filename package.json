@@ -4,6 +4,11 @@
   "description": "Soft, pastel, animated components for Astro.",
   "type": "module",
   "license": "MIT",
+  "homepage": "https://romboui.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AnabelGonzalez/rombo-ui.git"
+  },
   "bin": {
     "rombo-ui": "bin/cli.mjs"
   },

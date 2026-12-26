@@ -6,7 +6,7 @@ import { componentFileOf, toMarkdown as markdownOf } from '../docs/markdown';
 /** Set this to the GitHub repository once it exists, for example 'https://github.com/you/rombo-ui'. */
 export const repo = 'https://github.com/AnabelGonzalez/rombo-ui';
 /** Set this to the MCP server address after you deploy it, for example 'https://rombo-ui-mcp.you.workers.dev/mcp'. */
-export const mcpUrl = '';
+export const mcpUrl = 'https://mcp.romboui.com/mcp';
 
 const metas = import.meta.glob<{ default: ComponentDoc }>('../docs/*/meta.ts', { eager: true });
 const raws = import.meta.glob<string>('../docs/*/*.astro', { eager: true, query: '?raw', import: 'default' });
