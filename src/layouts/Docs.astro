@@ -33,6 +33,7 @@ const prev = pages[at - 1], next = pages[at + 1];
           />
           <kbd aria-hidden="true">⌘K</kbd>
         </div>
+        <button type="button" class="r-btn r-btn--ghost r-btn--icon dz-search-x" aria-label="Close search"><Icon name="close" /></button>
         <div class="dz-find r-box" id="dz-results" hidden>
           <ul class="dz-results">{pages.map((p) => <li><a href={p.href} data-name={`${p.title.toLowerCase()} ${p.group.toLowerCase()}`}><span>{p.title}</span><span class="dz-res-group">{p.group}</span></a></li>)}</ul>
           <p class="dz-none" hidden>No pages match.</p>
@@ -119,13 +120,13 @@ const prev = pages[at - 1], next = pages[at + 1];
   let activeIdx = -1;
 
   const visibleLinks = () => links.filter((a) => !a.parentElement!.hidden);
-  const setActive = (idx: number) => {
+  const setActive = (idx: number, scroll = true) => {
     const vis = visibleLinks();
     activeIdx = vis.length ? Math.max(0, Math.min(vis.length - 1, idx)) : -1;
     links.forEach((a) => a.classList.remove('is-active'));
     if (activeIdx >= 0) {
       vis[activeIdx].classList.add('is-active');
-      vis[activeIdx].scrollIntoView({ block: 'nearest' });
+      if (scroll) vis[activeIdx].scrollIntoView({ block: 'nearest' });
     }
   };
   const filter = () => {
@@ -138,16 +139,35 @@ const prev = pages[at - 1], next = pages[at + 1];
   const openFind = () => {
     filter();
     find.hidden = false;
+    searchWrap.classList.add('is-open');
     input.setAttribute('aria-expanded', 'true');
   };
   const closeFind = () => {
     find.hidden = true;
+    searchWrap.classList.remove('is-open');
     input.setAttribute('aria-expanded', 'false');
     activeIdx = -1;
     links.forEach((a) => a.classList.remove('is-active'));
   };
 
   input.addEventListener('focus', openFind);
+  searchWrap.querySelector('.dz-search-x')!.addEventListener('click', () => {
+    input.value = '';
+    closeFind();
+  });
+  // Mouse, focus, and arrow keys share one highlight, so two results never light up together.
+  links.forEach((a) => {
+    const mark = () => { if (!a.classList.contains('is-active')) setActive(visibleLinks().indexOf(a), false); };
+    a.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') mark(); });
+    a.addEventListener('focus', mark);
+  });
+  searchWrap.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !searchWrap.contains(e.relatedTarget as Node)) closeFind();
+  });
+  // Keep the list above the on-screen keyboard.
+  const fitFind = () => find.style.setProperty('--dz-view', `${visualViewport!.height}px`);
+  visualViewport?.addEventListener('resize', fitFind);
+  if (visualViewport) fitFind();
   input.addEventListener('input', () => {
     if (find.hidden) openFind();
     else filter();
@@ -218,6 +238,7 @@ const prev = pages[at - 1], next = pages[at + 1];
   .dz-search-input::placeholder{color:var(--ink-muted)}
   .dz-search-input::-webkit-search-cancel-button{appearance:none}
   .dz-search kbd{flex:none;font:500 12px/1 var(--font-sans);padding:4px 6px;border-radius:var(--radius-sm);background:var(--panel);color:var(--ink-muted)}
+  .dz-search-x{display:none}
   .dz-tools{margin-left:auto;display:flex;align-items:center;gap:6px}
   .dz-gh{background:var(--surface);border-color:var(--border-strong)}
   .dz-side{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);overflow:auto;padding:20px 12px 40px max(2vw,16px)}
@@ -266,25 +287,25 @@ const prev = pages[at - 1], next = pages[at + 1];
   .dz-toc a:hover{color:var(--ink)}
   .dz-find{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:max(100%,380px);max-width:calc(100vw - 32px);padding:0;border-radius:var(--radius);background:var(--surface);color:var(--ink);box-shadow:var(--shadow-lift)}
   .dz-find[hidden]{display:none}
-  .dz-results{list-style:none;margin:0;padding:6px;max-height:min(420px,60vh);overflow:auto}
+  .dz-results{list-style:none;margin:0;padding:6px;max-height:min(420px,60vh,calc(var(--dz-view,100vh) - 84px));overflow:auto;overscroll-behavior:contain}
   .dz-results a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 10px;border-radius:max(4px,calc(var(--radius) - 4px));color:var(--ink);text-decoration:none;font-size:14.5px}
-  .dz-results a:hover,.dz-results a:focus-visible,.dz-results a.is-active{background:var(--panel);outline:0}
+  .dz-results a.is-active{background:var(--panel);outline:0}
   .dz-res-group{font-size:12.5px;color:var(--ink-muted);white-space:nowrap}
   .dz-none{margin:0;padding:14px 16px;color:var(--ink-muted);font-size:14.5px}
   @media (max-width:1100px){.dz{grid-template-columns:220px minmax(0,1fr)}.dz-toc{display:none}}
   @media (max-width:820px){
     .dz{grid-template-columns:minmax(0,1fr)}
-    .dz-menu{display:inline-flex;width:38px;min-height:38px;flex:none}
+    .dz-menu{display:inline-flex;flex:none}
     .dz-logo{margin-right:0;flex:none}
     .dz-logo svg{height:30px;width:auto}
-    .dz-search-wrap{flex:1 1 0;min-width:0}
-    .dz-search{height:38px;padding:0 8px 0 10px;font-size:14px}
-    .dz-search-input{font-size:14px}
+    .dz-search-wrap{position:static;flex:1 1 0}
+    .dz-search{height:44px}
+    /* iOS zooms the page when a focused field has text smaller than 16px. */
+    .dz-search-input{font-size:16px}
     .dz-search kbd{display:none}
-    .dz-find{position:fixed;top:58px;left:12px;right:12px;width:auto;max-width:none}
-    .dz-tools{margin-left:0;gap:2px;flex:none}
-    .dz-tools .r-btn--icon{width:38px;min-height:38px}
-    .dz-top{gap:6px;padding:8px 12px}
+    .dz-find{left:12px;right:12px;width:auto;max-width:none}
+    .dz-tools{margin-left:0;flex:none}
+    .dz-top{gap:8px;padding:8px 12px}
     .dz-logo{white-space:nowrap}
     .dz-main{padding:20px 16px 64px}
     .dz-pager{grid-template-columns:minmax(0,1fr)}
@@ -307,6 +328,16 @@ const prev = pages[at - 1], next = pages[at + 1];
     .dz-props td:nth-child(3):not(:empty)::before{content:'Default: '}
     .dz-props td:nth-child(3):empty{display:none}
     .dz-table td:last-child:not(:first-child){flex-basis:100%}
+  }
+  /* On phones search rests as an icon button and opens across the whole bar. */
+  @media (max-width:600px){
+    .dz-search-wrap:not(.is-open){position:relative;flex:none;margin-left:auto}
+    .dz-search-wrap:not(.is-open) .dz-search{justify-content:center;width:44px;padding:0;border-color:transparent;background:none;color:var(--ink)}
+    .dz-search-wrap:not(.is-open) .dz-search .r-icon{width:20px;height:20px}
+    .dz-search-wrap:not(.is-open) .dz-search-input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+    .dz-search-wrap.is-open{position:absolute;inset:0;z-index:1;display:flex;align-items:center;gap:8px;padding:0 12px;background:var(--page)}
+    .dz-search-wrap.is-open .dz-search{flex:1;width:auto;min-width:0}
+    .dz-search-wrap.is-open .dz-search-x{display:inline-flex;flex:none}
   }
   @media (prefers-reduced-motion:reduce){.dz-side{transition:none}}
 </style>
