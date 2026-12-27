@@ -4,7 +4,7 @@ export default {
   "name": "Hero",
   "slug": "hero",
   "group": "Blocks",
-  "summary": "Landing page hero block with eyebrow badge, action buttons, and an optional media slot.",
+  "summary": "Landing page hero block with action buttons, optional media slot, and optional eyebrow.",
   "examples": [
     {
       "file": "basic",
@@ -31,9 +31,9 @@ export default {
       "description": "Supporting paragraph under the heading."
     },
     {
-      "name": "badge",
+      "name": "eyebrow",
       "type": "string",
-      "description": "Optional eyebrow badge above the heading."
+      "description": "Optional plain-text eyebrow line above the heading."
     },
     {
       "name": "align",
@@ -81,7 +81,7 @@ export default {
   "slots": [
     {
       "name": "eyebrow",
-      "description": "Custom eyebrow markup above the heading (overrides badge)."
+      "description": "Custom eyebrow markup above the heading (overrides eyebrow prop)."
     },
     {
       "name": "title",

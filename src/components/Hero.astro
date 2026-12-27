@@ -1,11 +1,11 @@
 ---
 /**
- * Hero: landing page hero section with optional eyebrow badge, action buttons, and media slot.
+ * Hero: landing page hero section with action buttons, optional media slot, and optional plain-text eyebrow.
  */
-import Badge from './Badge.astro';
 interface Props {
   title?: string;
   subtitle?: string;
+  eyebrow?: string;
   badge?: string;
   align?: 'left' | 'center';
   tone?: 'surface' | 'page' | 'tint' | 'primary';
@@ -20,6 +20,7 @@ interface Props {
 const {
   title,
   subtitle,
+  eyebrow,
   badge,
   align = 'left',
   tone = 'surface',
@@ -36,6 +37,7 @@ const hasEyebrow = Astro.slots.has('eyebrow');
 const hasTitle = Astro.slots.has('title');
 const hasSubtitle = Astro.slots.has('subtitle');
 const hasExtra = Astro.slots.has('default');
+const eyebrowText = eyebrow ?? badge;
 ---
 <section
   class:list={[
@@ -53,7 +55,7 @@ const hasExtra = Astro.slots.has('default');
 >
   <div class="r-hero__in">
     <div class="r-hero__copy">
-      {hasEyebrow ? <div class="r-hero__eyebrow"><slot name="eyebrow" /></div> : badge && <Badge variant={tone === 'primary' ? 'accent' : tone === 'tint' ? 'filled' : 'soft'} class="r-hero__badge">{badge}</Badge>}
+      {hasEyebrow ? <div class="r-hero__eyebrow"><slot name="eyebrow" /></div> : eyebrowText && <p class="r-eyebrow r-hero__eyebrow">{eyebrowText}</p>}
       {(hasTitle || title) && <h1 class="r-hero__title">{hasTitle ? <slot name="title" /> : title}</h1>}
       {(hasSubtitle || subtitle) && <p class="r-hero__sub">{hasSubtitle ? <slot name="subtitle" /> : subtitle}</p>}
       {Astro.slots.has('actions') && <div class:list={['r-hero__actions r-actions', stackActions && 'r-actions--stack']}><slot name="actions" /></div>}
@@ -83,7 +85,9 @@ const hasExtra = Astro.slots.has('default');
   .r-hero--bleed .r-hero__media > :is(img, video, picture) { height: 100%; object-fit: cover; }
   .r-hero__copy { display: grid; gap: 16px; justify-items: start; }
   .r-hero.is-center .r-hero__copy { justify-items: center; text-align: center; max-width: 44rem; margin: auto; }
-  .r-hero__eyebrow { font: 500 13.5px/1.2 var(--font-sans); opacity: .78; }
+  .r-hero__eyebrow { margin: 0; font: 500 13.5px/1.2 var(--font-sans); opacity: .78; }
+  .r-hero--primary .r-hero__eyebrow { color: var(--on-color); opacity: .82; }
+  .r-hero--tint .r-hero__eyebrow { color: var(--on-tint); opacity: .78; }
   .r-hero__title { margin: 0; font: 600 clamp(32px, 5.2vw, 56px)/1.06 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
   .r-hero--full .r-hero__title { font-size: clamp(44px, 6.5vw, 76px); line-height: 1.02; letter-spacing: -.035em; }
   .r-hero__sub { margin: 0; max-width: 52ch; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.55; color: var(--ink-muted); }

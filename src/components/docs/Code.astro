@@ -17,8 +17,7 @@ const { code, flush } = Astro.props;
 </script>
 
 <style is:global>
-  .dz-code{position:relative;min-width:0;border-radius:var(--radius);background:var(--surface)}
-  .dz-code + .dz-code{margin-top:16px}
+  .dz-code{position:relative;min-width:0;margin:12px 0 18px;border-radius:var(--radius);background:var(--surface)}
   .dz-code pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 88px 16px 16px;font:13.5px/1.6 var(--font-mono);color:var(--ink)}
   .dz-code .r-btn{position:absolute;right:8px;top:8px;background:var(--surface);box-shadow:-12px 0 12px var(--surface)}
   @media (max-width:820px){

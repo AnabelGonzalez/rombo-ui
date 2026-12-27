@@ -92,7 +92,7 @@ const layoutExample = `<section class="r-section r-section--panel">
   <p>Wrap long-form articles, docs, or markdown output in <code>.r-prose</code> to style <code>h1</code> through <code>h6</code>, paragraphs, lists, links, blockquotes, inline <code>code</code>, <code>pre</code> blocks, and horizontal rules automatically.</p>
   <div class="dz-demo r-box">
     <div class="dz-stage is-full">
-      <div class="r-prose r-surface r-p-6">
+      <div class="r-prose r-surface r-p-6 sp-specimen">
         <h1>Heading 1</h1>
         <h2>Heading 2</h2>
         <h3>Heading 3</h3>
@@ -142,3 +142,9 @@ const layoutExample = `<section class="r-section r-section--panel">
   <h2 id="example">Layout example</h2>
   <Code code={layoutExample} />
 </Docs>
+
+<style>
+  .r-prose.sp-specimen > * + * {
+    margin-top: 16px;
+  }
+</style>

@@ -66,5 +66,5 @@ const { title, subtitle, class: cls, ...rest } = Astro.props;
   ::view-transition-group(r-xart){overflow:clip;border-radius:var(--r-xart-r,12px)}
   ::view-transition-old(r-xbox),::view-transition-new(r-xbox),::view-transition-old(r-xart),::view-transition-new(r-xart){width:100%;height:100%;object-fit:cover;object-position:top}
   ::view-transition-old(r-xbox),::view-transition-old(r-xart){animation:none;opacity:0}::view-transition-new(r-xbox),::view-transition-new(r-xart){animation:none;opacity:1}
-  @media (max-width:560px){.r-xcard__card{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;background:var(--surface)}.r-xcard__big{grid-template-columns:minmax(0,1fr)}.r-xcard__big .r-xcard__media{min-height:0;aspect-ratio:1}.r-xcard__body{padding:20px}.r-xcard__x{background:var(--surface)}}
+  @media (max-width:560px){.r-xcard__big{grid-template-columns:minmax(0,1fr)}.r-xcard__big .r-xcard__media{min-height:0;aspect-ratio:1}.r-xcard__body{padding:20px}.r-xcard__x{background:var(--surface)}}
 </style>

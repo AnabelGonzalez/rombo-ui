@@ -1,6 +1,7 @@
 ---
 /**
  * ComparisonTable: side-by-side feature matrix for comparing plans, tiers, or alternatives.
+ * The feature column stays in view while the rest scrolls sideways. Turn it off with `stickyFirstColumn={false}`.
  */
 import Icon from './Icon.astro';
 import Badge from './Badge.astro';
@@ -20,14 +21,16 @@ interface Props {
   columns: ComparisonColumn[];
   rows: ComparisonRow[];
   caption?: string;
+  /** Keep the feature column in view while the table scrolls sideways. */
+  stickyFirstColumn?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { columns = [], rows = [], caption, class: cls, ...rest } = Astro.props;
+const { columns = [], rows = [], caption, stickyFirstColumn = true, class: cls, ...rest } = Astro.props;
 ---
-<div class:list={['r-cmp-wrap r-box', cls]} tabindex="0" role="region" aria-label={caption ?? 'Comparison table'} {...rest}>
+<div class:list={['r-cmp-wrap r-box', stickyFirstColumn && 'is-sticky-col', cls]} tabindex="0" role="region" aria-label={caption ?? 'Comparison table'} {...rest}>
   <table class="r-cmp">
-    {caption && <caption class="r-cmp__cap">{caption}</caption>}
+    {caption && <caption class="r-cmp__cap"><span>{caption}</span></caption>}
     <thead>
       <tr>
         <th scope="col" class="r-cmp__feat-head">Feature</th>
@@ -93,4 +96,19 @@ const { columns = [], rows = [], caption, class: cls, ...rest } = Astro.props;
   .r-cmp .is-featured { background: color-mix(in oklab, var(--tint) 32%, transparent); border-inline: 1px solid color-mix(in oklab, var(--primary) 26%, var(--border)); }
   .r-cmp__yes { position: relative; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: var(--radius-full); background: var(--tint); color: var(--on-tint); }
   .r-cmp__no { position: relative; display: inline-grid; place-items: center; color: var(--ink-muted); opacity: .45; }
+
+  /* Sticky feature column. Collapsed borders do not travel with sticky cells, so borders are separated here. */
+  .r-cmp-wrap.is-sticky-col { container-type: inline-size; isolation: isolate; scroll-padding-left: 44%; }
+  .is-sticky-col .r-cmp { border-collapse: separate; border-spacing: 0; }
+  .is-sticky-col .r-cmp__cap span { position: sticky; left: 18px; display: inline-block; max-width: calc(100cqi - 36px); }
+  .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat) { position: sticky; left: 0; z-index: 1; min-width: min(140px, 44cqi); background: var(--surface); overflow-wrap: anywhere; }
+  .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat)::after { content: ''; position: absolute; inset: 0 -12px 0 auto; width: 12px; border-left: 1px solid var(--border); pointer-events: none; }
+  /* Where scroll-driven animation is supported, the edge only shows once columns are hidden behind it.
+     Keep the animation longhands: the build folds the timeline into the shorthand, which browsers reject. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat)::after { opacity: 0; background: linear-gradient(to right, color-mix(in oklab, var(--ink) 12%, transparent), transparent); animation-name: r-cmp-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(nearest inline); animation-range: 0 24px; }
+    }
+  }
+  @keyframes r-cmp-edge { to { opacity: 1; } }
 </style>

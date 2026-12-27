@@ -11,6 +11,12 @@ export default {
       "title": "Sortable table",
       "full": true,
       "text": "Click any sortable column header to toggle ascending and descending order."
+    },
+    {
+      "file": "sticky-column",
+      "title": "Sticky first column",
+      "full": true,
+      "text": "Set stickyFirstColumn on wide tables so each row keeps its name while the other columns scroll sideways. Switch the preview to Mobile to try it."
     }
   ],
   "props": [
@@ -33,6 +39,12 @@ export default {
       "name": "striped",
       "type": "boolean",
       "description": "Adds alternating row shading.",
+      "default": "false"
+    },
+    {
+      "name": "stickyFirstColumn",
+      "type": "boolean",
+      "description": "Keeps the first column in view while the others scroll sideways. Long values wrap so the column takes at most 45% of the width.",
       "default": "false"
     }
   ],

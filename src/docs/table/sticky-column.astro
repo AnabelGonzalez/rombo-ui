@@ -1,0 +1,20 @@
+---
+import Table from 'rombo/components/Table.astro';
+
+const columns = [
+  { key: 'name', label: 'Class', sortable: true },
+  { key: 'teacher', label: 'Teacher' },
+  { key: 'day', label: 'Day' },
+  { key: 'time', label: 'Time' },
+  { key: 'spots', label: 'Open spots', align: 'right' as const, sortable: true },
+  { key: 'price', label: 'Price', align: 'right' as const, sortable: true },
+];
+
+const rows = [
+  { name: 'Wheel throwing', teacher: 'Maya Torres', day: 'Tuesday', time: '6:00 pm', spots: 4, price: '$45' },
+  { name: 'Block printing on linen', teacher: 'Jonas Lind', day: 'Thursday', time: '5:30 pm', spots: 8, price: '$38' },
+  { name: 'Hand weaving', teacher: 'Priya Nair', day: 'Saturday', time: '10:00 am', spots: 2, price: '$60' },
+  { name: 'Natural dyeing', teacher: 'Elena Rossi', day: 'Sunday', time: '1:00 pm', spots: 6, price: '$52' },
+];
+---
+<Table columns={columns} rows={rows} caption="Weekly classes" striped stickyFirstColumn />

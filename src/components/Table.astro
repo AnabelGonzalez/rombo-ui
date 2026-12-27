@@ -2,6 +2,7 @@
 /**
  * Table: responsive data table with optional client-side column sorting.
  * Mark any column `sortable: true` to toggle ascending and descending order.
+ * Set `stickyFirstColumn` to keep the first column in view while the rest scrolls sideways.
  */
 interface Column {
   key: string;
@@ -14,14 +15,16 @@ interface Props {
   rows: Record<string, string | number>[];
   caption?: string;
   striped?: boolean;
+  /** Keep the first column in view while the table scrolls sideways. */
+  stickyFirstColumn?: boolean;
   class?: string;
   [key: string]: unknown;
 }
-const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.props;
+const { columns, rows, caption, striped = false, stickyFirstColumn = false, class: cls, ...rest } = Astro.props;
 ---
-<r-table class:list={['r-tbl-wrap r-box', striped && 'is-striped', cls]} tabindex="0" role="region" aria-label={caption ?? 'Data table'} {...rest}>
+<r-table class:list={['r-tbl-wrap r-box', striped && 'is-striped', stickyFirstColumn && 'is-sticky-col', cls]} tabindex="0" role="region" aria-label={caption ?? 'Data table'} {...rest}>
   <table class="r-tbl">
-    {caption && <caption class="r-tbl__cap">{caption}</caption>}
+    {caption && <caption class="r-tbl__cap"><span>{caption}</span></caption>}
     <thead>
       <tr>
         {columns.map((col, idx) => (
@@ -31,7 +34,7 @@ const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.p
                 <span>{col.label}</span>
                 <span class="r-tbl__dir" aria-hidden="true"></span>
               </button>
-            ) : col.label}
+            ) : <span>{col.label}</span>}
           </th>
         ))}
       </tr>
@@ -41,7 +44,7 @@ const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.p
         <tr>
           {columns.map((col) => (
             <td class:list={[col.align === 'right' && 'is-num']} data-val={String(row[col.key] ?? '')}>
-              {row[col.key] ?? ''}
+              <span>{row[col.key] ?? ''}</span>
             </td>
           ))}
         </tr>
@@ -111,5 +114,26 @@ const { columns, rows, caption, striped = false, class: cls, ...rest } = Astro.p
   .r-tbl__dir { display: inline-block; width: 0; height: 0; border-inline: 4px solid transparent; border-top: 5px solid currentColor; opacity: .35; transition: rotate var(--duration-fast) var(--ease-glide), opacity var(--duration-fast); }
   .r-tbl th[aria-sort=ascending] .r-tbl__dir { opacity: 1; rotate: 180deg; }
   .r-tbl th[aria-sort=descending] .r-tbl__dir { opacity: 1; rotate: 0deg; }
+
+  /* Sticky first column. Collapsed borders do not travel with sticky cells, so borders are separated here.
+     Rows get opaque backgrounds, which the sticky cell inherits so nothing shows through it. */
+  r-table.r-tbl-wrap.is-sticky-col { container-type: inline-size; isolation: isolate; scroll-padding-left: 45%; }
+  .is-sticky-col .r-tbl { border-collapse: separate; border-spacing: 0; }
+  .is-sticky-col .r-tbl__cap span { position: sticky; left: 16px; display: inline-block; max-width: calc(100cqi - 32px); }
+  .is-sticky-col .r-tbl tr { background: var(--surface); }
+  .r-tbl-wrap.is-sticky-col.is-striped .r-tbl tbody tr:nth-child(even):not(:hover) { background: color-mix(in oklab, var(--panel) 55%, var(--surface)); }
+  .is-sticky-col .r-tbl tr > :first-child { position: sticky; left: 0; z-index: 1; background: inherit; }
+  /* Short values stay on one line. Long ones wrap, so the column never takes more than 45% of the table. */
+  .is-sticky-col .r-tbl tr > :first-child span:not(.r-tbl__dir) { display: inline-block; width: max-content; max-width: calc(45cqi - 32px); white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+  .is-sticky-col .r-tbl tr > :first-child .r-tbl__sort span:not(.r-tbl__dir) { max-width: calc(45cqi - 46px); }
+  .is-sticky-col .r-tbl tr > :first-child::after { content: ''; position: absolute; inset: 0 -12px 0 auto; width: 12px; border-left: 1px solid var(--border); pointer-events: none; }
+  /* Where scroll-driven animation is supported, the edge only shows once columns are hidden behind it.
+     Keep the animation longhands: the build folds the timeline into the shorthand, which browsers reject. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .is-sticky-col .r-tbl tr > :first-child::after { opacity: 0; background: linear-gradient(to right, color-mix(in oklab, var(--ink) 12%, transparent), transparent); animation-name: r-tbl-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(nearest inline); animation-range: 0 24px; }
+    }
+  }
+  @keyframes r-tbl-edge { to { opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .r-tbl tbody tr, .r-tbl__sort, .r-tbl__dir { transition: none !important; } }
 </style>

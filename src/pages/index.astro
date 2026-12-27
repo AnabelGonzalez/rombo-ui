@@ -563,14 +563,36 @@ const miniFaq = [
   });
 
   // Theme swatches under Hero showcase
+  const themeRow = document.querySelector<HTMLElement>('.m2-theme-row');
   const themeNameEl = document.getElementById('m2-theme-name');
+  const positionThemeName = (activeBtn: HTMLElement | null) => {
+    if (!themeRow || !themeNameEl || !activeBtn) return;
+    if (!window.matchMedia('(max-width: 700px)').matches) {
+      themeNameEl.style.removeProperty('--tx');
+      themeNameEl.style.removeProperty('--ty');
+      return;
+    }
+    const rowRect = themeRow.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const nameWidth = themeNameEl.offsetWidth;
+    const rawX = btnRect.left - rowRect.left + (btnRect.width - nameWidth) / 2;
+    const tx = Math.max(0, Math.min(rawX, Math.max(0, rowRect.width - nameWidth)));
+    const ty = btnRect.bottom - rowRect.top + 6;
+    themeNameEl.style.setProperty('--tx', `${Math.round(tx)}px`);
+    themeNameEl.style.setProperty('--ty', `${Math.round(ty)}px`);
+  };
   const syncThemeSwatches = () => {
     const cur = document.documentElement.dataset.theme || 'dusk';
+    let activeBtn: HTMLElement | null = null;
     document.querySelectorAll<HTMLElement>('[data-theme-pick]').forEach((btn) => {
       const active = btn.dataset.themePick === cur;
       btn.setAttribute('aria-pressed', String(active));
-      if (active && themeNameEl) themeNameEl.textContent = btn.dataset.themeName || cur;
+      if (active) {
+        activeBtn = btn;
+        if (themeNameEl) themeNameEl.textContent = btn.dataset.themeName || cur;
+      }
     });
+    positionThemeName(activeBtn);
   };
   document.querySelectorAll<HTMLElement>('[data-theme-pick]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -582,6 +604,19 @@ const miniFaq = [
     });
   });
   syncThemeSwatches();
+  requestAnimationFrame(() => {
+    themeNameEl?.classList.add('is-ready');
+  });
+  if (themeRow) {
+    new ResizeObserver(() => {
+      const activeBtn = document.querySelector<HTMLElement>('[data-theme-pick][aria-pressed="true"]');
+      positionThemeName(activeBtn);
+    }).observe(themeRow);
+  }
+  window.addEventListener('resize', () => {
+    const activeBtn = document.querySelector<HTMLElement>('[data-theme-pick][aria-pressed="true"]');
+    positionThemeName(activeBtn);
+  }, { passive: true });
 
   // Shrink sticky header on scroll
   const nav = document.querySelector<HTMLElement>('.m2-nav');
@@ -856,6 +891,7 @@ const miniFaq = [
   .m2-nav__burger[aria-expanded="true"] .m2-burger-close { display: inline-flex; }
   .m2-mobile-nav {
     border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
     background: var(--page);
   }
   .m2-mobile-nav[hidden] { display: none; }
@@ -864,7 +900,7 @@ const miniFaq = [
     flex-direction: column;
     gap: 4px;
     padding-top: 12px;
-    padding-bottom: 16px;
+    padding-bottom: 20px;
   }
   .m2-mobile-nav__in > a:not(.r-btn) {
     display: block;
@@ -910,7 +946,7 @@ const miniFaq = [
   .m2-hero__copy {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 24px;
     min-width: 0;
   }
   .m2-hero h1 {
@@ -933,7 +969,7 @@ const miniFaq = [
     flex-wrap: wrap;
     align-items: center;
     gap: 12px;
-    margin-top: 4px;
+    margin-top: 8px;
   }
   .m2-cmd-btn {
     background: var(--surface);
@@ -1149,9 +1185,9 @@ const miniFaq = [
   .m2-sec-head {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 16px;
     max-width: 640px;
-    margin-bottom: 36px;
+    margin-bottom: 44px;
   }
   .m2-sec-head h2 {
     font-family: var(--font-display, var(--font-sans));
@@ -1173,7 +1209,7 @@ const miniFaq = [
     align-items: flex-end;
     gap: 24px;
     flex-wrap: wrap;
-    margin-bottom: 36px;
+    margin-bottom: 44px;
   }
   .m2-sec-row .m2-sec-head {
     margin-bottom: 0;
@@ -1401,7 +1437,7 @@ const miniFaq = [
   .m2-mcp__copy {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 24px;
     min-width: 0;
   }
   .m2-mcp__copy h2 {
@@ -1416,7 +1452,7 @@ const miniFaq = [
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
-    margin-top: 6px;
+    margin-top: 10px;
   }
   .m2-harness {
     background: var(--panel);
@@ -1498,6 +1534,7 @@ const miniFaq = [
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
   }
   .m2-htool__row {
     display: flex;
@@ -1562,6 +1599,7 @@ const miniFaq = [
     display: flex;
     flex-direction: column;
     gap: 6px;
+    min-width: 0;
   }
   .m2-hfiles__head {
     font-size: 0.82rem;
@@ -1577,12 +1615,17 @@ const miniFaq = [
   }
   .m2-hfiles__list li {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 7px;
+    min-width: 0;
     color: var(--ink-muted);
     opacity: 0;
     transform: translateX(-6px);
     transition: opacity 0.25s ease, transform 0.25s var(--ease-glide);
+  }
+  .m2-hfiles__list :global(.r-icon) {
+    flex: none;
+    margin-top: 2px;
   }
   .m2-hfiles__list li.is-in {
     opacity: 1;
@@ -1591,6 +1634,8 @@ const miniFaq = [
   .m2-hfiles__list code {
     font-family: var(--font-mono);
     font-size: 0.8rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .m2-hstep--reply {
     margin: 4px 0 0;
@@ -1649,13 +1694,13 @@ const miniFaq = [
   .m2-cta h2 {
     font-family: var(--font-display, var(--font-sans));
     font-size: clamp(1.9rem, 3.2vw, 2.5rem);
-    margin: 8px 0 12px;
+    margin: 12px 0 18px;
     letter-spacing: -0.02em;
     color: var(--ink);
   }
   .m2-cta > p:not(.r-eyebrow) {
     max-width: 52ch;
-    margin: 0 auto 26px;
+    margin: 0 auto 30px;
     color: var(--ink-muted);
     line-height: 1.6;
   }
@@ -1751,10 +1796,21 @@ const miniFaq = [
   }
   @media (max-width: 700px) {
     .m2-in {
-      padding: 0 16px;
+      padding-inline: 16px;
     }
     .m2-hero {
-      padding: 28px 0 48px;
+      padding: 36px 0 64px;
+    }
+    .m2-hero__cta,
+    .m2-mcp__cta,
+    .m2-cta__btns {
+      gap: 10px;
+    }
+    .m2-hero__cta :global(.r-btn),
+    .m2-mcp__cta :global(.r-btn),
+    .m2-cta__btns :global(.r-btn) {
+      padding-inline: 14px;
+      font-size: 0.94rem;
     }
     .m2-hero h1 {
       font-size: clamp(2rem, 8.5vw, 2.6rem);
@@ -1775,6 +1831,22 @@ const miniFaq = [
     }
     .m2-switch-tile {
       grid-column: auto;
+    }
+    .m2-theme-row {
+      position: relative;
+      padding-bottom: 26px;
+    }
+    .m2-theme-row__name {
+      position: absolute;
+      top: 0;
+      left: 0;
+      white-space: nowrap;
+      font-size: 0.84rem;
+      transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0);
+      will-change: transform;
+    }
+    .m2-theme-row__name.is-ready {
+      transition: transform 0.35s var(--ease-glide), opacity 0.2s ease;
     }
     .m2-swatches {
       gap: 8px;
@@ -1815,7 +1887,12 @@ const miniFaq = [
       grid-template-columns: minmax(0, 1fr);
     }
     .m2-band {
-      padding: 56px 0;
+      padding: 72px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m2-theme-row__name {
+      transition: none !important;
     }
   }
 </style>

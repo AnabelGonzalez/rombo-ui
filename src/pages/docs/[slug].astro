@@ -77,14 +77,20 @@ const toc = [
 </Docs>
 
 <script>
+  const mq = window.matchMedia('(max-width: 640px)');
   document.querySelectorAll<HTMLElement>('.dz-vp').forEach((bar) => {
     const stage = bar.closest('.dz-demo')?.querySelector<HTMLElement>('.dz-stage');
     if (!stage) return;
+    const setVp = (mode: 'desktop' | 'mobile') => {
+      bar.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.classList.toggle('is-on', b.dataset.vp === mode));
+      stage.classList.toggle('is-mobile', mode === 'mobile');
+    };
+    setVp(mq.matches ? 'mobile' : 'desktop');
+    mq.addEventListener('change', (e) => setVp(e.matches ? 'mobile' : 'desktop'));
     bar.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-vp]');
       if (!btn) return;
-      bar.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b === btn));
-      stage.classList.toggle('is-mobile', btn.dataset.vp === 'mobile');
+      setVp(btn.dataset.vp === 'mobile' ? 'mobile' : 'desktop');
     });
   });
 </script>
