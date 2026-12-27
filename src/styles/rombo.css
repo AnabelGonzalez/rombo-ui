@@ -360,7 +360,7 @@ textarea.r-input{padding:10px 14px;min-height:96px;resize:vertical}
 /* Rolling digits */
 .r-num{display:inline-flex;line-height:1.2;font-variant-numeric:tabular-nums}
 .r-num b{font-weight:inherit;height:1.2em;overflow:clip;transition:width .28s var(--ease-glide)}
-.r-num b.r-dig{width:.6em}.r-num b.r-dig.is-new{width:0}
+.r-num b.r-dig{width:1ch}.r-num b.r-dig.is-new{width:0}
 .r-num i{display:block;font-style:normal;will-change:transform;transition:transform .36s var(--ease-glide);transform:translateY(calc(var(--d)*-1.2em))}
 .r-num i span{display:block;height:1.2em;text-align:center}
 

@@ -49,7 +49,7 @@ export function roll(el: HTMLElement, value: number, prefix = '', suffix = '', g
   while (digits.length > text.length) {
     const b = digits.shift()!;
     b.classList.remove('r-dig');
-    b.style.width = '.6em'; b.offsetWidth; b.style.width = '0';
+    b.style.width = '1ch'; b.offsetWidth; b.style.width = '0';
     prefersReducedMotion() ? b.remove() : setTimeout(() => b.remove(), 420);
   }
   // Sync thousands separators and optional decimal point between active digits.
