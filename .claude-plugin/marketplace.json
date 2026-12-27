@@ -1,0 +1,12 @@
+{
+  "name": "rombo-ui",
+  "owner": {
+    "name": "Anabel Gonzalez"
+  },
+  "plugins": [
+    {
+      "name": "rombo-ui",
+      "source": "./"
+    }
+  ]
+}

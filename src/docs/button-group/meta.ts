@@ -9,7 +9,7 @@ export default {
     {
       file: 'basic',
       title: 'Basic button group',
-      text: 'Pass an array of labels or option objects. The active highlight slides smoothly between options.',
+      text: 'Pass an array of labels or option objects. The active highlight slides smoothly between options. When the options do not all fit, the row scrolls sideways.',
     },
     {
       file: 'icons',

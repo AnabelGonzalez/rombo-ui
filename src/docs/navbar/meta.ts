@@ -9,7 +9,7 @@ export default {
     {
       "file": "basic",
       "title": "Site header",
-      "text": "Scroll inside the frame to see it shrink. Narrow the window to see the menu.",
+      "text": "Scroll inside the frame to see it shrink. Narrow the window to see the menu. The links also fold into it at any width where they do not fit on one line.",
       "code": `---
 import Navbar from 'rombo/components/Navbar.astro';
 import Button from 'rombo/components/Button.astro';
@@ -21,6 +21,26 @@ const links = [
 ];
 ---
 <Navbar brand="Still Room" links={links}>
+  <Button slot="action" variant="primary">Book</Button>
+  <Button slot="drawer" variant="primary" block>Book</Button>
+</Navbar>`
+    },
+    {
+      "file": "no-dividers",
+      "title": "Without menu dividers",
+      "full": true,
+      "text": "Set drawerDividers={false} to remove the divider lines between links and the action button inside the mobile menu.",
+      "code": `---
+import Navbar from 'rombo/components/Navbar.astro';
+import Button from 'rombo/components/Button.astro';
+
+const links = [
+  { label: 'Sessions', href: '/sessions' },
+  { label: 'Classes', href: '/classes' },
+  { label: 'About', href: '/about' },
+];
+---
+<Navbar brand="Still Room" links={links} drawerDividers={false}>
   <Button slot="action" variant="primary">Book</Button>
   <Button slot="drawer" variant="primary" block>Book</Button>
 </Navbar>`
@@ -80,7 +100,7 @@ const links = [
     },
     {
       "name": "action",
-      "description": "The main action shown on desktop, such as a Book button."
+      "description": "The main action, such as a Book button. Hidden on phones, so repeat it in the drawer slot."
     },
     {
       "name": "drawer",

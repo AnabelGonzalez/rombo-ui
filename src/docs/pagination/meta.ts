@@ -6,7 +6,7 @@ export default {
   "group": "Navigation",
   "summary": "Accessible page navigation with previous, numbered pages, and next links.",
   "examples": [
-    { "file": "basic", "title": "Numbered pages", "text": "Set current, total, and baseUrl to generate page links." }
+    { "file": "basic", "title": "Numbered pages", "text": "Set current, total, and baseUrl to generate page links. On small screens Previous and Next become arrows and long lists show fewer numbers." }
   ],
   "props": [
     { "name": "current", "type": "number", "description": "Active 1-based page number." },

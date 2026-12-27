@@ -6,7 +6,7 @@ export default {
   "group": "Display",
   "summary": "Lightweight hover and focus hint positioned above or below its trigger.",
   "examples": [
-    { "file": "basic", "title": "Top and bottom", "text": "Wrap any focusable trigger such as a Button." }
+    { "file": "basic", "title": "Top and bottom", "text": "Wrap any focusable trigger such as a Button. Long text wraps, and the tooltip shifts to stay inside the screen." }
   ],
   "props": [
     { "name": "text", "type": "string", "description": "Tooltip text." },

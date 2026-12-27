@@ -1,6 +1,7 @@
 ---
 /**
  * Steps: numbered progress indicator for onboarding, checkout, or multi-step flows.
+ * Horizontal steps stack vertically when their container is too narrow for the labels.
  */
 import Icon from './Icon.astro';
 
@@ -14,24 +15,33 @@ interface Props {
 }
 const { items, current = 0, direction = 'horizontal', class: cls, ...rest } = Astro.props;
 const list: StepItem[] = items.map((s) => (typeof s === 'string' ? { label: s } : s));
+
+// Estimate the width the row needs from its longest word (labels are about 7.6px a letter, descriptions 6.8px),
+// then pick the container width below which the steps stack.
+const longest = (text = '') => Math.max(0, ...text.split(/\s+/).map((w) => w.length));
+const need = list.length * (8 + Math.max(0, ...list.map((s) => Math.max(longest(s.label) * 7.6, longest(s.description) * 6.8))));
+const stack = need <= 280 ? '' : need <= 360 ? 'sm' : need <= 520 ? 'md' : 'lg';
 ---
-<ol class:list={['r-steps', direction === 'vertical' && 'is-vert', cls]} {...rest}>
-  {list.map((step, i) => {
-    const state = i < current ? 'done' : i === current ? 'current' : 'todo';
-    return (
-      <li class:list={['r-step', `is-${state}`]} aria-current={state === 'current' ? 'step' : undefined}>
-        <span class="r-step__dot" aria-hidden="true">
-          {state === 'done' ? <Icon name="done" size="sm" /> : i + 1}
-        </span>
-        <span class="r-step__copy">
-          <strong>{step.label}</strong>
-          {step.description && <small>{step.description}</small>}
-        </span>
-      </li>
-    );
-  })}
-</ol>
+<div class="r-steps-box">
+  <ol class:list={['r-steps', direction === 'vertical' ? 'is-vert' : stack && `r-steps--${stack}`, cls]} {...rest}>
+    {list.map((step, i) => {
+      const state = i < current ? 'done' : i === current ? 'current' : 'todo';
+      return (
+        <li class:list={['r-step', `is-${state}`]} aria-current={state === 'current' ? 'step' : undefined}>
+          <span class="r-step__dot" aria-hidden="true">
+            {state === 'done' ? <Icon name="done" size="sm" /> : i + 1}
+          </span>
+          <span class="r-step__copy">
+            <strong>{step.label}</strong>
+            {step.description && <small>{step.description}</small>}
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+</div>
 <style is:global>
+  .r-steps-box { width: 100%; container-type: inline-size; }
   .r-steps { display: flex; align-items: flex-start; gap: 0; width: 100%; margin: 0; padding: 0; list-style: none; counter-reset: step; }
   .r-step { position: relative; flex: 1; display: grid; justify-items: center; gap: 8px; text-align: center; }
   .r-step:not(:last-child)::after { content: ""; position: absolute; top: 15px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: var(--border); }
@@ -46,4 +56,19 @@ const list: StepItem[] = items.map((s) => (typeof s === 'string' ? { label: s } 
   .r-steps.is-vert { flex-direction: column; gap: 18px; }
   .r-steps.is-vert .r-step { flex: none; grid-template-columns: 32px minmax(0, 1fr); justify-items: start; align-items: start; gap: 12px; text-align: left; }
   .r-steps.is-vert .r-step:not(:last-child)::after { top: 36px; bottom: -14px; left: 15px; right: auto; width: 2px; height: auto; }
+  @container (max-width: 360px) {
+    .r-steps--sm { flex-direction: column; gap: 18px; }
+    .r-steps--sm .r-step { flex: none; grid-template-columns: 32px minmax(0, 1fr); justify-items: start; align-items: start; gap: 12px; text-align: left; }
+    .r-steps--sm .r-step:not(:last-child)::after { top: 36px; bottom: -14px; left: 15px; right: auto; width: 2px; height: auto; }
+  }
+  @container (max-width: 520px) {
+    .r-steps--md { flex-direction: column; gap: 18px; }
+    .r-steps--md .r-step { flex: none; grid-template-columns: 32px minmax(0, 1fr); justify-items: start; align-items: start; gap: 12px; text-align: left; }
+    .r-steps--md .r-step:not(:last-child)::after { top: 36px; bottom: -14px; left: 15px; right: auto; width: 2px; height: auto; }
+  }
+  @container (max-width: 720px) {
+    .r-steps--lg { flex-direction: column; gap: 18px; }
+    .r-steps--lg .r-step { flex: none; grid-template-columns: 32px minmax(0, 1fr); justify-items: start; align-items: start; gap: 12px; text-align: left; }
+    .r-steps--lg .r-step:not(:last-child)::after { top: 36px; bottom: -14px; left: 15px; right: auto; width: 2px; height: auto; }
+  }
 </style>

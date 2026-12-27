@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rombo-ui": {
+      "type": "http",
+      "url": "https://mcp.romboui.com/mcp"
+    }
+  }
+}

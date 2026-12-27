@@ -6,7 +6,7 @@ export default {
   "group": "Navigation",
   "summary": "Numbered progress indicator for onboarding, checkout, or multi-step flows.",
   "examples": [
-    { "file": "basic", "title": "Horizontal steps", "full": true, "text": "Pass current (0-based index) to mark completed and active steps. Set direction=\"vertical\" for stacked lists." }
+    { "file": "basic", "title": "Horizontal steps", "full": true, "text": "Pass current (0-based index) to mark completed and active steps. Set direction=\"vertical\" for stacked lists. Horizontal steps also stack when there is not enough room for their labels." }
   ],
   "props": [
     { "name": "items", "type": "(string | { label: string; description?: string })[]", "description": "Steps in order." },

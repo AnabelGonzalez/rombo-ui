@@ -8,13 +8,13 @@ description: >-
 
 # Rombo UI
 
-Rombo UI is a plain-CSS component and block library for Astro (54 components including `Icon`). Every component is a standalone `.astro` file using CSS custom properties and zero external UI frameworks.
+Rombo UI is a plain-CSS component and block library for Astro (50+ components including `Icon`). Every component is a standalone `.astro` file using CSS custom properties and zero external UI frameworks.
 
 ## 1. Preferred workflow (MCP server or CLI)
 
 When the **Rombo UI MCP server** is connected:
 
-1. Call `search_components` with a page or UI goal (such as `"SaaS landing page"`, `"settings page"`, `"workshop booking"`, or `""` to list all 54 components).
+1. Call `search_components` with a page or UI goal (such as `"SaaS landing page"`, `"settings page"`, `"workshop booking"`, or `""` to list all 50+ components).
 2. Call `get_guide` (`"setup"`, `"layout"`, `"themes"`, or `"icons"`) before writing custom CSS.
 3. Call `get_components` with `include_setup: true` on the first install to retrieve deduplicated `.astro` files, `src/rombo/styles/rombo.css`, `public/fonts/OFL.txt`, and font URLs in one batch. Pass `include_example_deps: true` if you also want companion components used in documented examples.
 4. Call `get_component_docs` when you need exact props, slots, events, or accessibility notes for a specific component.

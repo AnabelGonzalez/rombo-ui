@@ -1,0 +1,13 @@
+{
+  "name": "rombo-ui",
+  "displayName": "Rombo UI",
+  "version": "0.1.8",
+  "description": "Build accessible, modern Astro websites with Rombo UI (50+ plain-CSS components, zero React, zero Tailwind) via the hosted MCP server and agent skill.",
+  "author": {
+    "name": "Anabel Gonzalez",
+    "url": "https://romboui.com"
+  },
+  "homepage": "https://romboui.com",
+  "repository": "https://github.com/AnabelGonzalez/rombo-ui",
+  "license": "MIT"
+}

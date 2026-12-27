@@ -60,7 +60,7 @@ const hasActions = Astro.slots.has('actions');
   if (!customElements.get('r-banner')) customElements.define('r-banner', RBanner);
 </script>
 <style is:global>
-  .r-banner { display: block; width: 100%; background: var(--tint); color: var(--on-tint); border-radius: 0; }
+  .r-banner { display: block; width: 100%; container-type: inline-size; background: var(--tint); color: var(--on-tint); border-radius: 0; }
   .r-banner[hidden] { display: none; }
   .r-banner--contained { border-radius: var(--radius); }
   .r-banner--primary { background: var(--primary); color: var(--on-color); }
@@ -79,5 +79,14 @@ const hasActions = Astro.slots.has('actions');
   .r-banner__close { position: absolute; right: clamp(10px, 2vw, 20px); display: inline-grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-sm); background: transparent; color: inherit; cursor: pointer; opacity: .75; transition: opacity var(--duration-fast), background var(--duration-fast); }
   .r-banner__in:has(.r-banner__close) { padding-right: 48px; }
   .r-banner__close:hover { opacity: 1; background: color-mix(in oklab, currentColor 10%, transparent); }
+  /* Narrow: icon beside the first line, message and action on one left edge, close button at the top right. */
+  @container (max-width: 640px) {
+    .r-banner__in { align-items: flex-start; padding-inline: 16px; }
+    .r-banner__main { flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 0; justify-content: start; }
+    .r-banner__ic { align-self: start; align-items: center; height: 1.45em; margin-right: 10px; }
+    .r-banner__text, .r-banner__link, .r-banner__act { grid-column: 2; justify-self: start; }
+    .r-banner__act { flex-wrap: wrap; }
+    .r-banner__close { top: 4.5px; right: 8px; }
+  }
   @media (prefers-reduced-motion: reduce) { .r-banner__close { transition: none !important; } }
 </style>

@@ -1,6 +1,6 @@
 ---
 /**
- * Navbar: shrinks as the page scrolls. On narrow screens the links fold into a menu that slides open.
+ * Navbar: shrinks as the page scrolls. The links fold into a menu that slides open on phones, or whenever they do not fit on one line.
  * Put the main action in the "action" slot. `scrollTarget` is a CSS selector for a scrolling box (default: the page).
  */
 interface Props { brand?: string; brandHref?: string; links: { label: string; href: string }[]; layout?: 'full' | 'contained' | 'floating'; tone?: 'surface' | 'page' | 'tint'; bordered?: boolean; drawerDividers?: boolean; scrollTarget?: string; class?: string; [key: string]: unknown }
@@ -60,8 +60,18 @@ const hasDrawerExtra = Astro.slots.has('drawer');
         }
       };
       document.addEventListener('keydown', onKey, { signal: ac.signal });
-      const ro = new ResizeObserver(() => { if (this.offsetWidth > 560 && this.classList.contains('is-open')) setOpen(false); });
+      const bar = this.querySelector<HTMLElement>('.r-nav__bar')!, last = this.querySelector<HTMLElement>('.r-nav__action')!;
+      // Lay the links out in full, then fold them into the menu if they run past the bar. The action stays in the bar. Up to 560px the CSS folds both on its own.
+      const fit = () => {
+        this.classList.remove('is-folded');
+        const wide = this.offsetWidth > 560;
+        const folded = wide && last.getBoundingClientRect().right > bar.getBoundingClientRect().right - parseFloat(getComputedStyle(bar).paddingRight) + 1;
+        this.classList.toggle('is-folded', folded);
+        if (wide && !folded && this.classList.contains('is-open')) setOpen(false);
+      };
+      const ro = new ResizeObserver(fit);
       ro.observe(this);
+      document.fonts?.ready.then(() => { if (this.isConnected) fit(); });
       this.cleanup = () => { ac.abort(); ro.disconnect(); };
     }
     disconnectedCallback() {
@@ -94,6 +104,11 @@ const hasDrawerExtra = Astro.slots.has('drawer');
   .r-nav__drawer--divided>div>*{border-top:1px solid var(--border)}
   .is-open .r-nav__drawer>div>a{opacity:1;translate:0 0}.is-open .r-nav__drawer>div>a:nth-child(2){transition-delay:.04s}.is-open .r-nav__drawer>div>a:nth-child(3){transition-delay:.08s}.is-open .r-nav__drawer>div>a:nth-child(4){transition-delay:.12s}
   @container (max-width:560px){.r-nav__links,.r-nav__action{display:none}.r-nav__burger{display:inline-flex}}
-  @container (min-width:561px){.r-nav__drawer{display:none}}
+  .is-folded .r-nav__links{display:none}.is-folded .r-nav__burger{display:inline-flex}
+  @container (min-width:561px){
+    r-navbar:not(.is-folded) .r-nav__drawer{display:none}
+    r-navbar:not(.is-folded) :is(.r-nav__brand,.r-nav__links){flex:none;white-space:nowrap}
+    .r-nav__action{flex:none;white-space:nowrap}
+  }
   @media (prefers-reduced-motion:reduce){r-navbar,r-navbar *{transition:none!important}}
 </style>

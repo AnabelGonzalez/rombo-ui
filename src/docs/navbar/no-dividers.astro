@@ -1,0 +1,25 @@
+---
+import Navbar from 'rombo/components/Navbar.astro';
+import Button from 'rombo/components/Button.astro';
+
+const links = [
+  { label: 'Sessions', href: '#' },
+  { label: 'Classes', href: '#' },
+  { label: 'About', href: '#' },
+];
+---
+<div class="frame r-box">
+  <div class="scroller" tabindex="0" aria-label="Sample page">
+    <Navbar brand="Still Room" links={links} drawerDividers={false} scrollTarget=".scroller">
+      <Button slot="action" variant="primary">Book</Button>
+      <Button slot="drawer" variant="primary" block>Book</Button>
+    </Navbar>
+    <div class="fill"></div>
+  </div>
+</div>
+
+<style>
+  .frame{width:100%;overflow:hidden;border:0}
+  .scroller{height:300px;overflow:auto;background:var(--page)}
+  .fill{height:800px}
+</style>

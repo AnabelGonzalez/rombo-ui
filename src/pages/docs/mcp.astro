@@ -18,6 +18,15 @@ npm run dev`;
 const localTest = `# In a second terminal (adjust port if Wrangler prints another, e.g. 8788)
 MCP_URL=http://localhost:8787/mcp npm --prefix mcp test`;
 const claudeCode = `claude mcp add --transport http rombo-ui ${endpoint}`;
+const claudePlugin = `claude plugin marketplace add AnabelGonzalez/rombo-ui
+claude plugin install rombo-ui@rombo-ui`;
+const codex = `codex mcp add rombo-ui --url ${endpoint}`;
+const antigravity = `agy mcp add rombo-ui ${endpoint}`;
+const antigravityConfig = `{
+  "mcpServers": {
+    "rombo-ui": { "url": "${endpoint}" }
+  }
+}`;
 const cursor = `{
   "mcpServers": {
     "rombo-ui": { "url": "${endpoint}" }
@@ -64,6 +73,14 @@ const vscode = `{
   <p>Point your client at <code>{endpoint}</code> (replace with the port Wrangler printed if running locally).</p>
   <h3>Claude Code</h3>
   <Code code={claudeCode} />
+  <p>Or install the plugin bundle (hosted MCP server + <code>SKILL.md</code>) straight from GitHub:</p>
+  <Code code={claudePlugin} />
+  <h3>OpenAI Codex</h3>
+  <Code code={codex} />
+  <h3>Google Antigravity (<code>agy</code>)</h3>
+  <Code code={antigravity} />
+  <p>Or add this to <code>~/.gemini/config/mcp_config.json</code> (global) or <code>.agents/mcp_config.json</code> (project):</p>
+  <Code code={antigravityConfig} />
   <h3>Cursor</h3>
   <p>Add this to <code>.cursor/mcp.json</code>:</p>
   <Code code={cursor} />

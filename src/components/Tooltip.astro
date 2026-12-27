@@ -1,6 +1,7 @@
 ---
 /**
  * Tooltip: lightweight hover and focus hint positioned above or below its trigger.
+ * Long text wraps, and the tooltip shifts sideways to stay inside the screen.
  */
 interface Props {
   text: string;
@@ -17,6 +18,7 @@ const id = 'tip-' + Math.random().toString(36).slice(2, 8);
 </r-tip>
 <script>
   class RTip extends HTMLElement {
+    private ac?: AbortController;
     connectedCallback() {
       const id = this.dataset.tipId;
       const trig = this.querySelector<HTMLElement>('.r-tip__trig');
@@ -26,19 +28,34 @@ const id = 'tip-' + Math.random().toString(36).slice(2, 8);
       if (!cur.split(/\s+/).includes(id)) {
         target.setAttribute('aria-describedby', cur ? `${cur} ${id}` : id);
       }
+      const pop = this.querySelector<HTMLElement>('.r-tip__pop');
+      if (!pop) return;
+      // Nudge the tooltip back inside the screen. The arrow moves the other way, so it keeps pointing at the trigger.
+      const place = () => {
+        const box = this.getBoundingClientRect(), half = pop.offsetWidth / 2, mid = box.left + box.width / 2, edge = 8;
+        const over = mid + half - (document.documentElement.clientWidth - edge);
+        pop.style.setProperty('--x', `${Math.max(edge - (mid - half), Math.min(0, -over))}px`);
+      };
+      this.ac?.abort();
+      this.ac = new AbortController();
+      this.addEventListener('pointerenter', place, { signal: this.ac.signal });
+      this.addEventListener('focusin', place, { signal: this.ac.signal });
     }
+    disconnectedCallback() { this.ac?.abort(); }
   }
   if (!customElements.get('r-tip')) customElements.define('r-tip', RTip);
 </script>
 <style is:global>
   r-tip.r-tip { position: relative; display: inline-flex; align-items: center; }
   .r-tip__trig { display: inline-flex; }
-  .r-tip__pop { position: absolute; left: 50%; z-index: 40; padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--page); font: 500 13px/1.25 var(--font-sans); white-space: nowrap; pointer-events: none; opacity: 0; box-shadow: var(--shadow-soft); transition: opacity var(--duration-fast), transform var(--duration-fast) var(--ease-glide); }
-  .r-tip__pop::after { content: ""; position: absolute; left: 50%; translate: -50% 0; border-inline: 5px solid transparent; }
-  .r-tip--top .r-tip__pop { bottom: calc(100% + 10px); transform: translate(-50%, 4px); }
+  .r-tip__pop { --x: 0px; position: absolute; left: 50%; z-index: 40; display: none; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--page); font: 500 13px/1.35 var(--font-sans); text-align: center; white-space: normal; overflow-wrap: anywhere; pointer-events: none; opacity: 0; box-shadow: var(--shadow-soft); transition: opacity var(--duration-fast), translate var(--duration-fast) var(--ease-glide), display var(--duration-fast) allow-discrete; }
+  .r-tip__pop::after { content: ""; position: absolute; left: clamp(10px, calc(50% - var(--x)), calc(100% - 10px)); translate: -50% 0; border-inline: 5px solid transparent; }
+  .r-tip--top .r-tip__pop { --y: 4px; bottom: calc(100% + 10px); translate: calc(-50% + var(--x)) var(--y); }
   .r-tip--top .r-tip__pop::after { top: 100%; border-top: 5px solid var(--ink); }
-  .r-tip--bottom .r-tip__pop { top: calc(100% + 10px); transform: translate(-50%, -4px); }
+  .r-tip--bottom .r-tip__pop { --y: -4px; top: calc(100% + 10px); translate: calc(-50% + var(--x)) var(--y); }
   .r-tip--bottom .r-tip__pop::after { bottom: 100%; border-bottom: 5px solid var(--ink); }
-  .r-tip:hover .r-tip__pop, .r-tip:focus-within .r-tip__pop { opacity: 1; transform: translate(-50%, 0); }
+  /* Hidden tooltips are not laid out, so they never make the page scroll sideways. */
+  .r-tip:hover .r-tip__pop, .r-tip:focus-within .r-tip__pop { display: block; opacity: 1; translate: calc(-50% + var(--x)) 0; }
+  @starting-style { .r-tip:hover .r-tip__pop, .r-tip:focus-within .r-tip__pop { opacity: 0; translate: calc(-50% + var(--x)) var(--y); } }
   @media (prefers-reduced-motion: reduce) { .r-tip__pop { transition: none !important; } }
 </style>

@@ -1,0 +1,18 @@
+---
+import Tabs from 'rombo/components/Tabs.astro';
+---
+<Tabs label="Account settings" items={[
+  { label: 'Profile', slot: 'profile' },
+  { label: 'Notifications', slot: 'notifications' },
+  { label: 'Billing', slot: 'billing' },
+  { label: 'Connected apps', slot: 'apps' },
+  { label: 'Security', slot: 'security' },
+  { label: 'Language and region', slot: 'language' },
+]}>
+  <p slot="profile">Your name, photo and short bio.</p>
+  <p slot="notifications">Choose what reaches your inbox and what stays quiet.</p>
+  <p slot="billing">Your plan, invoices and payment method.</p>
+  <p slot="apps">Calendars and tools linked to your account.</p>
+  <p slot="security">Password, passkeys and signed-in devices.</p>
+  <p slot="language">Language, time zone and date format.</p>
+</Tabs>

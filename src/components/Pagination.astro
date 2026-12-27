@@ -1,6 +1,7 @@
 ---
 /**
  * Pagination: accessible page navigation with previous, numbered pages, and next links.
+ * On small screens Previous and Next become arrows and long lists show fewer numbers, so everything stays in view.
  */
 interface Props {
   current: number;
@@ -23,15 +24,22 @@ if (total <= 7) {
   if (end < total - 1) pages.push('gap');
   pages.push(total);
 }
+// Numbers that can hide on small screens: the gap beside them already stands for skipped pages.
+// The current page keeps its neighbours unless there is a gap on both sides.
+const gapBefore = pages[1] === 'gap', gapAfter = pages[pages.length - 2] === 'gap';
+const isExtra = (n: number) =>
+  n !== 1 && n !== total && n !== current &&
+  (n < current ? gapBefore : gapAfter) &&
+  (Math.abs(n - current) > 1 || (gapBefore && gapAfter));
 const href = (n: number) => `${baseUrl}${n}`;
 ---
 <nav class:list={['r-pages', cls]} aria-label={label} {...rest}>
   {current > 1
-    ? <a class="r-btn r-btn--sm r-btn--ghost" href={href(current - 1)} aria-label="Previous page"><span class="r-icon r-icon--sm r-i-previous" aria-hidden="true"></span>Prev</a>
-    : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true"><span class="r-icon r-icon--sm r-i-previous" aria-hidden="true"></span>Prev</span>}
+    ? <a class="r-btn r-btn--sm r-btn--ghost" href={href(current - 1)} aria-label="Previous page"><span class="r-icon r-icon--sm r-i-previous" aria-hidden="true"></span><span class="r-pages__word">Prev</span></a>
+    : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true"><span class="r-icon r-icon--sm r-i-previous" aria-hidden="true"></span><span class="r-pages__word">Prev</span></span>}
   <ol>
     {pages.map((p) => (
-      <li>
+      <li class:list={[p !== 'gap' && isExtra(p) && 'r-pages__extra']}>
         {p === 'gap'
           ? <span class="r-pages__gap" aria-hidden="true">…</span>
           : <a class:list={['r-btn r-btn--sm r-pages__num', p === current ? 'r-btn--primary' : 'r-btn--ghost']} href={href(p)} aria-current={p === current ? 'page' : undefined}>{p}</a>}
@@ -39,15 +47,23 @@ const href = (n: number) => `${baseUrl}${n}`;
     ))}
   </ol>
   {current < total
-    ? <a class="r-btn r-btn--sm r-btn--ghost" href={href(current + 1)} aria-label="Next page">Next<span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></a>
-    : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true">Next<span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></span>}
+    ? <a class="r-btn r-btn--sm r-btn--ghost" href={href(current + 1)} aria-label="Next page"><span class="r-pages__word">Next</span><span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></a>
+    : <span class="r-btn r-btn--sm r-btn--ghost" aria-disabled="true"><span class="r-pages__word">Next</span><span class="r-icon r-icon--sm r-i-next" aria-hidden="true"></span></span>}
 </nav>
 <style is:global>
-  .r-pages { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; max-width: 100%; overflow-x: auto; }
+  .r-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: 100%; }
   .r-pages ol { display: flex; align-items: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
   .r-pages .r-btn { white-space: nowrap; flex: none; }
   .r-pages .r-btn--ghost[aria-disabled=true] { border-color: transparent; }
   .r-pages__num { min-width: 36px; padding: 0 10px; font-variant-numeric: tabular-nums; }
   .r-pages__gap { display: inline-grid; place-items: center; min-width: 28px; color: var(--ink-muted); font-size: 14px; user-select: none; }
-  @media (max-width: 480px) { .r-pages .r-btn--sm { padding-inline: 10px; } }
+  @media (max-width: 560px) {
+    .r-pages > .r-btn { width: 36px; padding: 0; }
+    .r-pages__word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .r-pages__extra { display: none; }
+    .r-pages ol { flex: 1 1 0; min-width: min-content; justify-content: center; gap: 2px; }
+    .r-pages li { flex: 1 1 28px; max-width: 44px; }
+    .r-pages .r-pages__num { width: 100%; min-width: 28px; padding: 0 4px; }
+    .r-pages__gap { width: 100%; min-width: 20px; }
+  }
 </style>

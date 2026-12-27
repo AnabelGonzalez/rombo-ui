@@ -102,12 +102,12 @@ const { columns = [], rows = [], caption, stickyFirstColumn = true, class: cls, 
   .is-sticky-col .r-cmp { border-collapse: separate; border-spacing: 0; }
   .is-sticky-col .r-cmp__cap span { position: sticky; left: 18px; display: inline-block; max-width: calc(100cqi - 36px); }
   .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat) { position: sticky; left: 0; z-index: 1; min-width: min(140px, 44cqi); background: var(--surface); overflow-wrap: anywhere; }
-  .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat)::after { content: ''; position: absolute; inset: 0 -12px 0 auto; width: 12px; border-left: 1px solid var(--border); pointer-events: none; }
+  .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat)::after { content: ''; position: absolute; inset: 0 -8px 0 auto; width: 8px; border-left: 1px solid var(--border); pointer-events: none; }
   /* Where scroll-driven animation is supported, the edge only shows once columns are hidden behind it.
      Keep the animation longhands: the build folds the timeline into the shorthand, which browsers reject. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat)::after { opacity: 0; background: linear-gradient(to right, color-mix(in oklab, var(--ink) 12%, transparent), transparent); animation-name: r-cmp-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(nearest inline); animation-range: 0 24px; }
+      .is-sticky-col :is(.r-cmp__feat-head, .r-cmp__feat)::after { opacity: 0; background: linear-gradient(to right, color-mix(in oklab, var(--ink) 5%, transparent), transparent); animation-name: r-cmp-edge; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(nearest inline); animation-range: 0 24px; }
     }
   }
   @keyframes r-cmp-edge { to { opacity: 1; } }

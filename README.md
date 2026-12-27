@@ -34,7 +34,7 @@ import Button from 'rombo/components/Button.astro';
 </html>
 ```
 
-Run `npx rombo-ui list` to see all 53 components.
+Run `npx rombo-ui list` to see all 50+ components.
 
 ## Themes
 
@@ -57,6 +57,25 @@ https://mcp.romboui.com/mcp
 claude mcp add --transport http rombo-ui https://mcp.romboui.com/mcp
 ```
 
+Or install the full Claude Code plugin (MCP server + agent skill):
+
+```sh
+claude plugin marketplace add AnabelGonzalez/rombo-ui
+claude plugin install rombo-ui@rombo-ui
+```
+
+**OpenAI Codex:**
+
+```sh
+codex mcp add rombo-ui --url https://mcp.romboui.com/mcp
+```
+
+**Google Antigravity (`agy`):**
+
+```sh
+agy mcp add rombo-ui https://mcp.romboui.com/mcp
+```
+
 **Cursor** (`.cursor/mcp.json`):
 
 ```json
@@ -65,6 +84,12 @@ claude mcp add --transport http rombo-ui https://mcp.romboui.com/mcp
     "rombo-ui": { "url": "https://mcp.romboui.com/mcp" }
   }
 }
+```
+
+**Agent skill (`SKILL.md`):**
+
+```sh
+npx skills add AnabelGonzalez/rombo-ui
 ```
 
 ## Feedback
