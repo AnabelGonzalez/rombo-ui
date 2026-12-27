@@ -337,7 +337,7 @@ if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
   console.log(`Rombo UI v${registry.version}
 
 Usage:
-  rombo-ui init                  Copy rombo.css, self-hosted fonts (Onest, Newsreader, IBM Plex Sans), and add tsconfig alias
+  rombo-ui init                  Copy rombo.css, self-hosted fonts (Onest, EB Garamond, IBM Plex Sans), and add tsconfig alias
   rombo-ui add <names...>        Copy one or more blocks/components and their dependencies
   rombo-ui add --all             Copy every block and component
   rombo-ui list                  List all available blocks and components

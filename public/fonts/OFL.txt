@@ -1,8 +1,8 @@
 Onest:
 Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)
 
-Newsreader:
-Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader)
+EB Garamond:
+Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
 
 IBM Plex Sans:
 Copyright 2019 IBM Corp. All rights reserved.

@@ -41,12 +41,12 @@ const base = {
     // {origin} is filled in by the MCP server with its own address, which also serves the font files.
     'Fonts (self-hosted, SIL OFL 1.1): download all 10 font files into public/fonts/ (rombo.css declares all three @font-face families, so keeping all 10 prevents Vite missing-asset build warnings). Required default (Onest): ' +
       [400, 500, 600].map((w) => `{origin}/fonts/onest-latin-${w}-normal.woff2`).join(', ') +
-      '. Editorial preset (Newsreader): ' +
+      '. Editorial preset (EB Garamond): ' +
       [
-        '{origin}/fonts/newsreader-latin-400-normal.woff2',
-        '{origin}/fonts/newsreader-latin-400-italic.woff2',
-        '{origin}/fonts/newsreader-latin-500-normal.woff2',
-        '{origin}/fonts/newsreader-latin-600-normal.woff2',
+        '{origin}/fonts/eb-garamond-latin-400-normal.woff2',
+        '{origin}/fonts/eb-garamond-latin-400-italic.woff2',
+        '{origin}/fonts/eb-garamond-latin-500-normal.woff2',
+        '{origin}/fonts/eb-garamond-latin-600-normal.woff2',
       ].join(', ') +
       '. Technical preset (IBM Plex Sans): ' +
       [400, 500, 600].map((w) => `{origin}/fonts/ibm-plex-sans-latin-${w}-normal.woff2`).join(', ') +
@@ -61,21 +61,21 @@ const base = {
       url: `{origin}/fonts/onest-latin-${w}-normal.woff2`,
     })),
     ...[400, 500, 600].map((w) => ({
-      family: 'Newsreader',
+      family: 'EB Garamond',
       weight: w,
       preset: 'editorial',
       optional: true,
-      path: `public/fonts/newsreader-latin-${w}-normal.woff2`,
-      url: `{origin}/fonts/newsreader-latin-${w}-normal.woff2`,
+      path: `public/fonts/eb-garamond-latin-${w}-normal.woff2`,
+      url: `{origin}/fonts/eb-garamond-latin-${w}-normal.woff2`,
     })),
     {
-      family: 'Newsreader',
+      family: 'EB Garamond',
       weight: 400,
       style: 'italic',
       preset: 'editorial',
       optional: true,
-      path: 'public/fonts/newsreader-latin-400-italic.woff2',
-      url: '{origin}/fonts/newsreader-latin-400-italic.woff2',
+      path: 'public/fonts/eb-garamond-latin-400-italic.woff2',
+      url: '{origin}/fonts/eb-garamond-latin-400-italic.woff2',
     },
     ...[400, 500, 600].map((w) => ({
       family: 'IBM Plex Sans',
@@ -196,7 +196,7 @@ const guides = {
       '',
       '### Design presets (`data-preset` on `<html>` or any wrapper)',
       '- `soft` (default): Onest rounded sans, large radii (`--radius: 12px`), relaxed spacing',
-      '- `editorial`: Newsreader serif display headings (`--font-display`) + Onest body, minimal corners (`--radius: 4px`), generous vertical rhythm',
+      '- `editorial`: EB Garamond serif display headings (`--font-display`) + Onest body, minimal corners (`--radius: 4px`), generous vertical rhythm',
       '- `technical`: IBM Plex Sans (`--font-sans` & `--font-display`), small corners (`--radius: 6px`), compact spacing',
       '',
       '### Custom themes',

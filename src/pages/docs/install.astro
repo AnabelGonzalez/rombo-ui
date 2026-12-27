@@ -28,7 +28,7 @@ const tree = `src/rombo/
   components/   .astro files from src/components
   lib/          helpers from src/lib
   styles/       rombo.css
-public/fonts/   all 10 self-hosted .woff2 font files (Onest, Newsreader, IBM Plex Sans) + OFL.txt`;
+public/fonts/   all 10 self-hosted .woff2 font files (Onest, EB Garamond, IBM Plex Sans) + OFL.txt`;
 const tsconfig = `{
   "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
@@ -41,7 +41,7 @@ const tsconfig = `{
   <p>Rombo UI copies source files directly into your project so you own and can edit everything. Tested with Astro 7.</p>
 
   <h2 id="init">1. Initialize Rombo UI</h2>
-  <p>Run this in your Astro project directory. It adds <code>rombo.css</code>, all 10 self-hosted font files (Onest, Newsreader, and IBM Plex Sans), and the <code>rombo/*</code> path alias in <code>tsconfig.json</code>.</p>
+  <p>Run this in your Astro project directory. It adds <code>rombo.css</code>, all 10 self-hosted font files (Onest, EB Garamond, and IBM Plex Sans), and the <code>rombo/*</code> path alias in <code>tsconfig.json</code>.</p>
   <Code code={cliInit} />
 
   <h2 id="add">2. Add components</h2>
@@ -68,5 +68,5 @@ const tsconfig = `{
   <Code code={tsconfig} />
 
   <h3>Self-hosted fonts &amp; licence</h3>
-  <p>Rombo UI self-hosts <strong>Onest</strong> (<code>soft</code>), <strong>Newsreader</strong> (<code>editorial</code>), and <strong>IBM Plex Sans</strong> (<code>technical</code>) locally from <code>public/fonts/</code> with zero external Google Fonts requests. All three are licensed under the <a href="/fonts/OFL.txt">SIL Open Font License 1.1</a>; keep <code>public/fonts/OFL.txt</code> alongside the font files when redistributing. Browsers only download the font files used by your active preset, or you can swap in your own self-hosted typeface by overriding <code>--font-sans</code> and <code>--font-display</code> after importing <code>rombo.css</code>.</p>
+  <p>Rombo UI self-hosts <strong>Onest</strong> (<code>soft</code>), <strong>EB Garamond</strong> (<code>editorial</code>), and <strong>IBM Plex Sans</strong> (<code>technical</code>) locally from <code>public/fonts/</code> with zero external Google Fonts requests. All three are licensed under the <a href="/fonts/OFL.txt">SIL Open Font License 1.1</a>; keep <code>public/fonts/OFL.txt</code> alongside the font files when redistributing. Browsers only download the font files used by your active preset, or you can swap in your own self-hosted typeface by overriding <code>--font-sans</code> and <code>--font-display</code> after importing <code>rombo.css</code>.</p>
 </Docs>

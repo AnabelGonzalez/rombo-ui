@@ -208,7 +208,7 @@ const intentRules: IntentRule[] = [
   {
     match: /\b(blog|articles?|post\s*list|news|magazine)\b/i,
     boost: { card: 12, 'section-header': 10, breadcrumbs: 8, pagination: 8, badge: 6, avatar: 6, hero: 6 },
-    note: 'Tip: For a blog or editorial site, wrap article body copy in `.r-prose` (call `get_guide("layout")`) and consider `data-preset="editorial"` (Newsreader display font).',
+    note: 'Tip: For a blog or editorial site, wrap article body copy in `.r-prose` (call `get_guide("layout")`) and consider `data-preset="editorial"` (EB Garamond display font).',
   },
   {
     match: /\b(restaurant|cafe|bakery|bistro|hospitality|hotel)\b/i,

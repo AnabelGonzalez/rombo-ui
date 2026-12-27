@@ -117,7 +117,7 @@ Add this address to your AI assistant as a remote MCP server:
 Tools: search_components, get_component_docs, get_component_files, get_components, get_guide.
 Fonts (SIL OFL 1.1):
   Default (soft): <origin>/fonts/onest-latin-400-normal.woff2 (also 500, 600)
-  Editorial preset: <origin>/fonts/newsreader-latin-400-normal.woff2 (also 400-italic, 500, 600)
+  Editorial preset: <origin>/fonts/eb-garamond-latin-400-normal.woff2 (also 400-italic, 500, 600)
   Technical preset: <origin>/fonts/ibm-plex-sans-latin-400-normal.woff2 (also 500, 600)
   Licence: <origin>/fonts/OFL.txt
 Free and open source under the MIT licence.`;

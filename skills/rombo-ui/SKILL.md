@@ -54,7 +54,7 @@ Machine-readable docs are also available at `/llms.txt`, `/llms-full.txt`, and `
    ```
 4. Self-host fonts in `public/fonts/` (SIL OFL 1.1, never load from Google Fonts):
    - Default (`soft`): `onest-latin-{400,500,600}-normal.woff2`
-   - `editorial` preset: add `newsreader-latin-{400,500,600}-normal.woff2` and `newsreader-latin-400-italic.woff2`
+   - `editorial` preset: add `eb-garamond-latin-{400,500,600}-normal.woff2` and `eb-garamond-latin-400-italic.woff2`
    - `technical` preset: add `ibm-plex-sans-latin-{400,500,600}-normal.woff2`
 
 ## 3. Themes, presets, and tokens
@@ -63,7 +63,7 @@ Machine-readable docs are also available at `/llms.txt`, `/llms-full.txt`, and `
 - **Modes** (`data-mode`): `light` or `dark` (works on `<html>` or any wrapper section).
 - **Design presets** (`data-preset`):
   - `soft`: Onest rounded sans, `--radius: 12px`, relaxed spacing.
-  - `editorial`: Newsreader serif `--font-display` + Onest body, `--radius: 4px`, generous vertical rhythm.
+  - `editorial`: EB Garamond serif `--font-display` + Onest body, `--radius: 4px`, generous vertical rhythm.
   - `technical`: IBM Plex Sans, `--radius: 6px`, compact spacing.
 - **Custom brand theme (2 lines of CSS)**:
   ```css
