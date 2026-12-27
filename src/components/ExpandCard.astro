@@ -25,20 +25,29 @@ const { title, subtitle, class: cls, ...rest } = Astro.props;
     connectedCallback() {
       if (this.dataset.ready) return; this.dataset.ready = '1';
       const card = this.querySelector<HTMLElement>('.r-xcard__card')!, dlg = this.querySelector('dialog')!;
-      const name = (el: HTMLElement, on: boolean) => {
+      const root = document.documentElement;
+      const name = (el: HTMLElement, on: boolean, art = true) => {
         el.style.viewTransitionName = on ? 'r-xbox' : '';
-        el.querySelector<HTMLElement>('.r-xcard__media')!.style.viewTransitionName = on ? 'r-xart' : '';
+        el.querySelector<HTMLElement>('.r-xcard__media')!.style.viewTransitionName = on && art ? 'r-xart' : '';
       };
       // Round only the media corners that touch an outer corner of the card or modal.
       const corners = (el: HTMLElement) => {
         const m = el.querySelector<HTMLElement>('.r-xcard__media')!.getBoundingClientRect(), b = el.getBoundingClientRect();
         const r = getComputedStyle(card).borderTopLeftRadius, near = (a: number, c: number) => Math.abs(a - c) < 2;
         const top = near(m.top, b.top), bottom = near(m.bottom, b.bottom), left = near(m.left, b.left), right = near(m.right, b.right);
-        document.documentElement.style.setProperty('--r-xart-r', [top && left, top && right, bottom && right, bottom && left].map((on) => (on ? r : '0')).join(' '));
+        root.style.setProperty('--r-xbox-r', r);
+        root.style.setProperty('--r-xbox-bg', getComputedStyle(dlg.querySelector('.r-xcard__body')!).backgroundColor);
+        root.style.setProperty('--r-xart-r', [top && left, top && right, bottom && right, bottom && left].map((on) => (on ? r : '0')).join(' '));
       };
       const big = dlg.querySelector<HTMLElement>('.r-xcard__big')!;
       card.addEventListener('click', () => { name(card, true); withViewTransition(() => { name(card, false); name(dlg, true); dlg.showModal(); corners(big); }).finished.then(() => name(dlg, false)); });
-      const shut = () => { if (!dlg.open) return; name(dlg, true); withViewTransition(() => { name(dlg, false); dlg.close(); name(card, true); corners(card); }).finished.then(() => { name(card, false); card.focus(); }); };
+      const shut = () => {
+        if (!dlg.open) return;
+        // If the modal is scrolled, its image is partly out of view, so fade the whole card instead of moving the image.
+        const art = dlg.scrollTop < 2;
+        name(dlg, true, art); root.classList.add('r-xcard-closing');
+        withViewTransition(() => { name(dlg, false); corners(card); dlg.close(); name(card, true, art); }).finished.then(() => { root.classList.remove('r-xcard-closing'); name(card, false); card.focus(); });
+      };
       dlg.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', shut));
       dlg.addEventListener('cancel', (e) => { e.preventDefault(); shut(); });
       dlg.addEventListener('click', (e) => { if (e.target === dlg) shut(); });
@@ -63,8 +72,17 @@ const { title, subtitle, class: cls, ...rest } = Astro.props;
   .r-xcard__body h2{margin:0;font:600 26px/1.15 var(--font-sans)}.r-xcard__body p{margin:0;color:var(--ink-muted)}
   .r-xcard__x{position:absolute;top:6px;right:6px}
   ::view-transition-group(r-xbox),::view-transition-group(r-xart){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+  /* The box is a plain surface that resizes. Snapshots keep their own proportions and are clipped to it, so they never spill outside. */
+  ::view-transition-group(r-xbox){overflow:clip;border-radius:var(--r-xbox-r,12px);background:var(--r-xbox-bg,var(--surface))}
   ::view-transition-group(r-xart){overflow:clip;border-radius:var(--r-xart-r,12px)}
-  ::view-transition-old(r-xbox),::view-transition-new(r-xbox),::view-transition-old(r-xart),::view-transition-new(r-xart){width:100%;height:100%;object-fit:cover;object-position:top}
-  ::view-transition-old(r-xbox),::view-transition-old(r-xart){animation:none;opacity:0}::view-transition-new(r-xbox),::view-transition-new(r-xart){animation:none;opacity:1}
+  ::view-transition-old(r-xbox),::view-transition-new(r-xbox){width:100%;height:auto}
+  ::view-transition-old(r-xart),::view-transition-new(r-xart){width:100%;height:100%;object-fit:cover}
+  ::view-transition-old(r-xbox){animation:r-xcard-out .12s both}::view-transition-new(r-xbox){animation:r-xcard-in .2s .08s both}
+  /* Both ways, the image shown while moving is the modal's, which is the larger one. The card's own crop fades in at the end. */
+  ::view-transition-old(r-xart){animation:none;opacity:0}::view-transition-new(r-xart){animation:none;opacity:1}
+  .r-xcard-closing::view-transition-old(r-xart){opacity:1}.r-xcard-closing::view-transition-new(r-xart){animation:r-xcard-in .12s .2s both;mix-blend-mode:normal}
+  /* The card's text sits at its bottom edge, so anchor it there to keep it clear of the image. */
+  .r-xcard-closing::view-transition-new(r-xbox){top:auto;bottom:0}
+  @keyframes r-xcard-in{from{opacity:0}}@keyframes r-xcard-out{to{opacity:0}}
   @media (max-width:560px){.r-xcard__big{grid-template-columns:minmax(0,1fr)}.r-xcard__big .r-xcard__media{min-height:0;aspect-ratio:1}.r-xcard__body{padding:20px}.r-xcard__x{background:var(--surface)}}
 </style>
