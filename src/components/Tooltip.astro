@@ -48,7 +48,7 @@ const id = 'tip-' + Math.random().toString(36).slice(2, 8);
 <style is:global>
   r-tip.r-tip { position: relative; display: inline-flex; align-items: center; }
   .r-tip__trig { display: inline-flex; }
-  .r-tip__pop { --x: 0px; position: absolute; left: 50%; z-index: 40; display: none; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: 6px 10px; border-radius: var(--radius-sm); background: var(--ink); color: var(--page); font: 500 13px/1.35 var(--font-sans); text-align: center; white-space: normal; overflow-wrap: anywhere; pointer-events: none; opacity: 0; box-shadow: var(--shadow-soft); transition: opacity var(--duration-fast), translate var(--duration-fast) var(--ease-glide), display var(--duration-fast) allow-discrete; }
+  .r-tip__pop { --x: 0px; position: absolute; left: 50%; z-index: 40; display: none; box-sizing: border-box; width: max-content; max-width: min(280px, calc(100vw - 16px)); padding: 6px 10px; border-radius: var(--radius-control,var(--radius-sm)); background: var(--ink); color: var(--page); font: 500 13px/1.35 var(--font-sans); text-align: center; white-space: normal; overflow-wrap: anywhere; pointer-events: none; opacity: 0; box-shadow: var(--shadow-soft); transition: opacity var(--duration-fast), translate var(--duration-fast) var(--ease-glide), display var(--duration-fast) allow-discrete; }
   .r-tip__pop::after { content: ""; position: absolute; left: clamp(10px, calc(50% - var(--x)), calc(100% - 10px)); translate: -50% 0; border-inline: 5px solid transparent; }
   .r-tip--top .r-tip__pop { --y: 4px; bottom: calc(100% + 10px); translate: calc(-50% + var(--x)) var(--y); }
   .r-tip--top .r-tip__pop::after { top: 100%; border-top: 5px solid var(--ink); }

@@ -63,7 +63,7 @@ Machine-readable docs are also available at `/llms.txt`, `/llms-full.txt`, and `
 - **Modes** (`data-mode`): `light` or `dark` (works on `<html>` or any wrapper section).
 - **Design presets** (`data-preset`):
   - `soft`: Onest rounded sans, `--radius: 12px`, relaxed spacing.
-  - `editorial`: EB Garamond serif `--font-display` + Onest body, `--radius: 4px`, generous vertical rhythm.
+  - `editorial`: EB Garamond serif `--font-display` + Onest body, pill controls (`--radius-control`), round cards (`--radius: 28px`), generous vertical rhythm.
   - `technical`: IBM Plex Sans, `--radius: 6px`, compact spacing.
 - **Custom brand theme (2 lines of CSS)**:
   ```css
@@ -73,7 +73,7 @@ Machine-readable docs are also available at `/llms.txt`, `/llms-full.txt`, and `
   }
   ```
   All surface, tint, border, and high-contrast ink tokens are derived automatically in light and dark mode with `color-mix()`.
-- **Custom button radius**: override `--radius-btn` (for example `999px` for pill buttons or `4px` for sharp buttons) without changing card corners.
+- **Custom button radius**: override `--radius-btn` (for example `999px` for pill buttons or `4px` for sharp buttons) without changing card corners. Use `--radius-control` to change buttons, inputs, selects, button groups, and badges together.
 
 ## 4. Layout and typography utilities
 

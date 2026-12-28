@@ -65,7 +65,7 @@ const { tone = 'match', position = 'fixed', class: cls, ...rest } = Astro.props;
   .r-toast__wrap.is-off .r-toast{translate:0 20px;scale:.95}
   /* text-box trims the space above the capitals and below the baseline, so the text centres on the icon in every browser. */
   .r-toast p{flex:1;margin:0;font:500 16px/1.3 var(--font-sans);text-box:trim-both cap alphabetic}
-  .r-toast button{min-height:44px;padding:0 12px;border:0;border-radius:var(--radius);background:none;color:inherit;font:500 16px var(--font-sans);cursor:pointer}
+  .r-toast button{min-height:44px;padding:0 12px;border:0;border-radius:var(--radius-control,var(--radius));background:none;color:inherit;font:500 16px var(--font-sans);cursor:pointer}
   .r-toast button:hover{background:#8883}.r-toast .r-toast__x{width:44px;padding:0;display:grid;place-items:center}
   [data-tone=contrast] .r-toast :focus-visible{outline-color:var(--page)}
   .r-toast__dot{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-full);background:var(--primary);color:var(--on-color)}

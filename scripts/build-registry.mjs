@@ -196,7 +196,7 @@ const guides = {
       '',
       '### Design presets (`data-preset` on `<html>` or any wrapper)',
       '- `soft` (default): Onest rounded sans, large radii (`--radius: 12px`), relaxed spacing',
-      '- `editorial`: EB Garamond serif display headings (`--font-display`) + Onest body, minimal corners (`--radius: 4px`), generous vertical rhythm',
+      '- `editorial`: EB Garamond serif display headings (`--font-display`) + Onest body, pill buttons, fields, and badges (`--radius-control`), round cards (`--radius: 28px`), generous vertical rhythm',
       '- `technical`: IBM Plex Sans (`--font-sans` & `--font-display`), small corners (`--radius: 6px`), compact spacing',
       '',
       '### Custom themes',
@@ -207,7 +207,7 @@ const guides = {
       '- Theme colours: `--primary`, `--accent`, `--on-color`',
       '- Surfaces & ink: `--page`, `--panel`, `--surface`, `--tint`, `--on-tint`, `--border`, `--border-strong`, `--ink`, `--ink-muted`',
       '- Status: `--success`, `--warning`, `--danger`, `--success-ink`, `--danger-ink`',
-      '- Typography & geometry: `--font-sans` (Onest), `--font-display` (defaults to `--font-sans`), `--font-mono`, `--container` (1280px), `--radius-sm` (6px), `--radius` (12px), `--radius-btn` (defaults to `--radius`; override for pill or sharp buttons without changing cards), `--radius-full` (999px)',
+      '- Typography & geometry: `--font-sans` (Onest), `--font-display` (defaults to `--font-sans`), `--font-mono`, `--container` (1280px), `--radius-sm` (6px), `--radius` (12px), `--radius-btn` (defaults to `--radius`; override for pill or sharp buttons without changing cards), `--radius-control` (unset; sets the corners of buttons, inputs, selects, button groups, and badges together), `--radius-full` (999px)',
     ].join('\n'),
   },
   icons: {

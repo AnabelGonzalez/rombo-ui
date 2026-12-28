@@ -28,7 +28,7 @@ export const GET: APIRoute = () => {
     '```',
     '',
     '- Import `rombo/styles/rombo.css` once in your base layout, set `data-theme`, `data-mode`, and optional `data-preset` (`soft`, `editorial`, `technical`) on `<html>`, and add `class="r-root r-m-0"` to `<body>`.',
-    '- Core CSS tokens: `--primary`, `--accent`, `--page`, `--panel`, `--surface`, `--tint`, `--border`, `--border-strong`, `--ink`, `--ink-muted`, `--container`, `--font-display`, `--radius`, `--radius-btn`, `--scroll-offset`.',
+    '- Core CSS tokens: `--primary`, `--accent`, `--page`, `--panel`, `--surface`, `--tint`, `--border`, `--border-strong`, `--ink`, `--ink-muted`, `--container`, `--font-display`, `--radius`, `--radius-btn`, `--radius-control`, `--scroll-offset`.',
     '- Layout utilities: `.r-container`, `.r-section`, `.r-split`, `.r-grid`, `.r-stack`, `.r-row`, `.r-media`, `.r-surface`, `.r-prose`, `.r-text-{left,center,right}`, `.r-justify-{start,center,end,between}`, `.r-scroll-mt`, `.r-p-*`, `.r-mt-*`, `.r-gap-*`.',
     '- MCP server: run `cd mcp && npm install && npm run dev` (default `http://localhost:8787/mcp`). `get_components` returns deduplicated files in both `structuredContent` and text by default (pass `compact: true` to omit JSON from text). Requesting `icon` works across all component tools and the CLI.',
     ...(mcpUrl ? [`- Hosted MCP server: ${mcpUrl}`] : []),

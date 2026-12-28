@@ -95,7 +95,7 @@ const hasDrawerExtra = Astro.slots.has('drawer');
   .r-nav--full .r-nav__bar{max-width:var(--container);margin-inline:auto;padding:18px var(--container-px,clamp(16px,4vw,32px))}
   .r-nav--full .r-nav__drawer>div{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--container-px,clamp(16px,4vw,32px))}
   .r-nav__brand{display:inline-flex;align-items:center;margin-right:auto;color:var(--ink);text-decoration:none;font:600 18px var(--font-sans);transform-origin:left center;transition:transform .3s var(--ease-glide)}.is-small .r-nav__brand{transform:scale(.92)}
-  .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:var(--radius-btn,var(--radius));color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}
+  .r-nav__links{display:flex;gap:4px}.r-nav__links a{padding:8px 10px;border-radius:var(--radius-btn,var(--radius-control,var(--radius)));color:var(--ink);text-decoration:none;font-weight:500;transition:background .2s}.r-nav__links a:hover{background:var(--panel)}
   .r-nav__burger{display:none;position:relative}.r-nav__burger .r-icon{position:absolute;inset:0;margin:auto;transition:rotate .35s var(--ease-pop),opacity .2s,scale .35s var(--ease-pop)}
   .r-nav__ix{opacity:0;rotate:-90deg;scale:.6}.is-open .r-nav__im{opacity:0;rotate:90deg;scale:.6}.is-open .r-nav__ix{opacity:1;rotate:0deg;scale:1}
   .r-nav__drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease-glide)}.r-nav__drawer>div{overflow:hidden;padding-inline:18px}.is-open .r-nav__drawer{grid-template-rows:1fr}

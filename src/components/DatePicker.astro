@@ -291,7 +291,7 @@ const describedBy = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join
   .r-dp__month { font: 600 15px/1.2 var(--font-sans); color: var(--ink); }
   .r-dp__wk, .r-dp__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
   .r-dp__wk span { font: 600 12px/1.4 var(--font-sans); color: var(--ink-muted); padding: 4px 0; }
-  .r-dp__day { display: grid; place-items: center; height: 36px; padding: 0; border: 1.5px solid transparent; border-radius: var(--radius-sm); background: transparent; color: var(--ink); font: 500 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--duration-fast), border-color var(--duration-fast); }
+  .r-dp__day { display: grid; place-items: center; height: 36px; padding: 0; border: 1.5px solid transparent; border-radius: var(--radius-control,var(--radius-sm)); background: transparent; color: var(--ink); font: 500 14px/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; transition: background var(--duration-fast), border-color var(--duration-fast); }
   .r-dp__day:hover:not(:disabled) { background: var(--panel); }
   .r-dp__day[aria-current="date"] { border-color: var(--border-strong); font-weight: 600; }
   .r-dp__day[aria-pressed="true"] { background: var(--primary); border-color: transparent; color: var(--on-color); font-weight: 600; }

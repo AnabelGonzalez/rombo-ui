@@ -41,8 +41,9 @@ const id = 'acc-' + Math.random().toString(36).slice(2, 8);
 </script>
 <style is:global>
   r-accordion{display:grid;gap:8px}
+  /* Padding grows with the corner radius, so text stays clear of round corners. */
   .r-acc__item{transition:border-color .3s}.r-acc__item.is-open{border-color:var(--border-strong)}
-  .r-acc__item>button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:56px;padding:10px 16px;border:0;border-radius:calc(var(--radius) - 1px);background:none;color:var(--ink);text-align:left;font:500 16px/1.4 var(--font-sans);cursor:pointer}
+  .r-acc__item>button{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;min-height:56px;padding:max(10px,calc(var(--radius) - 11px)) max(16px,calc(var(--radius) - 4px));border:0;border-radius:calc(var(--radius) - 1px);background:none;color:var(--ink);text-align:left;font:500 16px/1.4 var(--font-sans);cursor:pointer}
   .r-acc__mk{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:var(--radius-full);transition:rotate .45s var(--ease-pop)}
   .r-acc__mk svg{grid-area:1/1;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .is-open .r-acc__mk{rotate:180deg}
@@ -51,7 +52,7 @@ const id = 'acc-' + Math.random().toString(36).slice(2, 8);
   .r-acc__v{transition:scale .3s;transform-origin:50% 50%;transform-box:view-box}.is-open .r-acc__v{scale:1 0}
   .r-acc__fold{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s var(--ease-glide),visibility .4s}
   .is-open .r-acc__fold{grid-template-rows:1fr;visibility:visible}.r-acc__fold>div{overflow:hidden}
-  .r-acc__fold p{margin:0;padding:0 16px 16px;color:var(--ink-muted);opacity:0;translate:0 -6px;transition:opacity .25s,translate .4s var(--ease-glide)}
+  .r-acc__fold p{margin:0;padding:0 max(16px,calc(var(--radius) - 4px)) max(16px,calc(var(--radius) - 6px));color:var(--ink-muted);opacity:0;translate:0 -6px;transition:opacity .25s,translate .4s var(--ease-glide)}
   .is-open .r-acc__fold p{opacity:1;translate:0 0;transition-delay:.08s}
   @media (prefers-reduced-motion:reduce){r-accordion *{transition:none!important}}
 </style>

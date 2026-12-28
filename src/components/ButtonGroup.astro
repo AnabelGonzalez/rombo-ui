@@ -120,6 +120,7 @@ const safeSelected = clampedSelected >= 0 && list[clampedSelected]?.disabled
     display: inline-flex;
     max-width: 100%;
     padding: 4px;
+    border-radius: var(--radius-control,var(--radius));
     background: var(--surface);
   }
   r-button-group.r-bgroup--full {
@@ -134,7 +135,7 @@ const safeSelected = clampedSelected >= 0 && list[clampedSelected]?.disabled
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    border-radius: max(4px, calc(var(--radius) - 4px));
+    border-radius: max(4px, calc(var(--radius-control,var(--radius)) - 4px));
     -webkit-mask: linear-gradient(to right, #0000, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), #0000);
     mask: linear-gradient(to right, #0000, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), #0000);
   }
@@ -144,11 +145,11 @@ const safeSelected = clampedSelected >= 0 && list[clampedSelected]?.disabled
   .r-bgroup__bar {
     width: max-content;
     min-width: 100%;
-    border-radius: max(4px, calc(var(--radius) - 4px));
+    border-radius: max(4px, calc(var(--radius-control,var(--radius)) - 4px));
   }
   .r-bgroup__bar::before {
     inset: 0;
-    border-radius: max(4px, calc(var(--radius) - 4px));
+    border-radius: max(4px, calc(var(--radius-control,var(--radius)) - 4px));
   }
   .r-bgroup__bar > button {
     display: inline-flex;
@@ -170,6 +171,6 @@ const safeSelected = clampedSelected >= 0 && list[clampedSelected]?.disabled
     cursor: not-allowed;
   }
   .r-bgroup__bar .r-seg__mark {
-    border-radius: max(4px, calc(var(--radius) - 4px));
+    border-radius: max(4px, calc(var(--radius-control,var(--radius)) - 4px));
   }
 </style>
