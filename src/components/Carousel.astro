@@ -11,7 +11,7 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
   <div class="r-car__nav">
     <div class="r-car__dots" role="group" aria-label={`Choose a slide in ${label}`}></div>
     <div class="r-car__arrows">
-      <button type="button" class="r-btn r-btn--icon" data-dir="-1" aria-label="Previous"><span class="r-icon r-i-previous" aria-hidden="true"></span></button>
+      <button type="button" class="r-btn r-btn--icon" data-dir="-1" aria-label="Previous" disabled><span class="r-icon r-i-previous" aria-hidden="true"></span></button>
       <button type="button" class="r-btn r-btn--icon" data-dir="1" aria-label="Next"><span class="r-icon r-i-next" aria-hidden="true"></span></button>
     </div>
   </div>
@@ -69,7 +69,8 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
         stops = computeStops();
         nav.hidden = stops.length <= 1;
         if (ds.length !== stops.length) {
-          dots.innerHTML = stops.map((_, i) => `<button type="button" aria-label="Position ${i + 1} of ${stops.length}"></button>`).join('');
+          const k = now();
+          dots.innerHTML = stops.map((_, i) => `<button type="button" aria-label="Position ${i + 1} of ${stops.length}" aria-current="${i === k}"></button>`).join('');
           ds = [...dots.querySelectorAll<HTMLButtonElement>('button')];
           ds.forEach((d, i) => d.addEventListener('click', () => go(i)));
         }

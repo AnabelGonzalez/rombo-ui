@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import lake2Img from '../assets/lake2.webp';
 import Base from '../layouts/Base.astro';
 import Logo from '../components/docs/Logo.astro';
 import { components, repo } from '../site/docs';
@@ -199,7 +201,7 @@ const miniFaq = [
                   data-theme-pick={t.id}
                   data-theme-name={t.name}
                   aria-label={`${t.name} theme`}
-                  aria-pressed="false"
+                  aria-pressed={t.id === 'dusk' ? 'true' : 'false'}
                 >
                   <span class="m2-swatch__a" style={`background:${t.p}`}></span>
                   <span class="m2-swatch__b" style={`background:${t.a}`}></span>
@@ -325,7 +327,17 @@ const miniFaq = [
           <div class="m2-demo-card r-box">
             <div class="m2-demo-stage m2-demo-stage--pad">
               <ExpandCard title="Tarn & Timber" subtitle="Click to expand" class="m2-mini-xcard">
-                <img slot="media" src="/mockup/lake2.webp" alt="Alpine lake at dusk" width="600" height="400" />
+                <Image
+                  slot="media"
+                  src={lake2Img}
+                  alt="Alpine lake at dusk"
+                  widths={[400, 800]}
+                  sizes="(max-width: 700px) 100vw, 240px"
+                  quality={75}
+                  format="webp"
+                  loading="lazy"
+                  decoding="async"
+                />
                 <p>Three days on foot along a quiet alpine ridge. Opens with native View Transitions and falls back cleanly when reduced motion is enabled.</p>
               </ExpandCard>
             </div>
@@ -1158,7 +1170,7 @@ const miniFaq = [
     cursor: pointer;
     display: flex;
     gap: 2px;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    transition: transform 0.15s ease;
   }
   .m2-swatch:hover {
     transform: translateY(-1px);
