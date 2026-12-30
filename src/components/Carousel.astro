@@ -31,7 +31,8 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
       });
       const [prev, next] = this.querySelectorAll<HTMLButtonElement>('[data-dir]');
       const nav = this.querySelector<HTMLElement>('.r-car__nav')!;
-      const left = (s: HTMLElement) => s.offsetLeft - tr.offsetLeft;
+      const pad = () => parseFloat(getComputedStyle(tr).paddingLeft) || 0;
+      const left = (s: HTMLElement) => Math.max(0, s.offsetLeft - tr.offsetLeft - pad());
       let stops: number[] = [];
       let ds: HTMLButtonElement[] = [];
 
@@ -94,7 +95,7 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
 </script>
 <style is:global>
   r-carousel{display:grid;gap:14px;width:100%;container-type:inline-size}
-  .r-car__track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px}
+  .r-car__track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:2px;scroll-behavior:smooth;scrollbar-width:none;padding:2px}
   .r-car__track::-webkit-scrollbar{display:none}
   .r-car__track>*{flex:0 0 calc((100% - (var(--per) - 1) * 12px) / var(--per));scroll-snap-align:start;margin:0}
   @container (max-width:520px){.r-car__track>*{flex-basis:calc((100% - (var(--per-mobile, 1) - 1) * 12px) / var(--per-mobile, 1))}}
