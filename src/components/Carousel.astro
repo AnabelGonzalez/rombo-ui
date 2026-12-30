@@ -25,6 +25,7 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
       const tr = this.querySelector<HTMLElement>('.r-car__track')!, dots = this.querySelector<HTMLElement>('.r-car__dots')!;
       const sl = [...tr.children] as HTMLElement[];
       sl.forEach((s, i) => {
+        if (s.tagName === 'A' || s.tagName === 'BUTTON') return;
         s.setAttribute('aria-label', `${i + 1} of ${sl.length}`);
         if (s.tagName !== 'FIGURE') s.setAttribute('role', 'group');
       });
@@ -98,9 +99,10 @@ const { label, perView = 2, mobilePerView = 1, class: cls, ...rest } = Astro.pro
   .r-car__track>*{flex:0 0 calc((100% - (var(--per) - 1) * 12px) / var(--per));scroll-snap-align:start;margin:0}
   @container (max-width:520px){.r-car__track>*{flex-basis:calc((100% - (var(--per-mobile, 1) - 1) * 12px) / var(--per-mobile, 1))}}
   .r-car__nav{display:flex;align-items:center;justify-content:space-between;gap:12px}.r-car__arrows{display:flex;gap:8px}
-  .r-car__dots{display:flex;gap:6px}
-  .r-car__dots button{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:4px;background:var(--border-strong);opacity:.45;cursor:pointer;transition:width .4s var(--ease-glide),opacity .3s,background .3s}
-  .r-car__dots button::after{content:"";position:absolute;inset:-18px -4px}
-  .r-car__dots button[aria-current=true]{width:26px;opacity:1;background:var(--ink)}
-  @media (prefers-reduced-motion:reduce){.r-car__track{scroll-behavior:auto}.r-car__dots button{transition:none}}
+  .r-car__dots{display:flex;align-items:center;gap:0}
+  .r-car__dots button{position:relative;display:grid;place-items:center;min-width:24px;height:24px;padding:0;border:0;background:transparent;cursor:pointer;transition:min-width .4s var(--ease-glide)}
+  .r-car__dots button::before{content:"";width:8px;height:8px;border-radius:4px;background:var(--border-strong);opacity:.45;transition:width .4s var(--ease-glide),opacity .3s,background .3s}
+  .r-car__dots button[aria-current=true]{min-width:34px}
+  .r-car__dots button[aria-current=true]::before{width:26px;opacity:1;background:var(--ink)}
+  @media (prefers-reduced-motion:reduce){.r-car__track{scroll-behavior:auto}.r-car__dots button,.r-car__dots button::before{transition:none}}
 </style>
